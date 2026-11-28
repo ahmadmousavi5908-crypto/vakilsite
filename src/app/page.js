@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { preload } from "react-dom";
+
+/* eslint-disable @next/next/no-img-element -- Build-generated responsive assets avoid unsupported runtime image transforms. */
 import ServiceFinder from "../components/ServiceFinder";
 import RequestForm from "../components/RequestForm";
 import { getPublicArticleCatalog } from "../lib/mavis/published-editorial";
