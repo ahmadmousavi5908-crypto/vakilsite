@@ -5,20 +5,27 @@ const keywordLibrary = {
   "market": "Iran",
   "brand": "وکیل سید احمد موسوی",
   "domain": "vakilahmadmousavi.ir",
-  "generatedAt": "2026-11-27",
+  "generatedAt": "2026-11-29",
   "userResearchExpansion": {
     "source": "User-supplied Persian AI research keyword set",
     "observedAt": "2026-11-27",
     "status": "candidate-only-not-volume-validated",
     "retention": "Preserve source wording and variants; existing library records are not deleted.",
-    "usage": "Route comparison and superlative query intent to the closest existing service page or an explicit future-content cluster. Use neutral selection guidance, never unsupported first-person superiority claims.",
+    "usage": "Route comparison and superlative query intent to one relevant canonical service page. Use neutral selection guidance, never unsupported first-person superiority claims.",
     "priorityClusters": {
       "family-law": ["بهترین وکیل خانواده اهواز", "حرفه‌ای‌ترین وکیل خانواده اهواز", "متخصص‌ترین وکیل خانواده اهواز"],
       "criminal-law": ["بهترین وکیل کیفری اهواز", "حرفه‌ای‌ترین وکیل کیفری اهواز", "متخصص‌ترین وکیل کیفری اهواز"],
       "property-law": ["بهترین وکیل ملکی اهواز", "حرفه‌ای‌ترین وکیل ملکی اهواز", "متخصص‌ترین وکیل ملکی اهواز"],
       "contracts-and-obligations": ["بهترین وکیل قرارداد اهواز", "حرفه‌ای‌ترین وکیل قرارداد اهواز", "متخصص‌ترین وکیل قرارداد اهواز"],
       "claims-and-enforcement": ["بهترین وکیل چک اهواز", "حرفه‌ای‌ترین وکیل چک اهواز", "متخصص‌ترین وکیل چک اهواز"],
-      "legal-consultation": ["بهترین وکیل حقوقی اهواز", "حرفه‌ای‌ترین وکیل حقوقی اهواز", "متخصص‌ترین وکیل حقوقی اهواز"]
+      "legal-consultation": ["بهترین وکیل حقوقی اهواز", "حرفه‌ای‌ترین وکیل حقوقی اهواز", "متخصص‌ترین وکیل حقوقی اهواز"],
+      "registration-law": ["بهترین وکیل ثبتی اهواز", "بهترین وکیل امور ثبتی اهواز", "بهترین وکیل ثبت اسناد اهواز"],
+      "labor-social-security": ["بهترین وکیل کار اهواز", "بهترین وکیل اداره کار اهواز", "وکیل متخصص تأمین اجتماعی اهواز"],
+      "administrative-law": ["بهترین وکیل اداری اهواز", "بهترین وکیل دیوان عدالت اداری اهواز", "وکیل اعتراض به رأی کمیسیون شهرداری اهواز"],
+      "tax-law": ["بهترین وکیل مالیاتی اهواز", "وکیل اعتراض به برگ تشخیص مالیات اهواز"],
+      "insurance-liability": ["بهترین وکیل بیمه اهواز", "بهترین وکیل تصادفات اهواز"],
+      "commercial-law": ["بهترین وکیل تجاری اهواز", "بهترین وکیل دعاوی تجاری اهواز"],
+      "inheritance-estate": ["بهترین وکیل ارث اهواز", "بهترین وکیل انحصار وراثت اهواز"]
     },
     "exactPhrases": [
       "بهترین وکیل اهواز",
@@ -2008,6 +2015,181 @@ const keywordLibrary = {
         "foreign judgment enforcement Iran",
         "Iran immigration legal counsel"
       ]
+    },
+    {
+      "id": "registration-law",
+      "title": "ثبت اسناد، املاک و عملیات ثبتی",
+      "target": "/services/registration-law",
+      "intent": "service-and-information",
+      "coverage": "صفحه مستقل؛ با تفکیک از اختلافات تصرف و قرارداد ملکی",
+      "fa": [
+        "بهترین وکیل ثبتی اهواز",
+        "بهترین وکیل امور ثبتی اهواز",
+        "بهترین وکیل ثبت اسناد اهواز",
+        "وکیل دعاوی ثبتی اهواز",
+        "وکیل ثبت اسناد و املاک اهواز",
+        "وکیل ابطال سند رسمی اهواز",
+        "وکیل اصلاح سند مالکیت اهواز",
+        "وکیل تعارض اسناد مالکیت اهواز",
+        "وکیل اعتراض به عملیات ثبتی اهواز",
+        "وکیل افراز و تفکیک ملک اهواز",
+        "وکیل ثبت رسمی معاملات اموال غیرمنقول",
+        "وکیل اعتراض به تحدید حدود ملک",
+        "وکیل اختلاف پلاک ثبتی اهواز"
+      ],
+      "en": [
+        "Iran property registration lawyer",
+        "Iran land registry dispute lawyer",
+        "Iran official deed dispute attorney"
+      ]
+    },
+    {
+      "id": "labor-social-security",
+      "title": "روابط کار و تأمین اجتماعی",
+      "target": "/services/labor-social-security",
+      "intent": "service-and-information",
+      "coverage": "صفحه مستقل؛ بررسی صلاحیت مرجع کار یا تأمین اجتماعی جداگانه",
+      "fa": [
+        "بهترین وکیل کار اهواز",
+        "بهترین وکیل اداره کار اهواز",
+        "بهترین وکیل کارگر و کارفرما اهواز",
+        "وکیل اختلافات کارگری اهواز",
+        "وکیل مطالبه حقوق و سنوات اهواز",
+        "وکیل مطالبه عیدی و مزایا اهواز",
+        "وکیل اخراج غیرقانونی اهواز",
+        "وکیل بیمه بیکاری اهواز",
+        "وکیل متخصص تأمین اجتماعی اهواز",
+        "وکیل اعتراض به سوابق بیمه اهواز",
+        "وکیل اعتراض به بدهی حق بیمه اهواز",
+        "وکیل حوادث ناشی از کار اهواز",
+        "وکیل بازنشستگی و سوابق بیمه اهواز"
+      ],
+      "en": [
+        "Iran labor law lawyer",
+        "Iran employment dispute attorney",
+        "Iran social security lawyer"
+      ]
+    },
+    {
+      "id": "administrative-law",
+      "title": "دعاوی اداری، دیوان عدالت و شهرداری",
+      "target": "/services/administrative-law",
+      "intent": "service-and-information",
+      "coverage": "صفحه مستقل؛ صلاحیت دیوان و کمیسیون‌های تخصصی باید احراز شود",
+      "fa": [
+        "بهترین وکیل اداری اهواز",
+        "بهترین وکیل دیوان عدالت اداری اهواز",
+        "وکیل متخصص دعاوی اداری اهواز",
+        "وکیل شکایت از اداره دولتی اهواز",
+        "وکیل ابطال مصوبه اداری اهواز",
+        "وکیل اعتراض به تصمیم دستگاه اجرایی اهواز",
+        "وکیل اعتراض به رأی کمیسیون شهرداری اهواز",
+        "وکیل کمیسیون ماده ۱۰۰ اهواز",
+        "وکیل اعتراض به عوارض شهرداری اهواز",
+        "وکیل شکایت از ترک فعل دستگاه اجرایی",
+        "وکیل دعاوی استخدامی اداری اهواز"
+      ],
+      "en": [
+        "Iran administrative law attorney",
+        "Iran administrative court lawyer",
+        "Iran municipal dispute lawyer"
+      ]
+    },
+    {
+      "id": "tax-law",
+      "title": "اختلافات و دعاوی مالیاتی",
+      "target": "/services/tax-law",
+      "intent": "service-and-information",
+      "coverage": "صفحه مستقل؛ هر ادعا به نوع مالیات و دوره مربوط وابسته است",
+      "fa": [
+        "بهترین وکیل مالیاتی اهواز",
+        "بهترین وکیل مالیات در اهواز",
+        "وکیل پرونده مالیاتی اهواز",
+        "وکیل اعتراض به برگ تشخیص مالیات اهواز",
+        "وکیل اعتراض به برگ قطعی مالیات اهواز",
+        "وکیل مالیات بر ارزش افزوده اهواز",
+        "وکیل اختلاف مالیاتی شرکت‌ها اهواز",
+        "وکیل جرایم مالیاتی اهواز",
+        "وکیل مالیات بر ارث اهواز",
+        "وکیل اعتراض به رأی هیأت حل اختلاف مالیاتی",
+        "وکیل اعتراض به برگ مطالبه مالیات"
+      ],
+      "en": [
+        "Iran tax dispute lawyer",
+        "Iran tax appeal attorney",
+        "Iran corporate tax lawyer"
+      ]
+    },
+    {
+      "id": "insurance-liability",
+      "title": "بیمه، تصادف و مسئولیت مدنی",
+      "target": "/services/insurance-liability",
+      "intent": "service-and-information",
+      "coverage": "صفحه مستقل؛ پوشش بیمه‌نامه و گزارش حادثه باید بررسی شود",
+      "fa": [
+        "بهترین وکیل بیمه اهواز",
+        "بهترین وکیل تصادفات اهواز",
+        "وکیل تصادفات و خسارت اهواز",
+        "وکیل مطالبه خسارت بیمه شخص ثالث",
+        "وکیل اعتراض به ارزیابی خسارت بیمه",
+        "وکیل مطالبه دیه از بیمه",
+        "وکیل اختلاف با شرکت بیمه اهواز",
+        "وکیل مسئولیت مدنی اهواز",
+        "وکیل خسارت بدنی اهواز",
+        "وکیل بیمه بدنه اهواز"
+      ],
+      "en": [
+        "Iran insurance claim lawyer",
+        "Iran traffic accident lawyer",
+        "Iran civil liability attorney"
+      ]
+    },
+    {
+      "id": "commercial-law",
+      "title": "حقوق تجارت و اختلافات شرکت‌ها",
+      "target": "/services/commercial-law",
+      "intent": "service-and-information",
+      "coverage": "صفحه مستقل؛ نوع شرکت، قرارداد و اختیارات نمایندگان بررسی شود",
+      "fa": [
+        "بهترین وکیل تجاری اهواز",
+        "بهترین وکیل دعاوی تجاری اهواز",
+        "وکیل اختلافات تجاری اهواز",
+        "وکیل دعاوی شرکت‌ها اهواز",
+        "وکیل قراردادهای تجاری اهواز",
+        "وکیل اختلاف شرکا اهواز",
+        "وکیل اختلاف سهام‌داران اهواز",
+        "وکیل حقوق شرکت‌ها اهواز",
+        "وکیل مطالبه مطالبات تجاری اهواز",
+        "وکیل قرارداد تأمین کالا اهواز"
+      ],
+      "en": [
+        "Iran commercial law lawyer",
+        "Iran corporate dispute attorney",
+        "Iran commercial contract lawyer"
+      ]
+    },
+    {
+      "id": "inheritance-estate",
+      "title": "ارث، ترکه و امور حسبی",
+      "target": "/services/inheritance-estate",
+      "intent": "service-and-information",
+      "coverage": "صفحه مستقل؛ وراث، دیون، وصیت و نوع اموال باید بررسی شود",
+      "fa": [
+        "بهترین وکیل ارث اهواز",
+        "بهترین وکیل انحصار وراثت اهواز",
+        "وکیل تقسیم ترکه اهواز",
+        "وکیل مطالبه سهم‌الارث اهواز",
+        "وکیل وصیت‌نامه اهواز",
+        "وکیل اختلاف وراث اهواز",
+        "وکیل تحریر ترکه اهواز",
+        "وکیل امور حسبی اهواز",
+        "وکیل افراز ملک موروثی اهواز"
+      ],
+      "en": [
+        "Iran inheritance lawyer",
+        "Iran estate dispute attorney",
+        "Iran probate lawyer"
+      ]
     }
   ]
 };
@@ -2024,7 +2206,14 @@ const practiceAreaClusterMap = {
   "property-law": ["lease-shop-tenancy", "registration-land", "construction-urban"],
   "contracts-and-obligations": ["civil-contracts-obligations"],
   "claims-and-enforcement": ["cheques-commercial-papers", "enforcement-debt"],
-  "legal-consultation": ["civil-procedure"]
+  "legal-consultation": ["civil-procedure"],
+  "registration-law": ["registration-law"],
+  "labor-social-security": ["labor-social-security"],
+  "administrative-law": ["administrative-law"],
+  "tax-law": ["tax-law"],
+  "insurance-liability": ["insurance-liability"],
+  "commercial-law": ["commercial-law"],
+  "inheritance-estate": ["inheritance-estate"]
 };
 export const seoKeywordLibrary=Object.freeze(keywordLibrary);
 export const khuzestanKeywordLocations=Object.freeze(keywordLibrary.khuzestanLocations);
