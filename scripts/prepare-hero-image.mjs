@@ -48,3 +48,41 @@ const reduction = ((1 - optimized.size / source.size) * 100).toFixed(1);
 console.log(
   `Prepared hero WebP: ${source.size} -> ${optimized.size} bytes (${reduction}% smaller).`,
 );
+
+for (const variant of [
+  { width: 384, quality: 75 },
+  { width: 540, quality: 75 },
+]) {
+  const variantOutput = `public/images/lawyer-${variant.width}.webp`;
+  const variantResult = spawnSync(
+    "npx",
+    [
+      "--yes",
+      "sharp-cli@6.1.0",
+      "--input",
+      input,
+      "--output",
+      variantOutput,
+      "--format",
+      "webp",
+      "--quality",
+      String(variant.quality),
+      "resize",
+      String(variant.width),
+      String(variant.width),
+    ],
+    { stdio: "inherit" },
+  );
+
+  if (variantResult.error) throw variantResult.error;
+  if (variantResult.status !== 0) {
+    throw new Error(`Hero image ${variant.width}px variant conversion failed.`);
+  }
+
+  const variantFile = await stat(variantOutput).catch(() => null);
+  if (!variantFile?.isFile() || variantFile.size === 0 || variantFile.size >= optimized.size) {
+    throw new Error(`Hero image ${variant.width}px variant is missing, empty, or not smaller than the 720px source.`);
+  }
+
+  console.log(`Prepared responsive hero variant: ${variantOutput} (${variantFile.size} bytes).`);
+}
