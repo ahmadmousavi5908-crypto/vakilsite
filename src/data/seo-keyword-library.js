@@ -1755,7 +1755,11 @@ const keywordLibrary = {
         "وکیل گواهی انحصار وراثت",
         "وکیل تنفیذ وصیت‌نامه"
       ],
-      "en": [
+        "وکیل اعتراض به تقسیم ترکه",
+      "وکیل گواهی انحصار وراثت",
+      "وکیل تنفیذ وصیت‌نامه",
+      "وکیل تحریر ترکه اهواز",
+    "en": [
         "Iran inheritance lawyer",
         "probate lawyer Iran",
         "estate distribution attorney Iran",
@@ -2185,7 +2189,11 @@ const keywordLibrary = {
         "وکیل امور حسبی اهواز",
         "وکیل افراز ملک موروثی اهواز"
       ],
-      "en": [
+        "وکیل اعتراض به تقسیم ترکه",
+      "وکیل گواهی انحصار وراثت",
+      "وکیل تنفیذ وصیت‌نامه",
+      "وکیل تحریر ترکه اهواز",
+    "en": [
         "Iran inheritance lawyer",
         "Iran estate dispute attorney",
         "Iran probate lawyer"
