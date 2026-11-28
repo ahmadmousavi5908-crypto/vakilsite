@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { HTML_LIMITED_BOT_USER_AGENT } from "../../src/lib/seo/html-limited-bots.mjs";
+import { practiceAreas } from "../../src/data/practice-areas.js";
 import { articles } from "../../src/data/articles.js";
 import { getArticleSearchMetadata } from "../../src/lib/mavis/article-search-metadata.mjs";
 import { mapPublishedEditorialRecord } from "../../src/lib/mavis/editorial-content-core.mjs";
@@ -23,6 +24,14 @@ test("provides non-empty title and description for every legacy article", () => 
     const metadata = getArticleSearchMetadata(article);
     assert.ok(metadata.title.trim(), `Missing title for ${article.slug}`);
     assert.ok(metadata.description.trim(), `Missing description for ${article.slug}`);
+  }
+});
+
+test("keeps all published service descriptions within the search snippet length target", () => {
+  assert.equal(practiceAreas.length, 13);
+  for (const area of practiceAreas) {
+    assert.ok(area.description.trim(), "Missing description for " + area.slug);
+    assert.ok(area.description.length <= 160, "Description too long for " + area.slug + ": " + area.description.length);
   }
 });
 
@@ -114,10 +123,11 @@ test("describes only public, canonical site resources in llms.txt", () => {
     "https://vakilahmadmousavi.ir/",
     "https://vakilahmadmousavi.ir/about",
     "https://vakilahmadmousavi.ir/services",
+    "https://vakilahmadmousavi.ir/services/administrative-law",
     "https://vakilahmadmousavi.ir/locations/khuzestan",
     "https://vakilahmadmousavi.ir/sitemap.xml",
   ]) assert.ok(llms.includes(path), `Missing ${path}`);
-  assert.doesNotMatch(llms, /\/admin|\/api\/|supabase\.co|\+989\d{10}/i);
+  assert.doesNotMatch(llms, /\/admin(?:\/|$)|\/api\/|supabase\.co|\+989\d{10}/i);
   assert.match(llms, /نشانی خیابانی دفتر عمداً/);
   for (const title of [
     "وکیل خانواده در اهواز و خوزستان بررسی موردی و مستند",
@@ -130,10 +140,17 @@ test("describes only public, canonical site resources in llms.txt", () => {
   for (const serviceName of [
     "حقوق خانواده در اهواز و خوزستان",
     "دعاوی کیفری در اهواز و خوزستان",
-    "دعاوی ملکی و ثبتی در اهواز و خوزستان",
+    "دعاوی ملکی در اهواز و خوزستان",
+    "دعاوی ثبتی و اسناد رسمی در اهواز و خوزستان",
     "قراردادها و تعهدات",
     "مطالبات و اجرای احکام",
-    "مشاوره و بررسی پرونده",
+    "مشاوره و بررسی اولیه پرونده",
+    "دعاوی کار و تأمین اجتماعی در اهواز و خوزستان",
+    "دعاوی اداری و دیوان عدالت اداری در اهواز و خوزستان",
+    "دعاوی و اختلافات مالیاتی در اهواز و خوزستان",
+    "دعاوی بیمه، تصادف و مطالبه خسارت در اهواز و خوزستان",
+    "دعاوی تجاری و اختلافات شرکت‌ها در اهواز و خوزستان",
+    "دعاوی ارث، ترکه و امور حسبی در اهواز و خوزستان",
   ]) assert.ok(llms.includes(serviceName), `Missing exact service name ${serviceName}`);
 });
 
@@ -176,7 +193,8 @@ test("FAQPage schema mirrors visible array and object FAQs and rejects empty dat
 test("renders service and FAQ structured data on pages with visible matching content", () => {
   assert.match(home, /buildFaqPageSchema\(siteUrl, faqs\)/);
   assert.match(home, /normalizePublicOfficeName\(officeLocation\.office_name\)/);
-  assert.match(home, /buildLegalServiceSchema\(siteUrl, normalizedOfficeLocation\)/);
+  assert.match(home, /const legalServiceOffice = buildLegalServiceSchema\(/);
+  assert.ok(home.includes("phone: officePhoneLabels[0] || null"));
   assert.match(home, /<OfficeLocationPublic initialLocation=\{officeLocationForDisplay\} \/>/);
   assert.match(home, /buildSchemaGraph\(structuredSite, faqSchema, legalServiceOffice\)/);
   assert.match(home, /getOfficeLocationForStructuredData\(\)/);
@@ -187,6 +205,12 @@ test("renders service and FAQ structured data on pages with visible matching con
   assert.match(servicePage, /dateModified: area\.lastReviewed/);
   assert.match(servicePage, /buildSchemaGraph\(structuredBreadcrumb, serviceSchema, faqSchema, pageSchema\)/);
   assert.equal((servicePage.match(/<JsonLd data=/g) || []).length, 1);
+});
+
+test("uses a public contact number that is visible in the initial HTML for LegalService", () => {
+  assert.ok(home.includes("const officePhoneLinks = officePhoneLabels.map"));
+  assert.ok(home.includes('<b dir="ltr">{item.label}</b>'));
+  assert.ok(home.includes("phone: officePhoneLabels[0] || null"));
 });
 
 test("uses the canonical attorney brand consistently in root and Open Graph metadata", () => {

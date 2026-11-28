@@ -126,7 +126,12 @@ export default async function Home() {
         ],
       }
     : null;
-  const legalServiceOffice = buildLegalServiceSchema(siteUrl, normalizedOfficeLocation);
+  const legalServiceOffice = buildLegalServiceSchema(
+    siteUrl,
+    normalizedOfficeLocation
+      ? { ...normalizedOfficeLocation, phone: officePhoneLabels[0] || null }
+      : null,
+  );
   const structuredData = buildSchemaGraph(structuredSite, faqSchema, legalServiceOffice);
 
   return (

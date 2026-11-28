@@ -314,6 +314,26 @@ jobs:
           NODE
 
           sitemap="$(curl --fail --silent --show-error --location "$base/sitemap.xml")"
+
+          for service_path in \
+            "/services/family-law" \
+            "/services/criminal-law" \
+            "/services/property-law" \
+            "/services/registration-law" \
+            "/services/contracts-and-obligations" \
+            "/services/claims-and-enforcement" \
+            "/services/legal-consultation" \
+            "/services/labor-social-security" \
+            "/services/administrative-law" \
+            "/services/tax-law" \
+            "/services/insurance-liability" \
+            "/services/commercial-law" \
+            "/services/inheritance-estate"; do
+            if ! grep -Fq "$service_path" <<< "$sitemap"; then
+              echo "::error::The published service page is missing from the production sitemap: $service_path"
+              exit 1
+            fi
+          done
           if ! grep -Fq "$article_path" <<< "$sitemap"; then
             echo "::error::The published Unified Precedent 874 article is missing from the production sitemap."
             exit 1
@@ -332,7 +352,14 @@ jobs:
             "وکیل ملکی در اهواز و خوزستان بررسی موردی و مستند" \
             "وکیل قرارداد در اهواز و خوزستان بررسی موردی و مستند" \
             "وکیل چک و مطالبه وجه در اهواز بررسی موردی و مستند" \
-            "مشاوره حقوقی در اهواز و خوزستان بررسی موردی و مستند"; do
+            "مشاوره حقوقی در اهواز و خوزستان بررسی موردی و مستند" \
+            "دعاوی ثبتی و اسناد رسمی" \
+            "دعاوی کار و تأمین اجتماعی" \
+            "دعاوی اداری و دیوان عدالت اداری" \
+            "دعاوی و اختلافات مالیاتی" \
+            "دعاوی بیمه، تصادف و مطالبه خسارت" \
+            "دعاوی تجاری و اختلافات شرکت‌ها" \
+            "دعاوی ارث، ترکه و امور حسبی"; do
             if ! grep -Fq "$service_title" /tmp/vakilsite-llms.txt; then
               echo "::error::llms.txt is missing the public service title: $service_title"
               exit 1

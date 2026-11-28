@@ -15,7 +15,7 @@ test("publishes the homepage update date without associating the attorney portra
     images: [portrait],
   });
   assert.deepEqual(getStaticPageSearchSignals("/locations/khuzestan", origin), {
-    lastModified: "2026-11-27",
+    lastModified: "2026-11-29",
   });
   assert.deepEqual(getStaticPageSearchSignals("/services", origin), { lastModified: "2026-11-29" });
 });
