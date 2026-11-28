@@ -17,12 +17,11 @@ test("publishes the homepage update date without associating the attorney portra
   assert.deepEqual(getStaticPageSearchSignals("/locations/khuzestan", origin), {
     lastModified: "2026-11-27",
   });
-  assert.deepEqual(getStaticPageSearchSignals("/services", origin), { lastModified: "2026-11-27" });
+  assert.deepEqual(getStaticPageSearchSignals("/services", origin), { lastModified: "2026-11-29" });
 });
 
 test("publishes accurate last-modified dates for service pages by their latest content change", () => {
   const pathsUpdatedOnNovember27 = [
-    "/services",
     "/services/family-law",
     "/services/criminal-law",
     "/services/contracts-and-obligations",
@@ -32,7 +31,7 @@ test("publishes accurate last-modified dates for service pages by their latest c
   for (const path of pathsUpdatedOnNovember27) {
     assert.equal(getStaticPageSearchSignals(path, origin).lastModified, "2026-11-27");
   }
-  assert.equal(getStaticPageSearchSignals("/services/property-law", origin).lastModified, "2026-11-27");
+  assert.equal(getStaticPageSearchSignals("/services/property-law", origin).lastModified, "2026-11-29");
 });
 
 test("publishes sitemap last-modified dates for every newly launched legal service page", () => {
