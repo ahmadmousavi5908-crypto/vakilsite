@@ -19,7 +19,7 @@ export default function GoogleAnalytics({ measurementId }) {
       window.__vakilsiteGaConfigured = id;
     }
 
-    const interactionEvents = ["pointerdown", "keydown", "touchstart", "scroll"];
+    const interactionEvents = ["pointerdown", "keydown", "touchstart"];
     let idleTimer;
 
     function loadGoogleAnalytics() {
@@ -43,7 +43,7 @@ export default function GoogleAnalytics({ measurementId }) {
       interactionEvents.forEach((eventName) => {
         window.addEventListener(eventName, loadGoogleAnalytics, { once: true, passive: true });
       });
-      idleTimer = window.setTimeout(loadGoogleAnalytics, 3000);
+      idleTimer = window.setTimeout(loadGoogleAnalytics, 8000);
     }
 
     function handleContactClick(event) {
