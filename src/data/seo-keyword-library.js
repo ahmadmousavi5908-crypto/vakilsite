@@ -1516,9 +1516,9 @@ const keywordLibrary = {
     {
       "id": "commercial-law-research",
       "title": "قانون تجارت، شرکت‌ها و روابط تجاری",
-      "target": "محتوای آتی",
-      "intent": "commercial-investigation",
-      "coverage": "فرصت گسترش؛ صفحه مستقل فقط با احراز دامنه واقعی خدمات",
+      "target": "/services/commercial-law",
+      "intent": "service-and-information",
+      "coverage": "توسعه‌یافته؛ عبارات اصلی و تکمیلی به صفحه دعاوی تجاری متصل‌اند",
       "fa": [
         "وکیل تجاری",
         "وکیل حقوق تجارت",
@@ -1718,9 +1718,9 @@ const keywordLibrary = {
     {
       "id": "inheritance-estate-research",
       "title": "ارث، وصیت، ترکه و امور حسبی",
-      "target": "محتوای آتی",
-      "intent": "informational-to-service",
-      "coverage": "راهنمای موضوعی؛ قانون امور حسبی و مدنی لازم است",
+      "target": "/services/inheritance-estate",
+      "intent": "service-and-information",
+      "coverage": "توسعه‌یافته؛ عبارات تکمیلی ارث و ترکه به صفحه مستقل متصل‌اند",
       "fa": [
         "وکیل ارث",
         "وکیل انحصار وراثت",
@@ -1860,9 +1860,9 @@ const keywordLibrary = {
     {
       "id": "insurance-accident-torts",
       "title": "بیمه، تصادف، مسئولیت مدنی و خسارت",
-      "target": "محتوای آتی",
-      "intent": "research-only",
-      "coverage": "فرصت موضوعی؛ خدمت مستقل تا احراز ظرفیت ادعا نشود",
+      "target": "/services/insurance-liability",
+      "intent": "service-and-information",
+      "coverage": "توسعه‌یافته؛ عبارات بیمه، تصادف و مسئولیت به صفحه مستقل متصل‌اند",
       "fa": [
         "وکیل تصادفات رانندگی",
         "وکیل خسارت تصادف",
