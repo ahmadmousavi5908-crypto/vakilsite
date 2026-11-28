@@ -97,19 +97,19 @@ test("keeps non-homepage styles out of the homepage critical CSS bundle", () => 
   const homepage = readFileSync(new URL("../../src/app/page.js", import.meta.url), "utf8");
   const rootLayout = readFileSync(new URL("../../src/app/layout.js", import.meta.url), "utf8");
 
-  assert.match(globalCss, /\\.city-chip\\s*\\{/);
-  assert.match(globalCss, /\\.city-national-link\\s*\\{/);
-  assert.match(globalCss, /\\.feature-entry-section\\s*\\{/);
-  assert.match(globalCss, /\\.public-office-location\\s*\\{/);
+  assert.match(globalCss, /\.city-chip\s*\{/);
+  assert.match(globalCss, /\.city-national-link\s*\{/);
+  assert.match(globalCss, /\.feature-entry-section\s*\{/);
+  assert.match(globalCss, /\.public-office-location\s*\{/);
 
-  for (const selector of [/\\.admin-shell\\s*\\{/, /\\.practice-hero\\s*\\{/, /\\.article-page\\s*\\{/, /\\.legal-library-hero-links\\s*\\{/]) {
+  for (const selector of [/\.admin-shell\s*\{/, /\.practice-hero\s*\{/, /\.article-page\s*\{/, /\.legal-library-hero-links\s*\{/]) {
     assert.doesNotMatch(globalCss, selector);
     assert.match(nonHomeCss, selector);
   }
 
-  assert.doesNotMatch(homepage, /non-home-pages\\.css/);
-  assert.doesNotMatch(rootLayout, /non-home-pages\\.css/);
-  assert.match(homepage, /preload\\s+unoptimized/);
+  assert.doesNotMatch(homepage, /non-home-pages\.css/);
+  assert.doesNotMatch(rootLayout, /non-home-pages\.css/);
+  assert.match(homepage, /preload\s+unoptimized/);
 
   const routeFiles = [
     "src/app/articles/layout.js",
@@ -125,6 +125,6 @@ test("keeps non-homepage styles out of the homepage critical CSS bundle", () => 
   ];
   for (const routeFile of routeFiles) {
     const source = readFileSync(new URL(`../../${routeFile}`, import.meta.url), "utf8");
-    assert.match(source, /non-home-pages\\.css/, `${routeFile} must load route-specific styles`);
+    assert.match(source, /non-home-pages\.css/, `${routeFile} must load route-specific styles`);
   }
 });
