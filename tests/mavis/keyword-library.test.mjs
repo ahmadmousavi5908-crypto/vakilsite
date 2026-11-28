@@ -14,13 +14,13 @@ import {
 
 test("exposes the complete cluster inventory and separate phrase families", () => {
   const snapshot = getKeywordLibrarySnapshot();
-  assert.equal(snapshot.clusterCount, 22);
+  assert.equal(snapshot.clusterCount, 29);
   assert.ok(snapshot.lawyerPhraseCount >= 600);
   assert.ok(snapshot.basePhraseCount > 300);
   assert.ok(snapshot.problemPhraseCount > 100);
   assert.ok(snapshot.englishPhraseCount > 100);
   assert.equal(snapshot.legalTermCount, 0);
-  assert.equal(getKeywordLibraryClusters().length, 22);
+  assert.equal(getKeywordLibraryClusters().length, 29);
 });
 
 test("exposes current metric and Search Console evidence status to the internal library", () => {
@@ -87,7 +87,7 @@ test("keeps unserved clusters in the editorial pipeline instead of assigning the
   assert.equal(clusters.get("civil-law-eight-domains")?.target, "/services");
 });
 
-test("assigns all 22 keyword clusters to a public owner or an explicit editorial hold", () => {
+test("assigns all 29 keyword clusters to a public owner or an explicit editorial hold", () => {
   const actual = new Map(getKeywordLibraryClusters().map(({ id, target }) => [id, target]));
   const expected = {
     "lawyer-core": "/",
@@ -111,15 +111,22 @@ test("assigns all 22 keyword clusters to a public owner or an explicit editorial
     "insurance-accident-torts": "محتوای آتی",
     "construction-urban": "/services/property-law",
     "intellectual-digital-commerce": "محتوای آتی",
-    "international-foreign-nationals": "محتوای آتی"
+    "international-foreign-nationals": "محتوای آتی",
+    "registration-law": "/services/registration-law",
+    "labor-social-security": "/services/labor-social-security",
+    "administrative-law": "/services/administrative-law",
+    "tax-law": "/services/tax-law",
+    "insurance-liability": "/services/insurance-liability",
+    "commercial-law-service": "/services/commercial-law",
+    "inheritance-estate-service": "/services/inheritance-estate"
   };
 
-  assert.equal(actual.size, 22);
+  assert.equal(actual.size, 29);
   assert.deepEqual(Object.fromEntries(actual), expected);
 });
 
 test("keeps six unique, people-first FAQs on every public practice area", () => {
-  assert.equal(practiceAreas.length, 6);
+  assert.equal(practiceAreas.length, 13);
   for (const area of practiceAreas) {
     assert.equal(area.faqs?.length, 6, `Expected six FAQs for ${area.slug}`);
     const questions = area.faqs.map((faq) => faq.question);
@@ -395,8 +402,8 @@ test("does not mix Persian positioning candidates into English search results", 
 
 test("expands labor, tax, administrative, insurance, municipal, commercial and emerging digital legal searches", () => {
   const snapshot = getKeywordLibrarySnapshot();
-  assert.equal(snapshot.lawyerPhraseCount, 817);
-  assert.equal(snapshot.basePhraseCount, 786);
+  assert.equal(snapshot.lawyerPhraseCount, 898);
+  assert.equal(snapshot.basePhraseCount, 843);
   assert.equal(snapshot.problemPhraseCount, 376);
 
   const lawyerCases = [
