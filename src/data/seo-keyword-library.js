@@ -2203,17 +2203,17 @@ const practiceAreaClusterMap = {
     "criminal-cyber",
     "criminal-other"
   ],
-  "property-law": ["lease-shop-tenancy", "registration-land", "construction-urban"],
+  "property-law": ["lease-shop-tenancy", "construction-urban"],
   "contracts-and-obligations": ["civil-contracts-obligations"],
   "claims-and-enforcement": ["cheques-commercial-papers", "enforcement-debt"],
   "legal-consultation": ["civil-procedure"],
-  "registration-law": ["registration-law"],
+  "registration-law": ["registration-law", "registration-land"],
   "labor-social-security": ["labor-social-security"],
   "administrative-law": ["administrative-law"],
   "tax-law": ["tax-law"],
-  "insurance-liability": ["insurance-liability"],
-  "commercial-law": ["commercial-law"],
-  "inheritance-estate": ["inheritance-estate"]
+  "insurance-liability": ["insurance-liability", "insurance-accident-torts"],
+  "commercial-law": ["commercial-law", "commercial-law-research"],
+  "inheritance-estate": ["inheritance-estate", "inheritance-estate-research"]
 };
 export const seoKeywordLibrary=Object.freeze(keywordLibrary);
 export const khuzestanKeywordLocations=Object.freeze(keywordLibrary.khuzestanLocations);
