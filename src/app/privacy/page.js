@@ -1,3 +1,4 @@
+import "../../styles/non-home-pages.css";
 import Link from "next/link";
 
 export const metadata = {
