@@ -2,12 +2,12 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import Script from "next/script";
-import { getGoogleAnalyticsMeasurementId, getLeadMethodFromHref, isProductionAnalyticsHost, PRODUCTION_ANALYTICS_HOSTS, trackLeadContact } from "../lib/google-analytics.mjs";
+import { getGoogleAnalyticsMeasurementId, getLeadMethodFromHref, isProductionAnalyticsHost, trackLeadContact } from "../lib/google-analytics.mjs";
 
 export default function GoogleAnalytics({ measurementId }) {
   const id = getGoogleAnalyticsMeasurementId(measurementId);
   const pathname = usePathname();
+
   useEffect(() => {
     if (!isProductionAnalyticsHost(window.location.hostname) || !id || !pathname || pathname.startsWith("/admin")) return undefined;
 
@@ -17,6 +17,33 @@ export default function GoogleAnalytics({ measurementId }) {
       window.gtag("js", new Date());
       window.gtag("config", id);
       window.__vakilsiteGaConfigured = id;
+    }
+
+    const interactionEvents = ["pointerdown", "keydown", "touchstart", "scroll"];
+    let idleTimer;
+
+    function loadGoogleAnalytics() {
+      if (window.__vakilsiteGaScriptLoaded) return;
+      window.clearTimeout(idleTimer);
+      interactionEvents.forEach((eventName) => {
+        window.removeEventListener(eventName, loadGoogleAnalytics);
+      });
+
+      const script = document.createElement("script");
+      script.async = true;
+      script.src = `https://www.googletagmanager.com/gtag/js?id=${id}`;
+      script.onerror = () => {
+        window.__vakilsiteGaScriptLoaded = false;
+      };
+      window.__vakilsiteGaScriptLoaded = true;
+      document.head.appendChild(script);
+    }
+
+    if (!window.__vakilsiteGaScriptLoaded) {
+      interactionEvents.forEach((eventName) => {
+        window.addEventListener(eventName, loadGoogleAnalytics, { once: true, passive: true });
+      });
+      idleTimer = window.setTimeout(loadGoogleAnalytics, 3000);
     }
 
     function handleContactClick(event) {
@@ -29,29 +56,15 @@ export default function GoogleAnalytics({ measurementId }) {
     }
 
     document.addEventListener("click", handleContactClick, true);
-    return () => document.removeEventListener("click", handleContactClick, true);
+    return () => {
+      window.clearTimeout(idleTimer);
+      interactionEvents.forEach((eventName) => {
+        window.removeEventListener(eventName, loadGoogleAnalytics);
+      });
+      document.removeEventListener("click", handleContactClick, true);
+    };
   }, [id, pathname]);
 
   if (!id || !pathname || pathname.startsWith("/admin")) return null;
-
-  return (
-    <Script id="vakilsite-google-analytics-init" strategy="lazyOnload">
-      {`window.dataLayer = window.dataLayer || [];
-window.gtag = window.gtag || function(){window.dataLayer.push(arguments);};
-if (${JSON.stringify(PRODUCTION_ANALYTICS_HOSTS)}.includes(window.location.hostname)) {
-  if (window.__vakilsiteGaConfigured !== '${id}') {
-    window.gtag('js', new Date());
-    window.gtag('config', '${id}');
-    window.__vakilsiteGaConfigured = '${id}';
-  }
-  if (!window.__vakilsiteGaScriptLoaded) {
-    var vakilsiteGaScript = document.createElement('script');
-    vakilsiteGaScript.async = true;
-    vakilsiteGaScript.src = 'https://www.googletagmanager.com/gtag/js?id=${id}';
-    document.head.appendChild(vakilsiteGaScript);
-    window.__vakilsiteGaScriptLoaded = true;
-  }
-}`}
-    </Script>
-  );
+  return null;
 }
