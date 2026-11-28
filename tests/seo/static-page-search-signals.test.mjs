@@ -35,6 +35,21 @@ test("publishes accurate last-modified dates for service pages by their latest c
   assert.equal(getStaticPageSearchSignals("/services/property-law", origin).lastModified, "2026-11-27");
 });
 
+test("publishes sitemap last-modified dates for every newly launched legal service page", () => {
+  const newServicePaths = [
+    "/services/registration-law",
+    "/services/labor-social-security",
+    "/services/administrative-law",
+    "/services/tax-law",
+    "/services/insurance-liability",
+    "/services/commercial-law",
+    "/services/inheritance-estate",
+  ];
+  for (const path of newServicePaths) {
+    assert.equal(getStaticPageSearchSignals(path, origin).lastModified, "2026-11-29");
+  }
+});
+
 test("does not invent image or update metadata for unrelated pages", () => {
   assert.deepEqual(getStaticPageSearchSignals("/articles", origin), {});
   assert.deepEqual(getStaticPageSearchSignals("/privacy", origin), {});
