@@ -1514,10 +1514,10 @@ const keywordLibrary = {
       ]
     },
     {
-      "id": "commercial-law-research",
+      "id": "commercial-law",
       "title": "قانون تجارت، شرکت‌ها و روابط تجاری",
-      "target": "/services/commercial-law",
-      "intent": "service-and-information",
+      "target": "محتوای آتی",
+      "intent": "commercial-investigation",
       "coverage": "توسعه‌یافته؛ عبارات اصلی و تکمیلی به صفحه دعاوی تجاری متصل‌اند",
       "fa": [
         "وکیل تجاری",
@@ -1629,7 +1629,7 @@ const keywordLibrary = {
     {
       "id": "registration-land",
       "title": "قانون ثبت، زمین، سند و معاملات غیرمنقول",
-      "target": "/services/registration-law",
+      "target": "/services/property-law",
       "intent": "high-value-research",
       "coverage": "صفحه ملکی موجود؛ بازبینی قوانین ثبت و معاملات روزآمد لازم است",
       "fa": [
@@ -1716,10 +1716,10 @@ const keywordLibrary = {
       ]
     },
     {
-      "id": "inheritance-estate-research",
+      "id": "inheritance-estate",
       "title": "ارث، وصیت، ترکه و امور حسبی",
-      "target": "/services/inheritance-estate",
-      "intent": "service-and-information",
+      "target": "محتوای آتی",
+      "intent": "informational-to-service",
       "coverage": "توسعه‌یافته؛ عبارات تکمیلی ارث و ترکه به صفحه مستقل متصل‌اند",
       "fa": [
         "وکیل ارث",
@@ -1860,8 +1860,8 @@ const keywordLibrary = {
     {
       "id": "insurance-accident-torts",
       "title": "بیمه، تصادف، مسئولیت مدنی و خسارت",
-      "target": "/services/insurance-liability",
-      "intent": "service-and-information",
+      "target": "محتوای آتی",
+      "intent": "research-only",
       "coverage": "توسعه‌یافته؛ عبارات بیمه، تصادف و مسئولیت به صفحه مستقل متصل‌اند",
       "fa": [
         "وکیل تصادفات رانندگی",
@@ -2145,7 +2145,7 @@ const keywordLibrary = {
       ]
     },
     {
-      "id": "commercial-law",
+      "id": "commercial-law-service",
       "title": "حقوق تجارت و اختلافات شرکت‌ها",
       "target": "/services/commercial-law",
       "intent": "service-and-information",
@@ -2169,7 +2169,7 @@ const keywordLibrary = {
       ]
     },
     {
-      "id": "inheritance-estate",
+      "id": "inheritance-estate-service",
       "title": "ارث، ترکه و امور حسبی",
       "target": "/services/inheritance-estate",
       "intent": "service-and-information",
@@ -2203,17 +2203,17 @@ const practiceAreaClusterMap = {
     "criminal-cyber",
     "criminal-other"
   ],
-  "property-law": ["lease-shop-tenancy", "construction-urban"],
+  "property-law": ["lease-shop-tenancy", "registration-land", "construction-urban"],
   "contracts-and-obligations": ["civil-contracts-obligations"],
   "claims-and-enforcement": ["cheques-commercial-papers", "enforcement-debt"],
   "legal-consultation": ["civil-procedure"],
-  "registration-law": ["registration-law", "registration-land"],
+  "registration-law": ["registration-law"],
   "labor-social-security": ["labor-social-security"],
   "administrative-law": ["administrative-law"],
   "tax-law": ["tax-law"],
-  "insurance-liability": ["insurance-liability", "insurance-accident-torts"],
-  "commercial-law": ["commercial-law", "commercial-law-research"],
-  "inheritance-estate": ["inheritance-estate", "inheritance-estate-research"]
+  "insurance-liability": ["insurance-liability"],
+  "commercial-law": ["commercial-law-service"],
+  "inheritance-estate": ["inheritance-estate-service"]
 };
 export const seoKeywordLibrary=Object.freeze(keywordLibrary);
 export const khuzestanKeywordLocations=Object.freeze(keywordLibrary.khuzestanLocations);
