@@ -1514,7 +1514,7 @@ const keywordLibrary = {
       ]
     },
     {
-      "id": "commercial-law",
+      "id": "commercial-law-research",
       "title": "قانون تجارت، شرکت‌ها و روابط تجاری",
       "target": "محتوای آتی",
       "intent": "commercial-investigation",
@@ -1716,7 +1716,7 @@ const keywordLibrary = {
       ]
     },
     {
-      "id": "inheritance-estate",
+      "id": "inheritance-estate-research",
       "title": "ارث، وصیت، ترکه و امور حسبی",
       "target": "محتوای آتی",
       "intent": "informational-to-service",
