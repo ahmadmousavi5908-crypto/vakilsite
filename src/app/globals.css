@@ -402,6 +402,33 @@ html {
 @media(max-width:700px){.social-link-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.social-link-card{padding:8px}.social-link-label{font-size:9px}}
 @media(max-width:360px){.social-link-grid{grid-template-columns:1fr}}
 
+/* Distinct nationwide intake route, separate from the Khuzestan city list */
+.city-national-link{display:flex;align-items:center;gap:12px;margin-top:15px;padding:13px 14px;background:#f5f2ec;border:1px solid #e6dfd2;transition:border-color .2s,transform .2s}
+.city-national-link:hover{border-color:#c5a46d;transform:translateY(-2px)}
+.city-national-icon{width:37px;height:37px;display:grid;place-items:center;flex:none;background:var(--navy);color:var(--gold-light);font-size:18px}
+.city-national-link>span:nth-child(2){display:grid;gap:2px;min-width:0;flex:1}
+.city-national-link strong{font-size:11px;color:var(--navy)}
+.city-national-link small{font-size:9px;color:#7b8791;line-height:1.9}
+.city-national-link>b{color:#a88951;font-size:16px}
+
+
+.attorney-credentials{margin-top:25px;padding:16px 17px;background:rgba(255,255,255,.065);border:1px solid rgba(225,201,149,.27);backdrop-filter:blur(8px);max-width:590px}
+.attorney-identity{display:flex;align-items:center;gap:11px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.13)}
+.attorney-monogram{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(225,201,149,.65);color:var(--gold-light);font-size:23px;border-radius:50%}
+.attorney-identity>div{display:grid;gap:0}
+.attorney-eyebrow{font-size:9px;color:var(--gold-light)}
+.attorney-identity strong{font-size:17px;color:#fff;line-height:1.6}
+.attorney-role{font-size:10px;color:#d0d8df}
+.attorney-credential-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;padding:13px 0}
+.attorney-credential-grid>div{display:grid;gap:2px}
+.attorney-credential-grid span,.attorney-direct-lines>span{font-size:9px;color:#c5cdd5}
+.attorney-credential-grid strong{font-size:10px;color:#fff;font-weight:700}
+.attorney-direct-lines{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding-top:11px;border-top:1px solid rgba(255,255,255,.13)}
+.attorney-direct-lines>span{margin-left:4px}
+.attorney-direct-lines a{font-size:11px;font-weight:700;color:var(--gold-light);direction:ltr}
+.attorney-direct-lines a+a{padding-right:10px;border-right:1px solid rgba(255,255,255,.2)}
+@media(max-width:700px){.attorney-credentials{padding:13px;margin-top:20px}.attorney-identity strong{font-size:15px}.attorney-credential-grid{gap:10px}.attorney-credential-grid strong{font-size:9px}.attorney-direct-lines{gap:7px}.attorney-direct-lines a{font-size:10px}}
+
 /* Attorney portrait, credentials and persistent contact access */
 .attorney-profile-visual{height:auto;min-height:0;display:flex;flex-direction:column;align-items:center;gap:0;padding:8px 0 30px}
 .lawyer-photo-card{width:min(100%,380px);padding:18px 20px 15px;background:linear-gradient(145deg,#203e5a,#11283f);border:1px solid rgba(220,198,157,.36);position:relative;z-index:2;box-shadow:0 24px 65px rgba(0,0,0,.22)}
@@ -3776,6 +3803,48 @@ textarea:focus-visible,
   }
 }
 
+
+/* Homepage feature entry cards */
+.feature-entry-section{background:#f4f1e9;padding:78px 0}
+.feature-entry-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.feature-entry-card{display:block;position:relative;background:#fffefa;border:1px solid #e7e0d4;padding:30px 31px 26px;min-height:255px;transition:transform .2s,box-shadow .2s,border-color .2s}
+.feature-entry-card:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(25,45,65,.08);border-color:#c8b58f}
+.feature-entry-mark{display:grid;place-items:center;width:45px;height:45px;background:#f3efe6;color:#a18450;font-size:24px;margin-bottom:15px}
+.feature-entry-card h3{font-size:20px;color:#1b344c;margin:8px 0}
+.feature-entry-card p{font-size:11px;color:#77838d;line-height:2.3;max-width:500px}
+.feature-entry-card>b{display:block;border-top:1px solid #eee8dc;padding-top:13px;margin-top:20px;color:#927648;font-size:11px}
+.feature-entry-card>b span{float:left;font-size:17px}
+.ai-entry{background:linear-gradient(140deg,#fffefa,#f6f3eb)}
+.lawyer-entry{background:linear-gradient(140deg,#fffefa,#f0f4f5)}
+@media(max-width:800px){.feature-entry-section{padding:60px 0}}
+@media(max-width:560px){.feature-entry-grid{grid-template-columns:1fr}.feature-entry-card{min-height:0;padding:23px 20px}}
+
+/* Interactive Khuzestan city chips: preserve the original framed design */
+.city-chip {
+  font-family: inherit;
+  line-height: 1.8;
+  text-align: center;
+  cursor: pointer;
+  border-radius: 8px;
+  appearance: none;
+  transition: transform .18s ease, border-color .18s ease,
+    box-shadow .18s ease, background .18s ease;
+}
+.city-chip:hover {
+  transform: translateY(-2px);
+  border-color: #c4a978;
+  background: #fffefa;
+  color: #203d58;
+  box-shadow: 0 5px 14px rgba(23,43,66,.08);
+}
+.city-chip.city-featured:hover {
+  background: #294b68;
+  color: #fff;
+  border-color: #d8c39b;
+}
+.city-chip:active {
+  transform: translateY(0);
+}
 
 /* PageSpeed accessibility contrast remediation */
 header.site-header small,
