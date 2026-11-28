@@ -74,7 +74,7 @@ test("criminal, property, family and commercial search terms remain assigned to 
     "وکیل دادسرا اهواز", "وکیل تحقیقات مقدماتی اهواز", "وکیل تجدیدنظر اهواز", "وکیل اعتراض به قرار اهواز",
     "وکیل فرجام‌خواهی اهواز", "وکیل لایحه دفاع اهواز", "وکیل اعاده دادرسی اهواز", "وکیل لایحه دفاعیه اهواز"
   ]) assert.ok(PRACTICE_AREA_KEYWORDS["criminal-law"].includes(phrase), `Missing criminal keyword: ${phrase}`);
-  assert.ok(PRACTICE_AREA_KEYWORDS["property-law"].includes("بهترین وکیل ثبتی اهواز"));
+  assert.ok(PRACTICE_AREA_KEYWORDS["registration-law"].includes("بهترین وکیل ثبتی اهواز"));
   assert.ok(PRACTICE_AREA_KEYWORDS["contracts-and-obligations"].includes("وکیل الزام به انجام تعهد اهواز"));
   assert.ok(PRACTICE_AREA_KEYWORDS["claims-and-enforcement"].includes("وکیل چک و سفته اهواز"));
 });
