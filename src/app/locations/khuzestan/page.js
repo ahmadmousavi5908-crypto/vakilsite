@@ -1,3 +1,4 @@
+import "../../../styles/non-home-pages.css";
 import Link from "next/link";
 import JsonLd from "../../../components/JsonLd";
 import { getSiteUrl } from "../../../lib/site-url.mjs";
