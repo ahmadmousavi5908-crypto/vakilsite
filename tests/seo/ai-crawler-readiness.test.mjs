@@ -123,10 +123,11 @@ test("describes only public, canonical site resources in llms.txt", () => {
     "https://vakilahmadmousavi.ir/",
     "https://vakilahmadmousavi.ir/about",
     "https://vakilahmadmousavi.ir/services",
+    "https://vakilahmadmousavi.ir/services/administrative-law",
     "https://vakilahmadmousavi.ir/locations/khuzestan",
     "https://vakilahmadmousavi.ir/sitemap.xml",
   ]) assert.ok(llms.includes(path), `Missing ${path}`);
-  assert.doesNotMatch(llms, /\/admin|\/api\/|supabase\.co|\+989\d{10}/i);
+  assert.doesNotMatch(llms, /\/admin(?:\/|$)|\/api\/|supabase\.co|\+989\d{10}/i);
   assert.match(llms, /نشانی خیابانی دفتر عمداً/);
   for (const title of [
     "وکیل خانواده در اهواز و خوزستان بررسی موردی و مستند",
