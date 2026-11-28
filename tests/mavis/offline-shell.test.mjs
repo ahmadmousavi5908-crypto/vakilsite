@@ -132,10 +132,14 @@ test("MAVIS welcome image uses a compact WebP asset and remains precached offlin
 });
 
 test("all floating launchers use desktop-only safe insets", async () => {
-  const mavisCss = await readFile(new URL("../../src/components/mavis/MavisAvatarDock.module.css", import.meta.url), "utf8");
+  const globalCss = await readFile(new URL("../../src/app/globals.css", import.meta.url), "utf8");
+  const mavisComponent = await readFile(new URL("../../src/components/mavis/MavisAvatarDock.jsx", import.meta.url), "utf8");
   const attorney = await readFile(new URL("../../src/components/AttorneyProfileDock.jsx", import.meta.url), "utf8");
-  assert.ok(mavisCss.includes("@media (min-width: 701px)"));
-  assert.ok(mavisCss.includes("left: clamp(36px, 3vw, 44px);"));
+  assert.ok(globalCss.includes(".mavis-avatar-dock-root"));
+  assert.ok(globalCss.includes("@media (min-width: 701px)"));
+  assert.ok(globalCss.includes("left: clamp(36px, 3vw, 44px);"));
+  assert.ok(mavisComponent.includes('className="mavis-avatar-dock-root"'));
+  assert.ok(globalCss.includes("@media (prefers-reduced-motion: reduce)"));
   assert.ok(attorney.includes('className="attorney-profile-dock-root"'));
   assert.ok(attorney.includes("@media (min-width: 701px)"));
   assert.ok(attorney.includes("left: clamp(36px, 3vw, 44px) !important;"));
