@@ -85,9 +85,9 @@ test("all practice areas are generated as canonical service pages and sitemap en
   const sitemap = readFileSync(new URL("../../src/app/sitemap.js", import.meta.url), "utf8");
   const expectedSlugs = Object.keys(expectedTitles);
   for (const slug of expectedSlugs) {
-    assert.ok(practiceAreas.includes(`slug: "${slug}"`), `Missing practice area content: ${slug}`);
+    assert.match(practiceAreas, new RegExp(`["]?slug["]?: "${slug}"`), `Missing practice area content: ${slug}`);
   }
-  assert.equal((practiceAreas.match(/slug: "/g) || []).length, expectedSlugs.length);
+  assert.equal((practiceAreas.match(/["]?slug["]?: "/g) || []).length, expectedSlugs.length);
   assert.ok(serviceRoute.includes("return practiceAreas.map((area) => ({ slug: area.slug }));"));
   assert.ok(sitemap.includes('...practiceAreas.map((area) => ({'));
 });
