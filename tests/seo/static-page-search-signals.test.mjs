@@ -109,7 +109,13 @@ test("keeps non-homepage styles out of the homepage critical CSS bundle", () => 
 
   assert.doesNotMatch(homepage, /non-home-pages\.css/);
   assert.doesNotMatch(rootLayout, /non-home-pages\.css/);
-  assert.match(homepage, /preload\s+unoptimized/);
+  assert.match(homepage, /import \{ preload \} from "react-dom"/);
+  assert.match(homepage, /preload\(HERO_IMAGE_SRC,\s*\{/);
+  assert.match(homepage, /imageSrcSet:\s*HERO_IMAGE_SRCSET/);
+  assert.match(homepage, /srcSet=\{HERO_IMAGE_SRCSET\}/);
+  assert.match(homepage, /sizes=\{HERO_IMAGE_SIZES\}/);
+  assert.match(homepage, /fetchPriority="high"/);
+  assert.doesNotMatch(homepage, /unoptimized/);
 
   const routeFiles = [
     "src/app/articles/layout.js",
