@@ -179,8 +179,7 @@ export default async function Home() {
                   alt="سید احمد موسوی، وکیل پایه یک دادگستری"
                   width={720}
                   height={720}
-                  loading="eager"
-                  fetchPriority="high"
+                  preload
                   unoptimized
                   className="lawyer-photo-image"
                   style={{ objectFit: "cover", objectPosition: "center 25%" }}
