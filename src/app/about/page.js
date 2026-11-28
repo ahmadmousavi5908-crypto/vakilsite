@@ -1,3 +1,4 @@
+import "../../styles/non-home-pages.css";
 import Image from "next/image";
 import Link from "next/link";
 import PublishedWorks from "../../components/PublishedWorks";
