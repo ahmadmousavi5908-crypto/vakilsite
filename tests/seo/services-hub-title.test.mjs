@@ -9,8 +9,8 @@ import {
 const metadataTemplateSuffix = " | موسوی";
 
 test("services hub title targets the core local legal-services intent", () => {
-  assert.equal(SERVICES_HUB_TITLE, "وکیل حقوقی و مدنی اهواز؛ راهنمای انتخاب بهترین وکیل");
-  assert.ok(SERVICES_HUB_TITLE.startsWith("وکیل حقوقی و مدنی اهواز"));
+  assert.equal(SERVICES_HUB_TITLE, "خدمات حقوقی اهواز؛ راهنمای انتخاب بهترین وکیل");
+  assert.ok(SERVICES_HUB_TITLE.startsWith("خدمات حقوقی اهواز"));
 });
 
 test("services hub title stays within the search title length budget after the site template", () => {
