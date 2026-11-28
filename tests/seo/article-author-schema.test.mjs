@@ -22,6 +22,14 @@ test("keeps other authors distinct and does not assign them the attorney profile
   );
 });
 
+test("keeps Younes Nademi as an article-only author without a site profile", () => {
+  const author = buildArticleAuthorSchema("https://vakilahmadmousavi.ir/", "یونس نادمی");
+
+  assert.deepEqual(author, { "@type": "Person", name: "یونس نادمی" });
+  assert.equal(author["@id"], undefined);
+  assert.equal(author.url, undefined);
+});
+
 test("returns null for a missing author and safely omits profile URLs for invalid site URLs", () => {
   assert.equal(buildArticleAuthorSchema("https://vakilahmadmousavi.ir/", ""), null);
   assert.deepEqual(
