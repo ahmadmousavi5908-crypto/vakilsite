@@ -8,6 +8,22 @@ import { getSiteUrl } from "../../../lib/site-url.mjs";
 import { buildBreadcrumbSchema } from "../../../lib/seo/breadcrumb-schema.mjs";
 import { buildFaqPageSchema, buildPracticeAreaServiceSchema, buildSchemaGraph } from "../../../lib/seo/structured-content-schema.mjs";
 
+const RELATED_PRACTICE_AREA_SLUGS = Object.freeze({
+  "family-law": ["inheritance-estate", "legal-consultation", "claims-and-enforcement"],
+  "criminal-law": ["claims-and-enforcement", "administrative-law", "legal-consultation"],
+  "property-law": ["registration-law", "contracts-and-obligations", "claims-and-enforcement"],
+  "registration-law": ["property-law", "administrative-law", "inheritance-estate"],
+  "contracts-and-obligations": ["commercial-law", "property-law", "claims-and-enforcement"],
+  "claims-and-enforcement": ["commercial-law", "labor-social-security", "tax-law"],
+  "legal-consultation": ["administrative-law", "labor-social-security", "tax-law", "insurance-liability"],
+  "labor-social-security": ["administrative-law", "tax-law", "insurance-liability"],
+  "administrative-law": ["tax-law", "registration-law", "labor-social-security"],
+  "tax-law": ["administrative-law", "commercial-law", "labor-social-security"],
+  "insurance-liability": ["labor-social-security", "criminal-law", "claims-and-enforcement"],
+  "commercial-law": ["contracts-and-obligations", "tax-law", "claims-and-enforcement"],
+  "inheritance-estate": ["family-law", "property-law", "registration-law"],
+});
+
 export function generateStaticParams() {
   return practiceAreas.map((area) => ({ slug: area.slug }));
 }
@@ -52,6 +68,9 @@ export default async function PracticeAreaPage({ params }) {
       }
     : null;
   const relatedArticles = getRelatedArticlesForPracticeArea(slug);
+  const relatedPracticeAreas = (RELATED_PRACTICE_AREA_SLUGS[slug] || [])
+    .map((relatedSlug) => practiceAreas.find((item) => item.slug === relatedSlug))
+    .filter(Boolean);
   const structuredBreadcrumb = siteUrl
     ? buildBreadcrumbSchema(siteUrl, [
         { name: "صفحه اصلی", path: "/" },
@@ -156,6 +175,19 @@ export default async function PracticeAreaPage({ params }) {
                   <li key={article.slug}>
                     <Link href={article.href}>{article.title}</Link>
                     <p>{article.excerpt}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {relatedPracticeAreas.length > 0 && (
+            <section className="practice-related-articles" aria-labelledby="practice-related-areas-title">
+              <h2 id="practice-related-areas-title">حوزه‌های حقوقی مرتبط با {area.shortTitle}</h2>
+              <ul>
+                {relatedPracticeAreas.map((relatedArea) => (
+                  <li key={relatedArea.slug}>
+                    <Link href={"/services/" + relatedArea.slug}>{relatedArea.title}</Link>
+                    <p>{relatedArea.description}</p>
                   </li>
                 ))}
               </ul>
