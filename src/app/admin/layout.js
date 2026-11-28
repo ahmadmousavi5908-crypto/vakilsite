@@ -1,3 +1,4 @@
+import "../../styles/non-home-pages.css";
 export const metadata = {
   title: {
     default: "پنل مدیریت",

@@ -1,3 +1,4 @@
+import "../../styles/non-home-pages.css";
 import Link from "next/link";
 import LegalGlossarySearch from "../../components/LegalGlossarySearch";
 import { legalGlossary } from "../../data/legal-glossary";
