@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import { preload } from "react-dom";
 import ServiceFinder from "../components/ServiceFinder";
 import RequestForm from "../components/RequestForm";
 import { getPublicArticleCatalog } from "../lib/mavis/published-editorial";
@@ -12,6 +12,10 @@ import MavisAvatarDock from "../components/mavis/MavisAvatarDock";
 import { getSiteUrl } from "../lib/site-url.mjs";
 import { ATTORNEY_OFFICIAL_SOCIAL_PROFILE_URL, buildFaqPageSchema, buildLegalServiceSchema, buildSchemaGraph, normalizePublicOfficeName } from "../lib/seo/structured-content-schema.mjs";
 import { getOfficeLocationForStructuredData } from "../lib/public-office-location";
+
+const HERO_IMAGE_SRC = "/images/lawyer.webp";
+const HERO_IMAGE_SRCSET = "/images/lawyer-384.webp 384w, /images/lawyer-540.webp 540w, /images/lawyer.webp 720w";
+const HERO_IMAGE_SIZES = "(max-width: 480px) min(322px, calc(100vw - 78px)), (max-width: 700px) 322px, 352px";
 import { formatIranianPhoneLabel, PUBLIC_OFFICE_PHONE_FALLBACKS } from "../lib/public-phone-label.mjs";
 
 const services = [
@@ -44,6 +48,13 @@ const faqs = [
 ];
 
 export default async function Home() {
+  preload(HERO_IMAGE_SRC, {
+    as: "image",
+    imageSrcSet: HERO_IMAGE_SRCSET,
+    imageSizes: HERO_IMAGE_SIZES,
+    fetchPriority: "high",
+  });
+
   const [articles, officeLocation] = await Promise.all([
     getPublicArticleCatalog(),
     getOfficeLocationForStructuredData(),
@@ -174,13 +185,15 @@ export default async function Home() {
             <div className="lawyer-photo-card">
               <div className="visual-top"><span>ATTORNEY PROFILE · AHVAZ</span><span className="visual-dot" /></div>
               <div className="lawyer-photo-wrap">
-                <Image
-                  src="/images/lawyer.webp"
+                <img
+                  src={HERO_IMAGE_SRC}
+                  srcSet={HERO_IMAGE_SRCSET}
+                  sizes={HERO_IMAGE_SIZES}
                   alt="سید احمد موسوی، وکیل پایه یک دادگستری"
                   width={720}
                   height={720}
-                  preload
-                  unoptimized
+                  fetchPriority="high"
+                  decoding="async"
                   className="lawyer-photo-image"
                   style={{ objectFit: "cover", objectPosition: "center 25%" }}
                 />
