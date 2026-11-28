@@ -12,6 +12,13 @@ const STATIC_PAGE_LAST_MODIFIED = Object.freeze({
   "/services/contracts-and-obligations": "2026-11-27",
   "/services/claims-and-enforcement": "2026-11-27",
   "/services/legal-consultation": "2026-11-27",
+  "/services/registration-law": "2026-11-29",
+  "/services/labor-social-security": "2026-11-29",
+  "/services/administrative-law": "2026-11-29",
+  "/services/tax-law": "2026-11-29",
+  "/services/insurance-liability": "2026-11-29",
+  "/services/commercial-law": "2026-11-29",
+  "/services/inheritance-estate": "2026-11-29",
 });
 
 // Keep the portrait associated with the page that visibly identifies the attorney.
