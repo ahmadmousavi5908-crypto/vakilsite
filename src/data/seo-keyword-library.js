@@ -1629,7 +1629,7 @@ const keywordLibrary = {
     {
       "id": "registration-land",
       "title": "قانون ثبت، زمین، سند و معاملات غیرمنقول",
-      "target": "/services/property-law",
+      "target": "/services/registration-law",
       "intent": "high-value-research",
       "coverage": "صفحه ملکی موجود؛ بازبینی قوانین ثبت و معاملات روزآمد لازم است",
       "fa": [
