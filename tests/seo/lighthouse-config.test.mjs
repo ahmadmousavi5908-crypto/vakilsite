@@ -47,6 +47,7 @@ test("Lighthouse assertions start as warnings and reports remain private artifac
 
 test("production Lighthouse workflow is pinned, scheduled and manually runnable", () => {
   assert.match(workflow, /workflow_dispatch:/);
+  assert.match(workflow, /paths:\s*[\s\S]*?\.lighthouserc\.mobile\.json/u);
   assert.match(workflow, /cron: "17 2 \* \* 1"/);
   assert.match(workflow, /@lhci\/cli@0\.16\.1/);
   assert.match(workflow, /actions\/upload-artifact@v7\.0\.2/);
