@@ -102,6 +102,12 @@ export default async function PracticeAreaPage({ params }) {
             </div>
           ) : null}
           <h2>{area.sectionHeadings?.intro || "درباره این حوزه"}</h2><p>{area.intro}</p>
+          {area.localCoverage ? (
+            <section className="practice-search-intent" aria-labelledby="practice-local-coverage-title">
+              <h2 id="practice-local-coverage-title">پرونده ملکی در محله‌های اهواز</h2>
+              <p>{area.localCoverage} <Link href="/locations/khuzestan">اطلاعات مناطق تحت پوشش اهواز و خوزستان</Link>.</p>
+            </section>
+          ) : null}
           {area.searchIntentGuidance ? (
             <section className="practice-search-intent" aria-labelledby="practice-search-intent-title">
               <h2 id="practice-search-intent-title">عبارت‌های رایج جست‌وجو و معیار انتخاب</h2>

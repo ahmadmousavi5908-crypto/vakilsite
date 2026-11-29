@@ -69,6 +69,7 @@ function visiblePracticeAreaText(area) {
     area.description,
     area.intro,
     area.searchIntentGuidance,
+    area.localCoverage,
     ...(area.topics || []),
     ...(area.checks || []),
     ...(area.reviewSteps || []),
@@ -165,6 +166,29 @@ test("adds a visible, bounded case-review workflow to the property service page"
   ]) {
     assert.ok(visibleText.includes(normalizePersianSearchText(phrase)), "Missing property review step: " + phrase);
   }
+});
+
+test("adds truthful property-case coverage for Ahvaz neighborhoods and links to the regional hub", () => {
+  const property = practiceAreas.find((area) => area.slug === "property-law");
+  assert.ok(property);
+  const visibleText = visiblePracticeAreaText(property);
+  for (const phrase of [
+    "پرونده‌های ملکی واقع در کیانپارس",
+    "امانیه",
+    "زیتون کارمندی",
+    "گلستان اهواز",
+    "دفتر فعالیت در اهواز مستقر است",
+    "به معنی وجود شعبه مستقل در هر محله نیست"
+  ]) {
+    assert.ok(visibleText.includes(normalizePersianSearchText(phrase)), "Missing local-coverage detail: " + phrase);
+  }
+
+  const template = readFileSync(
+    new URL("../../src/app/services/[slug]/page.js", import.meta.url),
+    "utf8",
+  );
+  assert.ok(template.includes("area.localCoverage"));
+  assert.ok(template.includes('href="/locations/khuzestan"'));
 });
 
 test("does not count the internal searchTerms array as public page content", () => {
