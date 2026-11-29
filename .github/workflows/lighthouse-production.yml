@@ -1,0 +1,88 @@
+name: Production Lighthouse performance monitoring
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".lighthouserc.mobile.json"
+      - ".lighthouserc.desktop.json"
+      - ".github/workflows/lighthouse-production.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "17 2 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vakilsite-production-lighthouse
+  cancel-in-progress: false
+
+jobs:
+  lighthouse:
+    name: Lighthouse mobile and desktop
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Verify Chrome installation
+        run: google-chrome --version
+
+      - name: Install pinned Lighthouse CI
+        run: npm install --global @lhci/cli@0.16.1 --no-audit --no-fund
+
+      - name: Run mobile Lighthouse audits
+        run: lhci autorun --config=.lighthouserc.mobile.json
+
+      - name: Run desktop Lighthouse audits
+        run: lhci autorun --config=.lighthouserc.desktop.json
+
+      - name: Print representative performance metrics
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+
+          for (const device of ["mobile", "desktop"]) {
+            const manifestPath = `lighthouse-reports/${device}/manifest.json`;
+            const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+            const representativeRuns = manifest.filter((entry) => entry.isRepresentativeRun);
+            if (!representativeRuns.length) {
+              throw new Error(`No representative Lighthouse reports found for ${device}.`);
+            }
+
+            for (const entry of representativeRuns) {
+              const report = JSON.parse(fs.readFileSync(entry.jsonPath, "utf8"));
+              const score = (category) => Math.round((report.categories?.[category]?.score ?? 0) * 100);
+              const metric = (audit) => report.audits?.[audit]?.numericValue;
+              const lcp = metric("largest-contentful-paint");
+              const tbt = metric("total-blocking-time");
+              const cls = metric("cumulative-layout-shift");
+              console.log([
+                device,
+                entry.url,
+                `Performance=${score("performance")}`,
+                `Accessibility=${score("accessibility")}`,
+                `SEO=${score("seo")}`,
+                `LCP=${Number.isFinite(lcp) ? Math.round(lcp) + "ms" : "n/a"}`,
+                `TBT=${Number.isFinite(tbt) ? Math.round(tbt) + "ms" : "n/a"}`,
+                `CLS=${Number.isFinite(cls) ? cls.toFixed(3) : "n/a"}`,
+              ].join(" | "));
+            }
+          }
+          NODE
+
+      - name: Upload private Lighthouse reports
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: vakilsite-lighthouse-${{ github.run_number }}
+          path: lighthouse-reports/
+          if-no-files-found: error
+          retention-days: 30
