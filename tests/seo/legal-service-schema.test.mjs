@@ -121,6 +121,7 @@ test("keeps the homepage visible brand, WebSite, Service and root metadata on th
   assert.ok(homepage.includes("sameAs: [ATTORNEY_OFFICIAL_SOCIAL_PROFILE_URL]"));
   assert.ok(homepage.includes("[normalizedOfficeLocation?.phone, ...PUBLIC_OFFICE_PHONE_FALLBACKS]"));
   assert.ok(homepage.includes("telephone: officePhoneLabels,"));
+  assert.ok(homepage.includes('telephone: officePhoneLabels[0] || "+98 916 916 5902"'));
   assert.ok(homepage.includes('className="contact-assurance contact-phone-links"'));
   assert.ok(homepage.includes("officePhoneLinks.map"));
   assert.ok(homepage.includes("PUBLIC_OFFICE_PHONE_FALLBACKS"));
