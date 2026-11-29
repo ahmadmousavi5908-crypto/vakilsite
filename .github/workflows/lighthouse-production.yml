@@ -1,6 +1,12 @@
 name: Production Lighthouse performance monitoring
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".lighthouserc.mobile.json"
+      - ".lighthouserc.desktop.json"
+      - ".github/workflows/lighthouse-production.yml"
   workflow_dispatch:
   schedule:
     - cron: "17 2 * * 1"
