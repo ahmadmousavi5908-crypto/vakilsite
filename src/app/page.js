@@ -115,7 +115,7 @@ export default async function Home() {
             serviceType: "خدمات حقوقی",
             url: siteUrl,
             provider: { "@id": siteUrl + "/#attorney" },
-            telephone: officePhoneLabels[0]?.replace(/\s/g, "") || "+989169165902",
+            telephone: officePhoneLabels[0] || "+98 916 916 5902",
             ...(process.env.NEXT_PUBLIC_CONTACT_EMAIL ? { email: process.env.NEXT_PUBLIC_CONTACT_EMAIL } : {}),
             areaServed: [
               { "@type": "AdministrativeArea", name: "استان خوزستان" },
