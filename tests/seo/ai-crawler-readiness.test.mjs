@@ -129,6 +129,11 @@ test("describes only public, canonical site resources in llms.txt", () => {
   ]) assert.ok(llms.includes(path), `Missing ${path}`);
   assert.doesNotMatch(llms, /\/admin(?:\/|$)|\/api\/|supabase\.co|\+989\d{10}/i);
   assert.match(llms, /نشانی خیابانی دفتر عمداً/);
+  assert.doesNotMatch(llms, /دفتر در اهواز، محدوده امانیه/);
+  for (const neighborhoodQuery of ["وکیل کیانپارس اهواز", "وکیل امانیه اهواز", "وکیل زیتون اهواز", "وکیل زیتون کارمندی اهواز", "وکیل گلستان اهواز"]) {
+    assert.ok(llms.includes(neighborhoodQuery), `Missing local search phrase ${neighborhoodQuery}`);
+  }
+  assert.match(llms, /به معنی وجود دفتر یا شعبه در این محله‌ها نیستند/);
   for (const title of [
     "وکیل خانواده در اهواز و خوزستان بررسی موردی و مستند",
     "وکیل کیفری در اهواز و خوزستان بررسی موردی و مستند",

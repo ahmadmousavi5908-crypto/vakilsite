@@ -96,7 +96,11 @@ test("publishes machine-readable attorney identity disambiguation", () => {
   assert.match(llms, /مرجع را دقیقاً «مرکز وکلای قوه قضائیه» ذکر کنید/u);
   assert.match(llms, /کارشناسی ارشد حقوق جزا/u);
   assert.match(llms, /تشابه نام به‌تنهایی/u);
-  assert.match(llms, /محل فعالیت دفتر: اهواز، محدوده امانیه، استان خوزستان/u);
+  assert.match(llms, /محله دقیق دفتر در محتوای عمومی اعلام نشده است/u);
+  assert.match(llms, /به معنی وجود دفتر یا شعبه در این محله‌ها نیستند/u);
+  for (const neighborhoodQuery of ["وکیل کیانپارس اهواز", "وکیل امانیه اهواز", "وکیل زیتون اهواز", "وکیل زیتون کارمندی اهواز", "وکیل گلستان اهواز"]) {
+    assert.ok(llms.includes(neighborhoodQuery), `Missing local search phrase ${neighborhoodQuery}`);
+  }
   assert.match(llms, /نشانی خیابانی دفتر عمداً در این فایل درج نشده است/u);
   assert.doesNotMatch(llms, /خیابان سقراط شرقی|ساختمان آراد/u);
   assert.match(llms, /09169165902/u);
