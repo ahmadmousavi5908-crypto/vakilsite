@@ -119,6 +119,8 @@ test("keeps the homepage visible brand, WebSite, Service and root metadata on th
   assert.equal(homepage.split('<strong>وکیل سید احمد موسوی</strong>').length - 1, 2);
   assert.equal(homepage.split('name: "وکیل سید احمد موسوی"').length - 1, 2);
   assert.ok(homepage.includes("sameAs: [ATTORNEY_OFFICIAL_SOCIAL_PROFILE_URL]"));
+  assert.ok(homepage.includes('disambiguatingDescription: "وکیل پایه یک دادگستری در اهواز با شماره پروانه ۷۴۵۱۶، عضو مرکز وکلای قوه قضائیه و دارای کارشناسی ارشد حقوق جزا."'));
+  assert.ok(homepage.includes('propertyID: "شماره پروانه وکالت صادره از مرکز وکلای قوه قضائیه"'));
   assert.ok(homepage.includes("[normalizedOfficeLocation?.phone, ...PUBLIC_OFFICE_PHONE_FALLBACKS]"));
   assert.ok(homepage.includes("telephone: officePhoneLabels,"));
   assert.ok(homepage.includes('telephone: officePhoneLabels[0] || "+98 916 916 5902"'));
