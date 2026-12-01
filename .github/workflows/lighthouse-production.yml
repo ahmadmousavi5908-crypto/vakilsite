@@ -35,6 +35,39 @@ jobs:
       - name: Verify Chrome installation
         run: google-chrome --version
 
+      - name: Verify canonical host redirect and apex response
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          www_url="https://www.vakilahmadmousavi.ir/services/property-law?utm_source=canonical-smoke"
+          expected_location="https://vakilahmadmousavi.ir/services/property-law?utm_source=canonical-smoke"
+          headers_file="$(mktemp)"
+          trap 'rm -f "$headers_file"' EXIT
+
+          curl --silent --show-error --connect-timeout 10 --max-time 30 --output /dev/null --dump-header "$headers_file" "$www_url"
+          status="$(awk 'NR == 1 { gsub(sprintf("%c", 13), ""); print $2 }' "$headers_file")"
+          location="$(awk 'tolower($0) ~ /^location:/ { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$headers_file" | tr -d '\015')"
+
+          if [[ "$status" != "301" ]]; then
+            echo "Expected www to return HTTP 301, received: $status"
+            cat "$headers_file"
+            exit 1
+          fi
+
+          if [[ "$location" != "$expected_location" ]]; then
+            echo "Unexpected canonical Location header: $location"
+            exit 1
+          fi
+
+          apex_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "https://vakilahmadmousavi.ir/services/property-law?utm_source=canonical-smoke")"
+          if [[ "$apex_status" != "200" ]]; then
+            echo "Expected apex page to return HTTP 200, received: $apex_status"
+            exit 1
+          fi
+
+          echo "Canonical redirect verified: HTTP 301 with path/query preserved; apex returns HTTP 200."
+
       - name: Install pinned Lighthouse CI
         run: npm install --global @lhci/cli@0.16.1 --no-audit --no-fund
 
