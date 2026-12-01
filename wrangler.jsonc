@@ -1,11 +1,12 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "vakilahmadmousavi-ir",
-  "main": ".open-next/worker.js",
+  "main": "./custom-worker.js",
   "upload_source_maps": true,
   "compatibility_date": "2026-11-11",
   "compatibility_flags": [
-    "nodejs_compat"
+    "nodejs_compat",
+    "enable_ctx_exports"
   ],
   "ai": {
     "binding": "AI"
@@ -37,6 +38,21 @@
     }
   ],
   "cache": {
-    "enabled": false
+    "enabled": true,
+    "cross_version_cache": false
+  },
+  "exports": {
+    "default": {
+      "type": "worker",
+      "cache": {
+        "enabled": false
+      }
+    },
+    "OpenNextApp": {
+      "type": "worker",
+      "cache": {
+        "enabled": true
+      }
+    }
   }
 }
