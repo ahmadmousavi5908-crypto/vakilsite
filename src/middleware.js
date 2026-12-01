@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 
 export async function middleware(request) {
   if (request.nextUrl.hostname.toLowerCase() === "www.vakilahmadmousavi.ir") {
-    const canonicalUrl = request.nextUrl.clone();
+    const canonicalUrl = new URL(request.url);
     canonicalUrl.protocol = "https:";
     canonicalUrl.hostname = "vakilahmadmousavi.ir";
     canonicalUrl.port = "";
