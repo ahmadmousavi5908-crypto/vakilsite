@@ -6,6 +6,8 @@ on:
     paths:
       - ".lighthouserc.mobile.json"
       - ".lighthouserc.desktop.json"
+      - "wrangler.jsonc"
+      - "next.config.mjs"
       - ".github/workflows/lighthouse-production.yml"
   workflow_dispatch:
   schedule:
