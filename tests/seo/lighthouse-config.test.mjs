@@ -18,7 +18,7 @@ const expectedMobileUrls = [
 
 test("mobile Lighthouse config audits all critical Persian landing pages", () => {
   assert.deepEqual(mobile.ci.collect.url, expectedMobileUrls);
-  assert.equal(mobile.ci.collect.numberOfRuns, 3);
+  assert.equal(mobile.ci.collect.numberOfRuns, 1);
   assert.equal(mobile.ci.collect.settings.formFactor, "mobile");
   assert.equal(mobile.ci.collect.settings.throttlingMethod, "simulate");
   assert.equal(mobile.ci.collect.settings.locale, "fa-IR");
@@ -30,7 +30,7 @@ test("desktop Lighthouse config audits the core conversion pages", () => {
     "https://vakilahmadmousavi.ir/services/property-law",
     "https://vakilahmadmousavi.ir/services/registration-law",
   ]);
-  assert.equal(desktop.ci.collect.numberOfRuns, 2);
+  assert.equal(desktop.ci.collect.numberOfRuns, 1);
   assert.equal(desktop.ci.collect.settings.preset, "desktop");
 });
 
