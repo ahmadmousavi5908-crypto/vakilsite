@@ -39,8 +39,24 @@ const nextConfig = {
     };
 
     return [
-      { source: "/", headers: [browserNoCache, edgePublicCache] },
-      { source: "/articles", headers: [browserNoCache, edgePublicCache] },
+      {
+        source: "/",
+        has: [{ type: "host", value: "vakilahmadmousavi.ir" }],
+        headers: [browserNoCache, edgePublicCache],
+      },
+      {
+        source: "/articles",
+        has: [{ type: "host", value: "vakilahmadmousavi.ir" }],
+        headers: [browserNoCache, edgePublicCache],
+      },
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.vakilahmadmousavi.ir" }],
+        headers: [
+          { key: "Cache-Control", value: "private, no-store" },
+          { key: "Cloudflare-CDN-Cache-Control", value: "no-store" },
+        ],
+      },
       { source: "/admin", headers: [privateNoStore] },
       { source: "/admin/:path*", headers: [privateNoStore] },
       { source: "/api/:path*", headers: [privateNoStore] },
