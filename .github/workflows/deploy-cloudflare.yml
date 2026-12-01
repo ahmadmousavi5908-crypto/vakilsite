@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  actions: write
 
 concurrency:
   group: vakilsite-cloudflare-production
@@ -396,19 +397,59 @@ jobs:
 
           echo "Production routes, llms.txt, AI crawler metadata, Google Analytics tag, and sitemap entry verified."
 
-      - name: Verify canonical redirects and private response policy
+      - name: Verify host-partitioned Worker cache and private response policy
         shell: bash
         run: |
           set -euo pipefail
           base="https://vakilahmadmousavi.ir"
 
+          verify_edge_hit() {
+            local path="$1"
+            local headers_file status cache_status vary
+            for attempt in 1 2; do
+              headers_file="$(mktemp)"
+              status="$(curl --silent --show-error --connect-timeout 10 --max-time 30 \
+                --output /dev/null --dump-header "$headers_file" --write-out '%{http_code}' \
+                "$base$path")"
+              cache_status="$(awk 'tolower($0) ~ /^cf-cache-status:/ { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$headers_file" | tr -d '\015' | tr '[:upper:]' '[:lower:]')"
+              vary="$(awk 'tolower($0) ~ /^vary:/ { sub(/^[^:]*:[[:space:]]*/, ""); printf "%s ", $0 }' "$headers_file" | tr -d '\015' | tr '[:upper:]' '[:lower:]')"
+              rm -f "$headers_file"
+
+              if [[ "$status" != "200" ]]; then
+                echo "Expected HTTP 200 for canonical cache path $path, got $status."
+                return 1
+              fi
+              if [[ "$vary" != *"host"* || "$vary" != *"rsc"* ]]; then
+                echo "Host/RSC cache variance is missing for $path: ${vary:-missing}"
+                return 1
+              fi
+              if [[ "$attempt" == "2" && "$cache_status" != "hit" && "$cache_status" != "updating" && "$cache_status" != "revalidated" ]]; then
+                echo "Expected an edge cache hit on the second request for $path, got ${cache_status:-missing}."
+                return 1
+              fi
+            done
+            echo "Host-safe edge cache verified for $path."
+          }
+
+          verify_host_vary() {
+            local path="$1"
+            local headers_file vary
+            headers_file="$(mktemp)"
+            curl --silent --show-error --connect-timeout 10 --max-time 30 \
+              --output /dev/null --dump-header "$headers_file" "$base$path"
+            vary="$(awk 'tolower($0) ~ /^vary:/ { sub(/^[^:]*:[[:space:]]*/, ""); printf "%s ", $0 }' "$headers_file" | tr -d '\015' | tr '[:upper:]' '[:lower:]')"
+            rm -f "$headers_file"
+            if [[ "$vary" != *"host"* || "$vary" != *"rsc"* ]]; then
+              echo "Host/RSC variance is missing for $path: ${vary:-missing}"
+              return 1
+            fi
+            echo "Host/RSC variance verified for $path."
+          }
+
           verify_www_no_store() {
             local path="$1"
             local expected_location="$2"
-            local headers_file
-            local status
-            local location
-            local cache_control
+            local headers_file status location cache_control cache_status
 
             headers_file="$(mktemp)"
             status="$(curl --silent --show-error --connect-timeout 10 --max-time 30 \
@@ -416,6 +457,7 @@ jobs:
               "https://www.vakilahmadmousavi.ir$path")"
             location="$(awk 'tolower($0) ~ /^location:/ { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$headers_file" | tr -d '\015')"
             cache_control="$(awk 'tolower($0) ~ /^cache-control:/ { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$headers_file" | tr -d '\015' | tr '[:upper:]' '[:lower:]')"
+            cache_status="$(awk 'tolower($0) ~ /^cf-cache-status:/ { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$headers_file" | tr -d '\015' | tr '[:upper:]' '[:lower:]')"
             rm -f "$headers_file"
 
             if [[ "$status" != "301" || "$location" != "$expected_location" ]]; then
@@ -426,12 +468,36 @@ jobs:
               echo "www redirect must bypass shared caching for $path: ${cache_control:-missing}"
               return 1
             fi
+            if [[ "$cache_status" == "hit" ]]; then
+              echo "www redirect must not be served from a shared cache for $path."
+              return 1
+            fi
             echo "www redirect verified for $path."
           }
 
-          verify_www_no_store "/services/property-law?utm_source=canonical-smoke" "https://vakilahmadmousavi.ir/services/property-law?utm_source=canonical-smoke"
-          verify_www_no_store "/?utm_source=canonical-smoke" "https://vakilahmadmousavi.ir/?utm_source=canonical-smoke"
-          verify_www_no_store "/articles?utm_source=canonical-smoke" "https://vakilahmadmousavi.ir/articles?utm_source=canonical-smoke"
+          # Warm canonical-host variants first, then request the same URLs on www.
+          verify_edge_hit "/?utm_source=cache-host-smoke"
+          verify_edge_hit "/articles?utm_source=cache-host-smoke"
+          verify_host_vary "/services/property-law?utm_source=cache-host-smoke"
+
+          verify_www_no_store "/?utm_source=cache-host-smoke" "https://vakilahmadmousavi.ir/?utm_source=cache-host-smoke"
+          verify_www_no_store "/articles?utm_source=cache-host-smoke" "https://vakilahmadmousavi.ir/articles?utm_source=cache-host-smoke"
+          verify_www_no_store "/services/property-law?utm_source=cache-host-smoke" "https://vakilahmadmousavi.ir/services/property-law?utm_source=cache-host-smoke"
+
+          # RSC/Flight responses must not be cached as public HTML.
+          rsc_headers_file="$(mktemp)"
+          curl --silent --show-error --connect-timeout 10 --max-time 30 \
+            --output /dev/null --dump-header "$rsc_headers_file" \
+            -H 'RSC: 1' \
+            -H 'Next-Router-State-Tree: ["",{"children":["__PAGE__",{}]}]' \
+            "$base/?_rsc=cache-host-smoke"
+          rsc_cache_control="$(awk 'tolower($0) ~ /^cache-control:/ { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$rsc_headers_file" | tr -d '\015' | tr '[:upper:]' '[:lower:]')"
+          rm -f "$rsc_headers_file"
+          if [[ "$rsc_cache_control" != *"private"* || "$rsc_cache_control" != *"no-store"* ]]; then
+            echo "RSC response must be private/no-store: ${rsc_cache_control:-missing}"
+            exit 1
+          fi
+          echo "RSC response no-store policy verified."
 
           for path in "/api/social-links" "/admin"; do
             headers_file="$(mktemp)"
@@ -446,3 +512,9 @@ jobs:
             echo "Private/no-store policy verified for $path."
           done
 
+      - name: Trigger post-deploy Lighthouse audit for cache configuration changes
+        if: github.event_name == 'push' && (contains(github.event.head_commit.modified, 'wrangler.jsonc') || contains(github.event.head_commit.modified, 'next.config.mjs'))
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run lighthouse-production.yml --ref main
