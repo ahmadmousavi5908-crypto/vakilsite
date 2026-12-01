@@ -446,3 +446,14 @@ jobs:
           fi
           echo "Private/no-store API cache policy verified."
 
+          admin_headers="$(mktemp)"
+          curl --silent --show-error --connect-timeout 10 --max-time 30 \
+            --output /dev/null --dump-header "$admin_headers" "$base/admin"
+          admin_cache_control="$(awk 'tolower($0) ~ /^cache-control:/ { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$admin_headers" | tr -d '\015' | tr '[:upper:]' '[:lower:]')"
+          rm -f "$admin_headers"
+          if [[ "$admin_cache_control" != *"private"* || "$admin_cache_control" != *"no-store"* ]]; then
+            echo "Admin route must explicitly bypass shared caching: ${admin_cache_control:-missing}"
+            exit 1
+          fi
+          echo "Private/no-store admin cache policy verified."
+
