@@ -35,5 +35,8 @@
       "pattern": "www.vakilahmadmousavi.ir",
       "custom_domain": true
     }
-  ]
+  ],
+  "cache": {
+    "enabled": true
+  }
 }
