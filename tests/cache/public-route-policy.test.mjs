@@ -76,12 +76,15 @@ test("warms the Cloudflare cache over one persistent curl connection", () => {
     new URL("../../.github/workflows/deploy-cloudflare.yml", import.meta.url),
     "utf8",
   );
-  const smoke = workflow.match(/verify_edge_hit\\(\\) \\{([\\s\\S]*?)\\n\\s*\\}\\n\\s*verify_www_no_store/);
-  assert.ok(smoke, "edge cache smoke function must exist");
-  assert.match(smoke[1], /--dump-header "\\$headers_file"/);
-  assert.equal((smoke[1].match(/"\\$base\\$path"/g) ?? []).length, 3);
-  assert.match(smoke[1], /mapfile -t metrics/);
-  assert.match(smoke[1], /END \\{ print value \}/);
-  assert.match(smoke[1], /warm_ttfb_seconds=/);
-  assert.match(smoke[1], /Expected a warm edge cache hit/);
+  const smokeStart = workflow.indexOf("verify_edge_hit() {");
+  const smokeEnd = workflow.indexOf("verify_www_no_store()", smokeStart);
+  assert.notEqual(smokeStart, -1, "edge cache smoke function must exist");
+  assert.notEqual(smokeEnd, -1, "edge cache smoke function must end before www checks");
+  const cacheFunction = workflow.slice(smokeStart, smokeEnd);
+  assert.ok(cacheFunction.includes('--dump-header "$headers_file"'));
+  assert.equal(cacheFunction.split('"$base$path"').length - 1, 3);
+  assert.ok(cacheFunction.includes("mapfile -t metrics"));
+  assert.ok(cacheFunction.includes("END { print value }"));
+  assert.ok(cacheFunction.includes("warm_ttfb_seconds="));
+  assert.ok(cacheFunction.includes("Expected a warm edge cache hit"));
 });
