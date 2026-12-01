@@ -420,11 +420,11 @@ jobs:
                 return 1
               fi
               if [[ "$vary" != *"host"* || "$vary" != *"rsc"* ]]; then
-                echo "Host/RSC cache variance is missing for $path: \${vary:-missing}"
+                echo "Host/RSC cache variance is missing for $path: ${vary:-missing}"
                 return 1
               fi
               if [[ "$attempt" == "2" && "$cache_status" != "hit" && "$cache_status" != "updating" && "$cache_status" != "revalidated" ]]; then
-                echo "Expected an edge cache hit on the second request for $path, got \${cache_status:-missing}."
+                echo "Expected an edge cache hit on the second request for $path, got ${cache_status:-missing}."
                 return 1
               fi
             done
@@ -440,7 +440,7 @@ jobs:
             vary="$(awk 'tolower($0) ~ /^vary:/ { sub(/^[^:]*:[[:space:]]*/, ""); printf "%s ", $0 }' "$headers_file" | tr -d '\015' | tr '[:upper:]' '[:lower:]')"
             rm -f "$headers_file"
             if [[ "$vary" != *"host"* || "$vary" != *"rsc"* ]]; then
-              echo "Host/RSC variance is missing for $path: \${vary:-missing}"
+              echo "Host/RSC variance is missing for $path: ${vary:-missing}"
               return 1
             fi
             echo "Host/RSC variance verified for $path."
@@ -465,7 +465,7 @@ jobs:
               return 1
             fi
             if [[ "$cache_control" != *"private"* || "$cache_control" != *"no-store"* ]]; then
-              echo "www redirect must bypass shared caching for $path: \${cache_control:-missing}"
+              echo "www redirect must bypass shared caching for $path: ${cache_control:-missing}"
               return 1
             fi
             if [[ "$cache_status" == "hit" ]]; then
@@ -494,7 +494,7 @@ jobs:
           rsc_cache_control="$(awk 'tolower($0) ~ /^cache-control:/ { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$rsc_headers_file" | tr -d '\015' | tr '[:upper:]' '[:lower:]')"
           rm -f "$rsc_headers_file"
           if [[ "$rsc_cache_control" != *"private"* || "$rsc_cache_control" != *"no-store"* ]]; then
-            echo "RSC response must be private/no-store: \${rsc_cache_control:-missing}"
+            echo "RSC response must be private/no-store: ${rsc_cache_control:-missing}"
             exit 1
           fi
           echo "RSC response no-store policy verified."
@@ -506,7 +506,7 @@ jobs:
             cache_control="$(awk 'tolower($0) ~ /^cache-control:/ { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$headers_file" | tr -d '\015' | tr '[:upper:]' '[:lower:]')"
             rm -f "$headers_file"
             if [[ "$cache_control" != *"private"* || "$cache_control" != *"no-store"* ]]; then
-              echo "Private/no-store policy missing for $path: \${cache_control:-missing}"
+              echo "Private/no-store policy missing for $path: ${cache_control:-missing}"
               exit 1
             fi
             echo "Private/no-store policy verified for $path."
@@ -516,5 +516,5 @@ jobs:
         if: github.event_name == 'push' && (contains(github.event.head_commit.modified, 'wrangler.jsonc') || contains(github.event.head_commit.modified, 'next.config.mjs'))
         continue-on-error: true
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: gh workflow run lighthouse-production.yml --ref main
