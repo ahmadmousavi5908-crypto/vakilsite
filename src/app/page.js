@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { preload } from "react-dom";
 
 /* eslint-disable @next/next/no-img-element -- Build-generated responsive assets avoid unsupported runtime image transforms. */
@@ -49,31 +50,47 @@ const faqs = [
   ["چه مدت طول می‌کشد تا به درخواست من پاسخ داده شود؟", "زمان پاسخ‌گویی به حجم درخواست‌ها و کامل بودن اطلاعات اولیه بستگی دارد. اگر مهلت فوری یا جلسه نزدیک دارید، آن را در ابتدای شرح درخواست به‌وضوح بنویسید و برای موضوعات فوری صرفاً به فرم سایت اکتفا نکنید."]
 ];
 
-export default async function Home() {
-  preload(HERO_IMAGE_SRC, {
-    as: "image",
-    imageSrcSet: HERO_IMAGE_SRCSET,
-    imageSizes: HERO_IMAGE_SIZES,
-    fetchPriority: "high",
-  });
 
-  const [articles, officeLocation] = await Promise.all([
-    getPublicArticleCatalog(),
-    getOfficeLocationForStructuredData(),
-  ]);
-  const siteUrl = getSiteUrl();
-  const normalizedOfficeLocation = officeLocation
-    ? { ...officeLocation, office_name: normalizePublicOfficeName(officeLocation.office_name) }
-    : officeLocation;
+function getOfficePhoneLinks(officeLocation) {
   const officePhoneLabels = [...new Set(
-    [normalizedOfficeLocation?.phone, ...PUBLIC_OFFICE_PHONE_FALLBACKS]
+    [officeLocation?.phone, ...PUBLIC_OFFICE_PHONE_FALLBACKS]
       .map(formatIranianPhoneLabel)
       .filter(Boolean),
   )];
-  const officePhoneLinks = officePhoneLabels.map((label) => ({
+
+  return officePhoneLabels.map((label) => ({
     label,
     href: "tel:" + label.replace(/\s/g, ""),
   }));
+}
+
+function OfficePhoneLinks({ links }) {
+  return (
+    <div className="contact-assurance contact-phone-links">
+      {links.map((item, index) => (
+        <a className="contact-phone-link" href={item.href} key={item.href}>
+          {index === 0 ? "تماس مستقیم با دفتر: " : "شماره تماس دوم: "}
+          <b dir="ltr">{item.label}</b>
+        </a>
+      ))}
+    </div>
+  );
+}
+
+function HomeContactPhoneFallback() {
+  return <OfficePhoneLinks links={getOfficePhoneLinks(null)} />;
+}
+
+async function HomeContactPhoneLinks() {
+  const officeLocation = await getOfficeLocationForStructuredData();
+  return <OfficePhoneLinks links={getOfficePhoneLinks(officeLocation)} />;
+}
+
+async function HomeOfficeLocation() {
+  const officeLocation = await getOfficeLocationForStructuredData();
+  const normalizedOfficeLocation = officeLocation
+    ? { ...officeLocation, office_name: normalizePublicOfficeName(officeLocation.office_name) }
+    : officeLocation;
   const officeLocationForDisplay = normalizedOfficeLocation
     ? {
         office_name: normalizedOfficeLocation.office_name,
@@ -82,6 +99,18 @@ export default async function Home() {
         is_location_public: normalizedOfficeLocation.is_location_public,
       }
     : null;
+
+  return <OfficeLocationPublic initialLocation={officeLocationForDisplay} />;
+}
+
+async function HomeStructuredData() {
+  const officeLocation = await getOfficeLocationForStructuredData();
+  const siteUrl = getSiteUrl();
+  const normalizedOfficeLocation = officeLocation
+    ? { ...officeLocation, office_name: normalizePublicOfficeName(officeLocation.office_name) }
+    : officeLocation;
+  const officePhoneLinks = getOfficePhoneLinks(normalizedOfficeLocation);
+  const officePhoneLabels = officePhoneLinks.map((item) => item.label);
   const faqSchema = siteUrl ? buildFaqPageSchema(siteUrl, faqs) : null;
   const structuredSite = siteUrl
     ? {
@@ -135,10 +164,49 @@ export default async function Home() {
   );
   const structuredData = buildSchemaGraph(structuredSite, faqSchema, legalServiceOffice);
 
+  return structuredData ? <JsonLd data={structuredData} /> : null;
+}
+
+async function HomeArticlesSection() {
+  const articles = await getPublicArticleCatalog();
+
+  return (
+    <section className="section home-articles-section home-editorial-section" id="articles">
+      <div className="container">
+        <div className="section-heading home-articles-heading">
+          <div><span className="section-kicker">کتابخانه حقوقی</span><h2>دانش حقوقی،<br/><em>برای تصمیم‌های آگاهانه.</em></h2></div>
+          <p>راهنماهای کوتاه و کاربردی بر پایه قوانین ایران؛ برای شناخت موضوع، آماده‌سازی مدارک و پرسیدن سؤال‌های درست.</p>
+        </div>
+        <div className="home-article-accordion-list">
+          {articles.map((article) => <details className="home-article-accordion" key={article.slug}>
+            <summary>
+              <span className="home-article-accordion-title"><strong>{article.title}</strong><small>{article.readTime} مطالعه</small></span>
+              <b aria-hidden="true">+</b>
+            </summary>
+            <div className="home-article-accordion-panel">
+              <p>{article.excerpt}</p>
+              <Link href={"/articles/" + article.slug}>مطالعه مقاله کامل <span>←</span></Link>
+            </div>
+          </details>)}
+        </div>
+        <div className="home-articles-more"><Link href="/articles">ورود به کتابخانه راهنماهای حقوقی <span>←</span></Link></div>
+      </div>
+    </section>
+  );
+}
+
+export default function Home() {
+  preload(HERO_IMAGE_SRC, {
+    as: "image",
+    imageSrcSet: HERO_IMAGE_SRCSET,
+    imageSizes: HERO_IMAGE_SIZES,
+    fetchPriority: "high",
+  });
+
   return (
     <main id="main-content" dir="rtl">
       <MavisAvatarDock />
-      {structuredData && <JsonLd data={structuredData} />}
+      <Suspense fallback={null}><HomeStructuredData /></Suspense>
       <a className="skip-link" href="#main-content">رفتن به محتوای اصلی</a>
       <div className="topline">
         <div className="container topline-inner">
@@ -294,27 +362,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="section home-articles-section home-editorial-section" id="articles">
-        <div className="container">
-          <div className="section-heading home-articles-heading">
-            <div><span className="section-kicker">کتابخانه حقوقی</span><h2>دانش حقوقی،<br/><em>برای تصمیم‌های آگاهانه.</em></h2></div>
-            <p>راهنماهای کوتاه و کاربردی بر پایه قوانین ایران؛ برای شناخت موضوع، آماده‌سازی مدارک و پرسیدن سؤال‌های درست.</p>
-          </div>
-          <div className="home-article-accordion-list">
-            {articles.map((article) => <details className="home-article-accordion" key={article.slug}>
-              <summary>
-                <span className="home-article-accordion-title"><strong>{article.title}</strong><small>{article.readTime} مطالعه</small></span>
-                <b aria-hidden="true">+</b>
-              </summary>
-              <div className="home-article-accordion-panel">
-                <p>{article.excerpt}</p>
-                <Link href={"/articles/" + article.slug}>مطالعه مقاله کامل <span>←</span></Link>
-              </div>
-            </details>)}
-          </div>
-          <div className="home-articles-more"><Link href="/articles">ورود به کتابخانه راهنماهای حقوقی <span>←</span></Link></div>
-        </div>
-      </section>
+      <Suspense fallback={null}><HomeArticlesSection /></Suspense>
 
       <section className="feature-entry-section">
         <div className="container">
@@ -346,7 +394,7 @@ export default async function Home() {
 
       <section className="contact-section" id="contact">
         <div className="container contact-layout">
-          <div className="contact-copy"><span className="section-kicker">START HERE</span><h2>مسئله‌تان را<br/><em>از همین‌جا</em> مطرح کنید.</h2><p>چند مورد کوتاه را تکمیل کنید تا متن درخواست اولیه آماده شود. لطفاً در این مرحله اطلاعات محرمانه، کد ملی، شماره پرونده یا تصویر اسناد را وارد نکنید.</p><div className="contact-assurance"><span>✓</span> ثبت درخواست اولیه به معنی قبول وکالت یا تضمین نتیجه پرونده نیست.</div><div className="contact-assurance contact-phone-links">{officePhoneLinks.map((item, index) => <a className="contact-phone-link" href={item.href} key={item.href}>{index === 0 ? "تماس مستقیم با دفتر: " : "شماره تماس دوم: "}<b dir="ltr">{item.label}</b></a>)}</div></div>
+          <div className="contact-copy"><span className="section-kicker">START HERE</span><h2>مسئله‌تان را<br/><em>از همین‌جا</em> مطرح کنید.</h2><p>چند مورد کوتاه را تکمیل کنید تا متن درخواست اولیه آماده شود. لطفاً در این مرحله اطلاعات محرمانه، کد ملی، شماره پرونده یا تصویر اسناد را وارد نکنید.</p><div className="contact-assurance"><span>✓</span> ثبت درخواست اولیه به معنی قبول وکالت یا تضمین نتیجه پرونده نیست.</div><Suspense fallback={<HomeContactPhoneFallback />}><HomeContactPhoneLinks /></Suspense></div>
           <RequestForm services={services} />
         </div>
       </section>
@@ -373,7 +421,7 @@ export default async function Home() {
           <section className="footer-contact-block" aria-label="راه‌های ارتباطی">
             <h2>ارتباط با دفتر</h2>
             <SocialLinksPublic compact />
-            <OfficeLocationPublic initialLocation={officeLocationForDisplay} />
+            <Suspense fallback={null}><HomeOfficeLocation /></Suspense>
           </section>
           <nav className="footer-navigation" aria-label="پیوندهای اصلی">
             <h2>دسترسی سریع</h2>
