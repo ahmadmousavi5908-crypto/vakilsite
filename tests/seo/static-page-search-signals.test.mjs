@@ -183,6 +183,20 @@ test("keeps small non-homepage text at WCAG AA contrast against its actual surfa
   const globalCss = readFileSync(new URL("../../src/app/globals.css", import.meta.url), "utf8");
   const nonHomeCss = readFileSync(new URL("../../src/styles/non-home-pages.css", import.meta.url), "utf8");
   const cases = [
+    { source: nonHomeCss, pattern: /\.article-list-heading>p\{[^}]*color:#5f6b7b/u, foreground: "#5f6b7b", background: "#f7f5ef", name: "article section description" },
+    { source: nonHomeCss, pattern: /\.article-card-body p\{[^}]*color:#5f6b7b/u, foreground: "#5f6b7b", background: "#ffffff", name: "article card description" },
+    { source: nonHomeCss, pattern: /\.article-read-link\{[^}]*color:#80633d/u, foreground: "#80633d", background: "#ffffff", name: "article read link" },
+    { source: nonHomeCss, pattern: /\.article-disclaimer\{[^}]*color:#5f6b7b/u, foreground: "#5f6b7b", background: "#f0ede5", name: "article disclaimer" },
+    { source: nonHomeCss, pattern: /\.article-checklist li span\{[^}]*color:#80633d/u, foreground: "#80633d", background: "#f6f3ec", name: "article checklist marker" },
+    { source: nonHomeCss, pattern: /\.article-sources a\{[^}]*color:#80633d/u, foreground: "#80633d", background: "#ffffff", name: "article source link" },
+    { source: nonHomeCss, pattern: /\.practice-card-number\{[^}]*color:#80633d/u, foreground: "#80633d", background: "#ffffff", name: "practice card number" },
+    { source: nonHomeCss, pattern: /\.practice-card-link\{[^}]*color:#80633d/u, foreground: "#80633d", background: "#ffffff", name: "practice card link" },
+    { source: nonHomeCss, pattern: /\.practice-topic-list li::marker\{color:#80633d\}/u, foreground: "#80633d", background: "#ffffff", name: "practice topic marker" },
+    { source: nonHomeCss, pattern: /\.practice-check-list li::marker\{color:#3f765e\}/u, foreground: "#3f765e", background: "#ffffff", name: "practice checklist marker" },
+    { source: nonHomeCss, pattern: /\.practice-faq \.faq-item summary::marker\{color:#80633d\}/u, foreground: "#80633d", background: "#ffffff", name: "practice FAQ marker" },
+    { source: nonHomeCss, pattern: /\.practice-related-articles li\{[^}]*color:#80633d/u, foreground: "#80633d", background: "#ffffff", name: "related practice article label" },
+    { source: nonHomeCss, pattern: /\.practice-library-note a\{color:#80633d/u, foreground: "#80633d", background: "#ffffff", name: "legal library link" },
+
     { source: globalCss, pattern: /\.section-kicker\s*\{\s*color:\s*#80633d;/u, foreground: "#80633d", background: "#f4f1e9", name: "section kicker" },
     { source: nonHomeCss, pattern: /\.article-meta\{[^}]*color:#765b37/u, foreground: "#765b37", background: "#fffefa", name: "article metadata" },
     { source: nonHomeCss, pattern: /\.article-brand span\{[^}]*color:#68717b/u, foreground: "#68717b", background: "#fffefa", name: "article brand subtitle" },
