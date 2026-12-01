@@ -36,8 +36,23 @@ const nextConfig = {
     };
 
     return [
-      { source: "/", headers: [publicPageCache, edgePublicCache] },
-      { source: "/articles", headers: [publicPageCache, edgePublicCache] },
+      { source: "/", headers: [publicPageCache, edgePublicCache, hostSafeVary] },
+      { source: "/articles", headers: [publicPageCache, edgePublicCache, hostSafeVary] },
+      {
+        source: "/",
+        has: [{ type: "header", key: "RSC", value: "1" }],
+        headers: [privateNoStore, edgeNoStore],
+      },
+      {
+        source: "/articles",
+        has: [{ type: "header", key: "RSC", value: "1" }],
+        headers: [privateNoStore, edgeNoStore],
+      },
+      {
+        source: "/:path*",
+        has: [{ type: "header", key: "RSC", value: "1" }],
+        headers: [privateNoStore, edgeNoStore],
+      },
       {
         source: "/:path*",
         has: [{ type: "host", value: "www.vakilahmadmousavi.ir" }],
