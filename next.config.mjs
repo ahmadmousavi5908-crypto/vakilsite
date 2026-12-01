@@ -25,14 +25,41 @@ const nextConfig = {
   },
 
   async headers() {
-    const publicPageCache = {
+    const browserNoCache = {
       key: "Cache-Control",
-      value: "public, max-age=0, s-maxage=60, stale-while-revalidate=300",
+      value: "private, max-age=0, must-revalidate",
+    };
+    const edgePublicCache = {
+      key: "Cloudflare-CDN-Cache-Control",
+      value: "public, max-age=60, stale-while-revalidate=300, stale-if-error=3600",
+    };
+    const privateNoStore = {
+      key: "Cache-Control",
+      value: "private, no-store",
     };
 
     return [
-      { source: "/", headers: [publicPageCache] },
-      { source: "/articles", headers: [publicPageCache] },
+      {
+        source: "/",
+        has: [{ type: "host", value: "vakilahmadmousavi.ir" }],
+        headers: [browserNoCache, edgePublicCache],
+      },
+      {
+        source: "/articles",
+        has: [{ type: "host", value: "vakilahmadmousavi.ir" }],
+        headers: [browserNoCache, edgePublicCache],
+      },
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.vakilahmadmousavi.ir" }],
+        headers: [
+          { key: "Cache-Control", value: "private, no-store" },
+          { key: "Cloudflare-CDN-Cache-Control", value: "no-store" },
+        ],
+      },
+      { source: "/admin", headers: [privateNoStore] },
+      { source: "/admin/:path*", headers: [privateNoStore] },
+      { source: "/api/:path*", headers: [privateNoStore] },
       {
         source: "/:path*",
         headers: [
