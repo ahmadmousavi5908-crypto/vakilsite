@@ -1,5 +1,6 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
 import { default as handler } from "./.open-next/worker.js";
+import { isCacheablePublicPage } from "./src/lib/cache/public-route-policy.mjs";
 
 const CANONICAL_HOST = "vakilahmadmousavi.ir";
 const WWW_HOST = "www.vakilahmadmousavi.ir";
@@ -74,14 +75,7 @@ export default {
       });
     }
 
-    const isCacheablePublicPage =
-      request.method === "GET" &&
-      !request.headers.has("Cookie") &&
-      !request.headers.has("Authorization") &&
-      (new URL(request.url).pathname === "/" ||
-        new URL(request.url).pathname === "/articles");
-
-    if (isCacheablePublicPage) {
+    if (isCacheablePublicPage(request)) {
       // The gateway chooses a short edge TTL for these explicitly public HTML routes.
       // cf.cacheControl is the documented per-call cache policy for ctx.exports.
       return app.fetch(request, {
