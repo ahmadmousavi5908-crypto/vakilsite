@@ -4,6 +4,18 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse } from "next/server";
 
 export async function middleware(request) {
+  if (request.nextUrl.hostname.toLowerCase() === "www.vakilahmadmousavi.ir") {
+    const canonicalUrl = request.nextUrl.clone();
+    canonicalUrl.protocol = "https:";
+    canonicalUrl.hostname = "vakilahmadmousavi.ir";
+    canonicalUrl.port = "";
+
+    const redirectResponse = NextResponse.redirect(canonicalUrl, 301);
+    redirectResponse.headers.set("Cache-Control", "private, no-store");
+    redirectResponse.headers.set("Cloudflare-CDN-Cache-Control", "no-store");
+    return redirectResponse;
+  }
+
   let response = NextResponse.next({ request });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -31,6 +43,10 @@ export async function middleware(request) {
 
 export const config = {
   matcher: [
+    {
+      source: "/:path*",
+      has: [{ type: "host", value: "www.vakilahmadmousavi.ir" }],
+    },
     "/admin/:path*",
     "/api/admin/:path*",
     "/api/mavis/knowledge-search",
