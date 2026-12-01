@@ -8,8 +8,6 @@ const publicPaths = [
   "/about",
   "/articles",
   "/legal-glossary",
-  "/legal-library",
-  "/legal-library/catalog",
   "/locations/khuzestan",
   "/services",
   "/services/administrative-law",
@@ -44,6 +42,8 @@ test("keeps dynamic, private, API and unknown routes out of the public cache", (
     "/api/social-links",
     "/api/mavis/ask",
     "/services/not-a-real-service",
+    "/legal-library",
+    "/legal-library/catalog",
     "/legal-library/laws/not-a-real-law",
     "/ai-assistant",
   ]) {
