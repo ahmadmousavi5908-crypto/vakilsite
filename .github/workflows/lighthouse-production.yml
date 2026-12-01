@@ -20,6 +20,7 @@ concurrency:
 
 jobs:
   lighthouse:
+    if: vars.ENABLE_GITHUB_LIGHTHOUSE == 'true'
     name: Lighthouse mobile and desktop
     runs-on: ubuntu-latest
     timeout-minutes: 45
