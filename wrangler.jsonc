@@ -30,6 +30,10 @@
     {
       "pattern": "vakilahmadmousavi.ir",
       "custom_domain": true
+    },
+    {
+      "pattern": "www.vakilahmadmousavi.ir",
+      "custom_domain": true
     }
   ]
 }
