@@ -51,18 +51,14 @@ const faqs = [
 ];
 
 
-function getOfficePhoneLinks(officeLocation) {
-  const officePhoneLabels = [...new Set(
-    [officeLocation?.phone, ...PUBLIC_OFFICE_PHONE_FALLBACKS]
+function getOfficePhoneLabels(normalizedOfficeLocation) {
+  return [...new Set(
+    [normalizedOfficeLocation?.phone, ...PUBLIC_OFFICE_PHONE_FALLBACKS]
       .map(formatIranianPhoneLabel)
       .filter(Boolean),
   )];
-
-  return officePhoneLabels.map((label) => ({
-    label,
-    href: "tel:" + label.replace(/\s/g, ""),
-  }));
 }
+
 
 function OfficePhoneLinks({ links }) {
   return (
@@ -78,12 +74,26 @@ function OfficePhoneLinks({ links }) {
 }
 
 function HomeContactPhoneFallback() {
-  return <OfficePhoneLinks links={getOfficePhoneLinks(null)} />;
+  const officePhoneLabels = getOfficePhoneLabels(null);
+  const officePhoneLinks = officePhoneLabels.map((label) => ({
+    label,
+    href: "tel:" + label.replace(/\\s/g, ""),
+  }));
+  return <OfficePhoneLinks links={officePhoneLinks} />;
 }
 
 async function HomeContactPhoneLinks() {
   const officeLocation = await getOfficeLocationForStructuredData();
-  return <OfficePhoneLinks links={getOfficePhoneLinks(officeLocation)} />;
+  const normalizedOfficeLocation = officeLocation
+    ? { ...officeLocation, office_name: normalizePublicOfficeName(officeLocation.office_name) }
+    : officeLocation;
+  const officePhoneLabels = getOfficePhoneLabels(normalizedOfficeLocation);
+  const officePhoneLinks = officePhoneLabels.map((label) => ({
+    label,
+    href: "tel:" + label.replace(/\\s/g, ""),
+  }));
+
+  return <OfficePhoneLinks links={officePhoneLinks} />;
 }
 
 async function HomeOfficeLocation() {
@@ -109,8 +119,7 @@ async function HomeStructuredData() {
   const normalizedOfficeLocation = officeLocation
     ? { ...officeLocation, office_name: normalizePublicOfficeName(officeLocation.office_name) }
     : officeLocation;
-  const officePhoneLinks = getOfficePhoneLinks(normalizedOfficeLocation);
-  const officePhoneLabels = officePhoneLinks.map((item) => item.label);
+  const officePhoneLabels = getOfficePhoneLabels(normalizedOfficeLocation);
   const faqSchema = siteUrl ? buildFaqPageSchema(siteUrl, faqs) : null;
   const structuredSite = siteUrl
     ? {
