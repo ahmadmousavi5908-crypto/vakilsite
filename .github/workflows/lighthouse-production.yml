@@ -45,9 +45,9 @@ jobs:
           headers_file="$(mktemp)"
           trap 'rm -f "$headers_file"' EXIT
 
-          curl --silent --show-error --output /dev/null --dump-header "$headers_file" "$www_url"
+          curl --silent --show-error --connect-timeout 10 --max-time 30 --output /dev/null --dump-header "$headers_file" "$www_url"
           status="$(awk 'NR == 1 { print $2 }' "$headers_file")"
-          location="$(awk 'BEGIN { IGNORECASE = 1 } /^location:/ { sub(/^[^:]*:[[:space:]]*/, ""); sub(/\r$/, ""); print; exit }' "$headers_file")"
+          location="$(awk 'tolower($0) ~ /^location:/ { sub(/^[^:]*:[[:space:]]*/, ""); sub(/\r$/, ""); print; exit }' "$headers_file")"
 
           if [[ "$status" != "301" ]]; then
             echo "Expected www to return HTTP 301, received: $status"
