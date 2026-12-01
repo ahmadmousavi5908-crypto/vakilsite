@@ -433,6 +433,23 @@ jobs:
           }
 
           verify_edge_hit "/?utm_source=edge-cache-smoke"
+
+          www_headers="$(mktemp)"
+          www_status="$(curl --silent --show-error --connect-timeout 10 --max-time 30 \
+            --output /dev/null --dump-header "$www_headers" --write-out '%{http_code}' \
+            "https://www.vakilahmadmousavi.ir/services/property-law?utm_source=edge-cache-smoke")"
+          www_location="$(awk 'tolower($0) ~ /^location:/ { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$www_headers" | tr -d '\015')"
+          www_cache_control="$(awk 'tolower($0) ~ /^cache-control:/ { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$www_headers" | tr -d '\015' | tr '[:upper:]' '[:lower:]')"
+          rm -f "$www_headers"
+          if [[ "$www_status" != "301" || "$www_location" != "https://vakilahmadmousavi.ir/services/property-law?utm_source=edge-cache-smoke" ]]; then
+            echo "www must redirect to the apex with the path and query preserved."
+            exit 1
+          fi
+          if [[ "$www_cache_control" != *"private"* || "$www_cache_control" != *"no-store"* ]]; then
+            echo "www redirect must bypass shared caching: ${www_cache_control:-missing}"
+            exit 1
+          fi
+          echo "www redirect is host-isolated and private/no-store."
           verify_edge_hit "/articles?utm_source=edge-cache-smoke"
 
           api_headers="$(mktemp)"
