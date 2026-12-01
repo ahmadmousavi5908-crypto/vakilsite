@@ -1,10 +1,10 @@
 /* Editorial article listing and detail pages */
-.article-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#9a835a;font-size:9px}
+.article-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#765b37;font-size:9px}
 .article-page{min-height:100vh;background:#fffefa;color:#26384a}
 .article-header{background:#fffefa;border-bottom:1px solid #e9e3d8;position:sticky;top:0;z-index:10}
 .article-header-inner{height:76px;display:flex;align-items:center;justify-content:space-between}
 .article-brand{font-size:15px;font-weight:800;color:var(--navy)}
-.article-brand span{display:block;font-size:9px;color:#8b9298;font-weight:400}
+.article-brand span{display:block;font-size:9px;color:#68717b;font-weight:400}
 .article-header-cta{background:var(--navy);color:white;padding:10px 15px;font-size:10px}
 .article-hero,.article-detail-hero{background:var(--navy);color:#fff;padding:72px 0 76px;position:relative;overflow:hidden}
 .article-hero:after,.article-detail-hero:after{content:"§";position:absolute;left:5%;top:-85px;font-family:serif;font-size:330px;color:rgba(221,201,158,.055);line-height:1}
@@ -43,7 +43,7 @@
 .article-checklist li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:11px;color:#526171}
 .article-checklist li span{color:#9b7d49;font-weight:800}
 .article-legal-note{background:#f8f2e7;border:1px solid #eadcc2;padding:18px 20px;margin:25px 0}
-.article-legal-note>b{font-size:12px;color:#8d6e3d}
+.article-legal-note>b{font-size:12px;color:#806032}
 .article-legal-note p{font-size:10px;line-height:2.3;color:#746c5c;margin:6px 0 0}
 .article-sources{border-top:1px solid #e8e2d8;padding-top:24px;margin-top:28px}
 .article-sources li{padding:7px 0;border-bottom:1px solid #eee9e1}
@@ -239,8 +239,8 @@
 .practice-check-list li::marker{color:#45836c}
 .practice-detail-aside{position:sticky;top:105px;background:#f4f1e9;border:1px solid #e7dfd0;padding:23px}
 .practice-detail-aside h2{font-size:21px;line-height:1.9;color:var(--navy);margin:15px 0}
-.practice-detail-aside h2 em{font-style:normal;color:#9b7c49}
-.practice-detail-aside p{font-size:12px;line-height:2.2;color:#657282}
+.practice-detail-aside h2 em{font-style:normal;color:#80633d}
+.practice-detail-aside p{font-size:12px;line-height:2.2;color:#5f6b7b}
 .practice-detail-aside a{display:block;margin-top:12px;padding:12px;background:var(--navy);color:#fff;text-align:center;font-size:11px}
 .practice-detail-aside a+a{background:transparent;color:var(--navy);border:1px solid #d8c9ab}
 .practice-search-terms{padding:12px;background:#f7f8f9;border-right:3px solid var(--gold)}
