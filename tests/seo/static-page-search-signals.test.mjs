@@ -152,3 +152,16 @@ test("keeps non-homepage styles out of the homepage critical CSS bundle", () => 
     assert.match(source, /non-home-pages\.css/, `${routeFile} must load route-specific styles`);
   }
 });
+
+
+test("keeps the articles listing title absolute and aligned across search and social previews", () => {
+  const articlesSource = readFileSync(new URL("../../src/app/articles/page.js", import.meta.url), "utf8");
+  assert.match(
+    articlesSource,
+    /title:\s*\{\s*absolute:\s*articlesTitle\s*\}/u,
+  );
+  assert.match(articlesSource, /const articlesTitle = "راهنماها و مقالات حقوقی \| سید احمد موسوی"/u);
+  assert.match(articlesSource, /openGraph:\s*\{[\s\S]*?title:\s*articlesTitle/u);
+  assert.match(articlesSource, /twitter:\s*\{[\s\S]*?title:\s*articlesTitle/u);
+  assert.doesNotMatch(articlesSource, /راهنماها و مقالات حقوقی \| سید احمد موسوی \| موسوی/u);
+});

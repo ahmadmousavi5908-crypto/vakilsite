@@ -1,10 +1,32 @@
 import Link from "next/link";
 import { getPublicArticleCatalog } from "../../lib/mavis/published-editorial";
 
+const articlesTitle = "راهنماها و مقالات حقوقی | سید احمد موسوی";
+const articlesDescription = "راهنماهای کاربردی و قابل فهم درباره حقوق ایران؛ از آماده‌سازی مدارک و شناخت مراحل دادرسی تا پرسش‌های مهم پیش از اقدام حقوقی.";
+const socialImage = {
+  url: "/images/lawyer.jpg",
+  alt: "سید احمد موسوی، وکیل پایه یک دادگستری در اهواز",
+};
+
 export const metadata = {
-  title: "راهنماها و مقالات حقوقی | سید احمد موسوی",
-  description: "راهنماهای کاربردی و قابل فهم درباره حقوق ایران؛ از آماده‌سازی مدارک و شناخت مراحل دادرسی تا پرسش‌های مهم پیش از اقدام حقوقی.",
+  title: { absolute: articlesTitle },
+  description: articlesDescription,
   alternates: { canonical: "/articles" },
+  openGraph: {
+    type: "website",
+    locale: "fa_IR",
+    url: "/articles",
+    title: articlesTitle,
+    description: articlesDescription,
+    siteName: "وکیل سید احمد موسوی",
+    images: [socialImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: articlesTitle,
+    description: articlesDescription,
+    images: [socialImage],
+  },
 };
 
 export const dynamic = "force-dynamic";
