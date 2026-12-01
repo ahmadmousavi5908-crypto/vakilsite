@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const mobile = JSON.parse(readFileSync(new URL("../../.lighthouserc.mobile.json", import.meta.url), "utf8"));
 const desktop = JSON.parse(readFileSync(new URL("../../.lighthouserc.desktop.json", import.meta.url), "utf8"));
 const workflow = readFileSync(new URL("../../.github/workflows/lighthouse-production.yml", import.meta.url), "utf8");
+const deployWorkflow = readFileSync(new URL("../../.github/workflows/deploy-cloudflare.yml", import.meta.url), "utf8");
 
 const expectedMobileUrls = [
   "https://vakilahmadmousavi.ir/",
@@ -53,4 +54,15 @@ test("production Lighthouse workflow is pinned, scheduled and manually runnable"
   assert.match(workflow, /actions\/upload-artifact@v7\.0\.2/);
   assert.match(workflow, /retention-days: 30/);
   assert.match(workflow, /lighthouse-reports\//);
+});
+
+
+test("keeps headless Lighthouse disabled until Cloudflare explicitly permits the runner", () => {
+  assert.match(workflow, /if: vars\.ENABLE_GITHUB_LIGHTHOUSE == 'true'/);
+  assert.match(deployWorkflow, /if: github\.event_name == 'push' && vars\.ENABLE_GITHUB_LIGHTHOUSE == 'true'/);
+});
+
+test("records edge cache time-to-first-byte for each verified public route", () => {
+  assert.match(deployWorkflow, /%\{time_starttransfer\}/);
+  assert.match(deployWorkflow, /ttfb_seconds=/);
 });

@@ -405,12 +405,14 @@ jobs:
 
           verify_edge_hit() {
             local path="$1"
-            local headers_file status cache_status cache_control
+            local headers_file status cache_status cache_control response ttfb
             for attempt in 1 2; do
               headers_file="$(mktemp)"
-              status="$(curl --silent --show-error --connect-timeout 10 --max-time 30 \
-                --output /dev/null --dump-header "$headers_file" --write-out '%{http_code}' \
+              response="$(curl --silent --show-error --connect-timeout 10 --max-time 30 \
+                --output /dev/null --dump-header "$headers_file" --write-out '%{http_code} %{time_starttransfer}' \
                 "$base$path")"
+              status="${response%% *}"
+              ttfb="${response#* }"
               cache_status="$(awk 'tolower($0) ~ /^cf-cache-status:/ { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$headers_file" | tr -d '\015' | tr '[:upper:]' '[:lower:]')"
               cache_control="$(awk 'tolower($0) ~ /^cache-control:/ { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$headers_file" | tr -d '\015' | tr '[:upper:]' '[:lower:]')"
               rm -f "$headers_file"
@@ -423,6 +425,7 @@ jobs:
                 echo "Public cache policy missing for $path: cache-control=${cache_control:-missing}"
                 return 1
               fi
+              echo "Edge cache request $path attempt=$attempt status=$status cache=${cache_status:-missing} ttfb_seconds=$ttfb"
               if [[ "$attempt" == "2" && "$cache_status" != "hit" && "$cache_status" != "updating" && "$cache_status" != "revalidated" ]]; then
                 echo "Expected an edge cache hit on the second request for $path, got ${cache_status:-missing}; cache-control=${cache_control:-missing}."
                 return 1
@@ -503,8 +506,8 @@ jobs:
             echo "Private/no-store policy verified for $path."
           done
 
-      - name: Trigger post-deploy Lighthouse audit for gateway cache changes
-        if: github.event_name == 'push'
+      - name: Trigger optional post-deploy Lighthouse audit when explicitly enabled
+        if: github.event_name == 'push' && vars.ENABLE_GITHUB_LIGHTHOUSE == 'true'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
