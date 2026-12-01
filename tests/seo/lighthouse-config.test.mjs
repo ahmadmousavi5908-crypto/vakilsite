@@ -68,11 +68,14 @@ test("records edge cache time-to-first-byte for each verified public route", () 
 });
 
 
-test("retries edge cache verification and logs diagnostics without exposing cookie values", () => {
+test("warms edge cache over one persistent connection and logs privacy-safe diagnostics", () => {
   const cacheFunction = deployWorkflow.match(/verify_edge_hit\(\)\s*\{([\s\S]*?)\n\s*\}/u)?.[1] ?? "";
-  assert.match(cacheFunction, /for attempt in 1 2 3 4/);
+  assert.match(cacheFunction, /--dump-header "\$headers_file"/);
+  assert.equal((cacheFunction.match(/"\$base\$path"/g) ?? []).length, 3);
+  assert.match(cacheFunction, /mapfile -t metrics/);
   assert.match(cacheFunction, /cf-ray:/);
   assert.match(cacheFunction, /set_cookie=/);
   assert.match(cacheFunction, /time_starttransfer/);
+  assert.match(cacheFunction, /Expected a warm edge cache hit/);
   assert.doesNotMatch(cacheFunction, /Cookie:\s*\$\{?cookie/i);
 });
