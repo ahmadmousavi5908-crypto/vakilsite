@@ -66,3 +66,13 @@ test("records edge cache time-to-first-byte for each verified public route", () 
   assert.match(deployWorkflow, /%\{time_starttransfer\}/);
   assert.match(deployWorkflow, /ttfb_seconds=/);
 });
+
+
+test("retries edge cache verification and logs diagnostics without exposing cookie values", () => {
+  const cacheFunction = deployWorkflow.match(/verify_edge_hit\(\)\s*\{([\s\S]*?)\n\s*\}/u)?.[1] ?? "";
+  assert.match(cacheFunction, /for attempt in 1 2 3 4/);
+  assert.match(cacheFunction, /cf-ray:/);
+  assert.match(cacheFunction, /set_cookie=/);
+  assert.match(cacheFunction, /time_starttransfer/);
+  assert.doesNotMatch(cacheFunction, /Cookie:\s*\$\{?cookie/i);
+});
