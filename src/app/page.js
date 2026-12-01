@@ -77,7 +77,7 @@ function HomeContactPhoneFallback() {
   const officePhoneLabels = getOfficePhoneLabels(null);
   const officePhoneLinks = officePhoneLabels.map((label) => ({
     label,
-    href: "tel:" + label.replace(/\\s/g, ""),
+    href: "tel:" + label.replace(/\s/g, ""),
   }));
   return <OfficePhoneLinks links={officePhoneLinks} />;
 }
@@ -90,7 +90,7 @@ async function HomeContactPhoneLinks() {
   const officePhoneLabels = getOfficePhoneLabels(normalizedOfficeLocation);
   const officePhoneLinks = officePhoneLabels.map((label) => ({
     label,
-    href: "tel:" + label.replace(/\\s/g, ""),
+    href: "tel:" + label.replace(/\s/g, ""),
   }));
 
   return <OfficePhoneLinks links={officePhoneLinks} />;
