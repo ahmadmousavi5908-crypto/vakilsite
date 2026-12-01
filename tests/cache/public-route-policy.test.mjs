@@ -88,3 +88,20 @@ test("warms the Cloudflare cache over one persistent curl connection", () => {
   assert.ok(cacheFunction.includes("warm_ttfb_seconds="));
   assert.ok(cacheFunction.includes("Expected a warm edge cache hit"));
 });
+
+
+test("keeps all public cache smoke invocations inside the deployment run block", () => {
+  const workflow = readFileSync(
+    new URL("../../.github/workflows/deploy-cloudflare.yml", import.meta.url),
+    "utf8",
+  );
+  const start = workflow.indexOf("# Warm the apex-host cache for the public HTML route allowlist.");
+  const end = workflow.indexOf("verify_www_no_store \"/?utm_source=gateway-cache-smoke\"", start);
+  assert.notEqual(start, -1, "cache smoke section must exist");
+  assert.notEqual(end, -1, "www smoke checks must follow the public route checks");
+  const calls = workflow.slice(start, end).split("\n").filter((line) => line.includes("verify_edge_hit "));
+  assert.equal(calls.length, 8);
+  for (const line of calls) {
+    assert.match(line, /^ {10}verify_edge_hit /);
+  }
+});
