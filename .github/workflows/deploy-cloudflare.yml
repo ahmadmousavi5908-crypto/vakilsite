@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  actions: write
 
 concurrency:
   group: vakilsite-cloudflare-production
@@ -445,4 +446,10 @@ jobs:
             fi
             echo "Private/no-store policy verified for $path."
           done
+
+      - name: Trigger post-deploy Lighthouse audit for homepage performance changes
+        if: github.event_name == 'push' && contains(github.event.head_commit.modified, 'src/app/page.js')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run lighthouse-production.yml --ref main
 
