@@ -74,6 +74,24 @@ export default {
       });
     }
 
-    return app.fetch(request);
+    const isCacheablePublicPage =
+      request.method === "GET" &&
+      !request.headers.has("Cookie") &&
+      !request.headers.has("Authorization") &&
+      (new URL(request.url).pathname === "/" ||
+        new URL(request.url).pathname === "/articles");
+
+    if (isCacheablePublicPage) {
+      // The gateway chooses a short edge TTL for these explicitly public HTML routes.
+      // cf.cacheControl is the documented per-call cache policy for ctx.exports.
+      return app.fetch(request, {
+        cf: {
+          cacheControl: "public, max-age=60, stale-while-revalidate=300",
+        },
+      });
+    }
+
+    // Everything else bypasses the inner entrypoint cache by default.
+    return app.fetch(request, { cache: "no-store" });
   },
 };
