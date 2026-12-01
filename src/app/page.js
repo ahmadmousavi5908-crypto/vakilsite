@@ -93,7 +93,7 @@ async function HomeContactPhoneLinks() {
     href: "tel:" + label.replace(/\s/g, ""),
   }));
 
-  return <OfficePhoneLinks links={officePhoneLinks} />;
+  return <OfficePhoneLinks officePhoneLinks={officePhoneLinks} />;
 }
 
 async function HomeOfficeLocation() {
