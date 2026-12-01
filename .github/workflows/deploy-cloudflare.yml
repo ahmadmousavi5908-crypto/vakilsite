@@ -460,9 +460,15 @@ jobs:
             echo "Gateway www redirect verified for $path."
           }
 
-          # Warm the apex-host cache, then request identical paths on www.
+          # Warm the apex-host cache for the public HTML route allowlist.
           verify_edge_hit "/?utm_source=gateway-cache-smoke"
           verify_edge_hit "/articles?utm_source=gateway-cache-smoke"
+          verify_edge_hit "/about?utm_source=gateway-cache-smoke"
+          verify_edge_hit "/services/property-law?utm_source=gateway-cache-smoke"
+          verify_edge_hit "/services/administrative-law?utm_source=gateway-cache-smoke"
+          verify_edge_hit "/locations/khuzestan?utm_source=gateway-cache-smoke"
+          verify_edge_hit "/legal-library?utm_source=gateway-cache-smoke"
+          verify_edge_hit "/legal-glossary?utm_source=gateway-cache-smoke"
 
           verify_www_no_store "/?utm_source=gateway-cache-smoke" "https://vakilahmadmousavi.ir/?utm_source=gateway-cache-smoke"
           verify_www_no_store "/articles?utm_source=gateway-cache-smoke" "https://vakilahmadmousavi.ir/articles?utm_source=gateway-cache-smoke"
