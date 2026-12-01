@@ -16,7 +16,7 @@ const nextConfig = {
   async headers() {
     const browserNoCache = {
       key: "Cache-Control",
-      value: "private, max-age=0, must-revalidate",
+      value: "public, max-age=0, must-revalidate",
     };
     const edgePublicCache = {
       key: "Cloudflare-CDN-Cache-Control",
@@ -28,16 +28,8 @@ const nextConfig = {
     };
 
     return [
-      {
-        source: "/",
-        has: [{ type: "host", value: "vakilahmadmousavi.ir" }],
-        headers: [browserNoCache, edgePublicCache],
-      },
-      {
-        source: "/articles",
-        has: [{ type: "host", value: "vakilahmadmousavi.ir" }],
-        headers: [browserNoCache, edgePublicCache],
-      },
+      { source: "/", headers: [browserNoCache, edgePublicCache] },
+      { source: "/articles", headers: [browserNoCache, edgePublicCache] },
       {
         source: "/:path*",
         has: [{ type: "host", value: "www.vakilahmadmousavi.ir" }],
