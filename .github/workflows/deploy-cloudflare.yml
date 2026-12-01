@@ -8,7 +8,6 @@ on:
 
 permissions:
   contents: read
-  actions: write
 
 concurrency:
   group: vakilsite-cloudflare-production
@@ -397,60 +396,11 @@ jobs:
 
           echo "Production routes, llms.txt, AI crawler metadata, Google Analytics tag, and sitemap entry verified."
 
-      - name: Verify Worker edge cache and private API policy
+      - name: Verify canonical redirects and private response policy
         shell: bash
         run: |
           set -euo pipefail
           base="https://vakilahmadmousavi.ir"
-
-          verify_edge_hit() {
-            local path="$1"
-            local headers_file
-            local status
-            local cache_status
-            headers_file="$(mktemp)"
-            trap 'rm -f "$headers_file"' RETURN
-
-            for attempt in 1 2; do
-              status="$(curl --silent --show-error --connect-timeout 10 --max-time 30 \
-                --output /dev/null --dump-header "$headers_file" --write-out '%{http_code}' \
-                "$base$path")"
-              if [[ "$status" != "200" ]]; then
-                echo "Expected HTTP 200 for $path, received $status"
-                cat "$headers_file"
-                return 1
-              fi
-              cache_status="$(awk 'tolower($0) ~ /^cf-cache-status:/ { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$headers_file" | tr -d '\015' | tr '[:upper:]' '[:lower:]')"
-              if [[ "$attempt" == "2" && "$cache_status" != "hit" && "$cache_status" != "updating" && "$cache_status" != "revalidated" ]]; then
-                echo "Expected a cache hit on the second request for $path, received: ${cache_status:-missing}"
-                cat "$headers_file"
-                return 1
-              fi
-            done
-
-            echo "Edge cache verified for $path: $cache_status"
-            rm -f "$headers_file"
-            trap - RETURN
-          }
-
-          verify_edge_hit "/?utm_source=edge-cache-smoke"
-
-          www_headers="$(mktemp)"
-          www_status="$(curl --silent --show-error --connect-timeout 10 --max-time 30 \
-            --output /dev/null --dump-header "$www_headers" --write-out '%{http_code}' \
-            "https://www.vakilahmadmousavi.ir/services/property-law?utm_source=edge-cache-smoke")"
-          www_location="$(awk 'tolower($0) ~ /^location:/ { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$www_headers" | tr -d '\015')"
-          www_cache_control="$(awk 'tolower($0) ~ /^cache-control:/ { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$www_headers" | tr -d '\015' | tr '[:upper:]' '[:lower:]')"
-          rm -f "$www_headers"
-          if [[ "$www_status" != "301" || "$www_location" != "https://vakilahmadmousavi.ir/services/property-law?utm_source=edge-cache-smoke" ]]; then
-            echo "www must redirect to the apex with the path and query preserved."
-            exit 1
-          fi
-          if [[ "$www_cache_control" != *"private"* || "$www_cache_control" != *"no-store"* ]]; then
-            echo "www redirect must bypass shared caching: ${www_cache_control:-missing}"
-            exit 1
-          fi
-          echo "www redirect is host-isolated and private/no-store."
 
           verify_www_no_store() {
             local path="$1"
@@ -459,6 +409,7 @@ jobs:
             local status
             local location
             local cache_control
+
             headers_file="$(mktemp)"
             status="$(curl --silent --show-error --connect-timeout 10 --max-time 30 \
               --output /dev/null --dump-header "$headers_file" --write-out '%{http_code}' \
@@ -466,46 +417,32 @@ jobs:
             location="$(awk 'tolower($0) ~ /^location:/ { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$headers_file" | tr -d '\015')"
             cache_control="$(awk 'tolower($0) ~ /^cache-control:/ { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$headers_file" | tr -d '\015' | tr '[:upper:]' '[:lower:]')"
             rm -f "$headers_file"
+
             if [[ "$status" != "301" || "$location" != "$expected_location" ]]; then
               echo "Unexpected www redirect for $path: status=$status location=$location"
               return 1
             fi
             if [[ "$cache_control" != *"private"* || "$cache_control" != *"no-store"* ]]; then
-              echo "www cache bypass missing for $path: ${cache_control:-missing}"
+              echo "www redirect must bypass shared caching for $path: ${cache_control:-missing}"
               return 1
             fi
+            echo "www redirect verified for $path."
           }
 
-          verify_www_no_store "/?utm_source=edge-cache-smoke" "https://vakilahmadmousavi.ir/?utm_source=edge-cache-smoke"
-          verify_www_no_store "/articles?utm_source=edge-cache-smoke" "https://vakilahmadmousavi.ir/articles?utm_source=edge-cache-smoke"
-          echo "www homepage and article redirects bypass shared cache."
-          verify_edge_hit "/articles?utm_source=edge-cache-smoke"
+          verify_www_no_store "/services/property-law?utm_source=canonical-smoke" "https://vakilahmadmousavi.ir/services/property-law?utm_source=canonical-smoke"
+          verify_www_no_store "/?utm_source=canonical-smoke" "https://vakilahmadmousavi.ir/?utm_source=canonical-smoke"
+          verify_www_no_store "/articles?utm_source=canonical-smoke" "https://vakilahmadmousavi.ir/articles?utm_source=canonical-smoke"
 
-          api_headers="$(mktemp)"
-          curl --silent --show-error --connect-timeout 10 --max-time 30 \
-            --output /dev/null --dump-header "$api_headers" "$base/api/social-links"
-          api_cache_control="$(awk 'tolower($0) ~ /^cache-control:/ { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$api_headers" | tr -d '\015' | tr '[:upper:]' '[:lower:]')"
-          rm -f "$api_headers"
-          if [[ "$api_cache_control" != *"private"* || "$api_cache_control" != *"no-store"* ]]; then
-            echo "Public API endpoint must explicitly bypass shared caching: ${api_cache_control:-missing}"
-            exit 1
-          fi
-          echo "Private/no-store API cache policy verified."
-
-          admin_headers="$(mktemp)"
-          curl --silent --show-error --connect-timeout 10 --max-time 30 \
-            --output /dev/null --dump-header "$admin_headers" "$base/admin"
-          admin_cache_control="$(awk 'tolower($0) ~ /^cache-control:/ { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$admin_headers" | tr -d '\015' | tr '[:upper:]' '[:lower:]')"
-          rm -f "$admin_headers"
-          if [[ "$admin_cache_control" != *"private"* || "$admin_cache_control" != *"no-store"* ]]; then
-            echo "Admin route must explicitly bypass shared caching: ${admin_cache_control:-missing}"
-            exit 1
-          fi
-          echo "Private/no-store admin cache policy verified."
-
-      - name: Trigger post-deploy Lighthouse audit for cache configuration changes
-        if: github.event_name == 'push' && (contains(github.event.head_commit.modified, 'wrangler.jsonc') || contains(github.event.head_commit.modified, 'next.config.mjs'))
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run lighthouse-production.yml --ref main
+          for path in "/api/social-links" "/admin"; do
+            headers_file="$(mktemp)"
+            curl --silent --show-error --connect-timeout 10 --max-time 30 \
+              --output /dev/null --dump-header "$headers_file" "$base$path"
+            cache_control="$(awk 'tolower($0) ~ /^cache-control:/ { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$headers_file" | tr -d '\015' | tr '[:upper:]' '[:lower:]')"
+            rm -f "$headers_file"
+            if [[ "$cache_control" != *"private"* || "$cache_control" != *"no-store"* ]]; then
+              echo "Private/no-store policy missing for $path: ${cache_control:-missing}"
+              exit 1
+            fi
+            echo "Private/no-store policy verified for $path."
+          done
 

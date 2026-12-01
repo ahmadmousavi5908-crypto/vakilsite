@@ -44,6 +44,10 @@ export async function middleware(request) {
 export const config = {
   matcher: [
     {
+      source: "/",
+      has: [{ type: "host", value: "www.vakilahmadmousavi.ir" }],
+    },
+    {
       source: "/:path*",
       has: [{ type: "host", value: "www.vakilahmadmousavi.ir" }],
     },
