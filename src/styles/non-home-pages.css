@@ -1,10 +1,10 @@
 /* Editorial article listing and detail pages */
-.article-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#9a835a;font-size:9px}
+.article-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#765b37;font-size:9px}
 .article-page{min-height:100vh;background:#fffefa;color:#26384a}
 .article-header{background:#fffefa;border-bottom:1px solid #e9e3d8;position:sticky;top:0;z-index:10}
 .article-header-inner{height:76px;display:flex;align-items:center;justify-content:space-between}
 .article-brand{font-size:15px;font-weight:800;color:var(--navy)}
-.article-brand span{display:block;font-size:9px;color:#8b9298;font-weight:400}
+.article-brand span{display:block;font-size:9px;color:#68717b;font-weight:400}
 .article-header-cta{background:var(--navy);color:white;padding:10px 15px;font-size:10px}
 .article-hero,.article-detail-hero{background:var(--navy);color:#fff;padding:72px 0 76px;position:relative;overflow:hidden}
 .article-hero:after,.article-detail-hero:after{content:"§";position:absolute;left:5%;top:-85px;font-family:serif;font-size:330px;color:rgba(221,201,158,.055);line-height:1}
@@ -14,7 +14,7 @@
 .article-list-section{background:#f7f5ef}
 .article-list-heading{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:32px}
 .article-list-heading h2{font-size:27px;color:var(--navy);margin:8px 0 0}
-.article-list-heading>p{max-width:420px;font-size:11px;line-height:2.2;color:#78838d;margin:0 0 5px}
+.article-list-heading>p{max-width:420px;font-size:11px;line-height:2.2;color:#5f6b7b;margin:0 0 5px}
 .article-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .article-card{display:grid;grid-template-columns:150px 1fr;background:#fff;border:1px solid #e9e3d8;min-height:235px}
 .article-card-art{background:linear-gradient(145deg,#203e5a,#11283f);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#d8c18f;gap:22px}
@@ -22,10 +22,10 @@
 .article-card-art small{font-size:9px;color:#e3d6b8}
 .article-card-body{padding:21px 22px;display:flex;flex-direction:column;align-items:flex-start}
 .article-card-body h2{font-size:15px;line-height:2;color:var(--navy);margin:12px 0 6px}
-.article-card-body p{font-size:10px;line-height:2.2;color:#7b858e;margin:0 0 14px}
-.article-read-link{font-size:10px;color:#967847;margin-top:auto}
+.article-card-body p{font-size:10px;line-height:2.2;color:#5f6b7b;margin:0 0 14px}
+.article-read-link{font-size:10px;color:#80633d;margin-top:auto}
 .article-read-link b{margin-right:12px;font-size:16px}
-.article-disclaimer{background:#f0ede5;padding:15px 18px;margin-top:26px;color:#727d86;font-size:10px;line-height:2.2}
+.article-disclaimer{background:#f0ede5;padding:15px 18px;margin-top:26px;color:#5f6b7b;font-size:10px;line-height:2.2}
 .article-detail-hero{padding:50px 0 58px}
 .article-breadcrumb{display:flex;gap:10px;align-items:center;color:#aebbc5;font-size:9px;margin-bottom:25px;position:relative;z-index:1}
 .article-breadcrumb a{color:#e0c58f}
@@ -41,13 +41,13 @@
 .article-checklist{background:#f6f3ec;border:1px solid #e8e1d5;padding:22px 24px;margin:32px 0}
 .article-checklist ul,.article-sources ul{list-style:none;padding:0;margin:13px 0 0}
 .article-checklist li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:11px;color:#526171}
-.article-checklist li span{color:#9b7d49;font-weight:800}
+.article-checklist li span{color:#80633d;font-weight:800}
 .article-legal-note{background:#f8f2e7;border:1px solid #eadcc2;padding:18px 20px;margin:25px 0}
-.article-legal-note>b{font-size:12px;color:#8d6e3d}
+.article-legal-note>b{font-size:12px;color:#806032}
 .article-legal-note p{font-size:10px;line-height:2.3;color:#746c5c;margin:6px 0 0}
 .article-sources{border-top:1px solid #e8e2d8;padding-top:24px;margin-top:28px}
 .article-sources li{padding:7px 0;border-bottom:1px solid #eee9e1}
-.article-sources a{font-size:10px;color:#967847}
+.article-sources a{font-size:10px;color:#80633d}
 .article-next-actions{display:flex;justify-content:space-between;gap:15px;align-items:center;margin-top:30px;padding-top:20px;border-top:1px solid #e8e2d8}
 .article-next-actions a{font-size:10px;color:#8c7044}
 .article-next-actions a:last-child{background:var(--navy);color:#fff;padding:11px 15px}
@@ -225,22 +225,22 @@
 .practice-list-section{padding-top:54px;padding-bottom:70px}
 .practice-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .practice-card{position:relative;background:#fff;border:1px solid var(--line);padding:24px;min-width:0;display:flex;flex-direction:column;gap:12px}
-.practice-card-number{color:#a88951;font-size:11px;font-weight:800}
+.practice-card-number{color:#80633d;font-size:11px;font-weight:800}
 .practice-card h2{font-size:18px;color:var(--navy);line-height:1.8;margin:0}
 .practice-card p{font-size:12px;color:#687786;line-height:2.2;margin:0;flex:1}
-.practice-card-link{display:block;padding-top:12px;border-top:1px solid #eee9df;color:#967746;font-size:11px;font-weight:800}
+.practice-card-link{display:block;padding-top:12px;border-top:1px solid #eee9df;color:#80633d;font-size:11px;font-weight:800}
 .practice-detail-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:34px;padding-top:54px;padding-bottom:70px;align-items:start}
 .practice-detail-main{min-width:0}
 .practice-detail-main h2{font-size:19px;color:var(--navy);margin:28px 0 10px}
 .practice-detail-main h2:first-child{margin-top:0}
 .practice-detail-main p{font-size:13px;line-height:2.4;color:#566575}
 .practice-topic-list,.practice-check-list{padding-right:22px;color:#566575;font-size:13px;line-height:2.5}
-.practice-topic-list li::marker{color:#b18e54}
-.practice-check-list li::marker{color:#45836c}
+.practice-topic-list li::marker{color:#80633d}
+.practice-check-list li::marker{color:#3f765e}
 .practice-detail-aside{position:sticky;top:105px;background:#f4f1e9;border:1px solid #e7dfd0;padding:23px}
 .practice-detail-aside h2{font-size:21px;line-height:1.9;color:var(--navy);margin:15px 0}
-.practice-detail-aside h2 em{font-style:normal;color:#9b7c49}
-.practice-detail-aside p{font-size:12px;line-height:2.2;color:#657282}
+.practice-detail-aside h2 em{font-style:normal;color:#80633d}
+.practice-detail-aside p{font-size:12px;line-height:2.2;color:#5f6b7b}
 .practice-detail-aside a{display:block;margin-top:12px;padding:12px;background:var(--navy);color:#fff;text-align:center;font-size:11px}
 .practice-detail-aside a+a{background:transparent;color:var(--navy);border:1px solid #d8c9ab}
 .practice-search-terms{padding:12px;background:#f7f8f9;border-right:3px solid var(--gold)}
@@ -248,13 +248,13 @@
 .practice-library-note h2{color:var(--navy);font-size:19px}
 .practice-library-note p{color:#667483;font-size:12px;line-height:2.3}
 .practice-library-note div{display:flex;flex-wrap:wrap;gap:18px;margin-top:15px}
-.practice-library-note a{color:#967746;font-size:12px;font-weight:700}
+.practice-library-note a{color:#80633d;font-size:12px;font-weight:700}
 .practice-faq{margin-top:34px}
 .practice-faq h2{margin-bottom:12px}
 .practice-faq .faq-list{border-top:1px solid #ded8cc}
 .practice-faq .faq-item{border-bottom:1px solid #ded8cc}
 .practice-faq .faq-item summary{display:block;padding:16px 2px;color:#304358;font-size:13px;line-height:2;cursor:pointer;list-style-position:inside}
-.practice-faq .faq-item summary::marker{color:#a78b58}
+.practice-faq .faq-item summary::marker{color:#80633d}
 .practice-faq .faq-item[open] summary{font-weight:700}
 .practice-faq .faq-item p{font-size:12px;color:#667483;line-height:2.3;margin:0;padding:0 2px 17px}
 
@@ -734,7 +734,7 @@
 .practice-related-articles{margin-top:34px;padding-top:24px;border-top:1px solid #ded8cc}
 .practice-related-articles h2{margin:0 0 12px;color:var(--navy);font-size:17px}
 .practice-related-articles ul{margin:0;padding:0 20px 0 0}
-.practice-related-articles li{padding:10px 0;color:#a78b58}
+.practice-related-articles li{padding:10px 0;color:#80633d}
 .practice-related-articles li+li{border-top:1px solid #eee9df}
 .practice-related-articles a{color:#304b65;font-size:13px;font-weight:700;line-height:2}
 .practice-related-articles p{margin:3px 0 0;color:#667483;font-size:11px;line-height:2.1}

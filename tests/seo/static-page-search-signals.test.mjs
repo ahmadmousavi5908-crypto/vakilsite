@@ -165,3 +165,50 @@ test("keeps the articles listing title absolute and aligned across search and so
   assert.match(articlesSource, /twitter:\s*\{[\s\S]*?title:\s*articlesTitle/u);
   assert.doesNotMatch(articlesSource, /راهنماها و مقالات حقوقی \| سید احمد موسوی \| موسوی/u);
 });
+
+
+function contrastRatio(foreground, background) {
+  const luminance = (hex) => {
+    const channels = [0, 2, 4].map((offset) => {
+      const value = Number.parseInt(hex.slice(offset + 1, offset + 3), 16) / 255;
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+  };
+  const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+  return (values[0] + 0.05) / (values[1] + 0.05);
+}
+
+test("keeps small non-homepage text at WCAG AA contrast against its actual surfaces", () => {
+  const globalCss = readFileSync(new URL("../../src/app/globals.css", import.meta.url), "utf8");
+  const nonHomeCss = readFileSync(new URL("../../src/styles/non-home-pages.css", import.meta.url), "utf8");
+  const cases = [
+    { source: nonHomeCss, pattern: /\.article-list-heading>p\{[^}]*color:#5f6b7b/u, foreground: "#5f6b7b", background: "#f7f5ef", name: "article section description" },
+    { source: nonHomeCss, pattern: /\.article-card-body p\{[^}]*color:#5f6b7b/u, foreground: "#5f6b7b", background: "#ffffff", name: "article card description" },
+    { source: nonHomeCss, pattern: /\.article-read-link\{[^}]*color:#80633d/u, foreground: "#80633d", background: "#ffffff", name: "article read link" },
+    { source: nonHomeCss, pattern: /\.article-disclaimer\{[^}]*color:#5f6b7b/u, foreground: "#5f6b7b", background: "#f0ede5", name: "article disclaimer" },
+    { source: nonHomeCss, pattern: /\.article-checklist li span\{[^}]*color:#80633d/u, foreground: "#80633d", background: "#f6f3ec", name: "article checklist marker" },
+    { source: nonHomeCss, pattern: /\.article-sources a\{[^}]*color:#80633d/u, foreground: "#80633d", background: "#ffffff", name: "article source link" },
+    { source: nonHomeCss, pattern: /\.practice-card-number\{[^}]*color:#80633d/u, foreground: "#80633d", background: "#ffffff", name: "practice card number" },
+    { source: nonHomeCss, pattern: /\.practice-card-link\{[^}]*color:#80633d/u, foreground: "#80633d", background: "#ffffff", name: "practice card link" },
+    { source: nonHomeCss, pattern: /\.practice-topic-list li::marker\{color:#80633d\}/u, foreground: "#80633d", background: "#ffffff", name: "practice topic marker" },
+    { source: nonHomeCss, pattern: /\.practice-check-list li::marker\{color:#3f765e\}/u, foreground: "#3f765e", background: "#ffffff", name: "practice checklist marker" },
+    { source: nonHomeCss, pattern: /\.practice-faq \.faq-item summary::marker\{color:#80633d\}/u, foreground: "#80633d", background: "#ffffff", name: "practice FAQ marker" },
+    { source: nonHomeCss, pattern: /\.practice-related-articles li\{[^}]*color:#80633d/u, foreground: "#80633d", background: "#ffffff", name: "related practice article label" },
+    { source: nonHomeCss, pattern: /\.practice-library-note a\{color:#80633d/u, foreground: "#80633d", background: "#ffffff", name: "legal library link" },
+
+    { source: globalCss, pattern: /\.section-kicker\s*\{\s*color:\s*#80633d;/u, foreground: "#80633d", background: "#f4f1e9", name: "section kicker" },
+    { source: nonHomeCss, pattern: /\.article-meta\{[^}]*color:#765b37/u, foreground: "#765b37", background: "#fffefa", name: "article metadata" },
+    { source: nonHomeCss, pattern: /\.article-brand span\{[^}]*color:#68717b/u, foreground: "#68717b", background: "#fffefa", name: "article brand subtitle" },
+    { source: nonHomeCss, pattern: /\.article-legal-note>b\{[^}]*color:#806032/u, foreground: "#806032", background: "#f8f2e7", name: "legal note heading" },
+    { source: nonHomeCss, pattern: /\.practice-detail-aside h2 em\{[^}]*color:#80633d/u, foreground: "#80633d", background: "#f4f1e9", name: "practice aside heading" },
+    { source: nonHomeCss, pattern: /\.practice-detail-aside p\{[^}]*color:#5f6b7b/u, foreground: "#5f6b7b", background: "#f4f1e9", name: "practice aside text" },
+  ];
+  for (const item of cases) {
+    assert.match(item.source, item.pattern, `Missing accessible color for ${item.name}`);
+    assert.ok(
+      contrastRatio(item.foreground, item.background) >= 4.5,
+      `${item.name} contrast ratio is below WCAG AA`,
+    );
+  }
+});
