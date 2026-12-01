@@ -60,10 +60,10 @@ function getOfficePhoneLabels(normalizedOfficeLocation) {
 }
 
 
-function OfficePhoneLinks({ links }) {
+function OfficePhoneLinks({ officePhoneLinks }) {
   return (
     <div className="contact-assurance contact-phone-links">
-      {links.map((item, index) => (
+      {officePhoneLinks.map((item, index) => (
         <a className="contact-phone-link" href={item.href} key={item.href}>
           {index === 0 ? "تماس مستقیم با دفتر: " : "شماره تماس دوم: "}
           <b dir="ltr">{item.label}</b>
@@ -79,7 +79,7 @@ function HomeContactPhoneFallback() {
     label,
     href: "tel:" + label.replace(/\s/g, ""),
   }));
-  return <OfficePhoneLinks links={officePhoneLinks} />;
+  return <OfficePhoneLinks officePhoneLinks={officePhoneLinks} />;
 }
 
 async function HomeContactPhoneLinks() {
