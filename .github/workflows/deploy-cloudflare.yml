@@ -405,21 +405,26 @@ jobs:
 
           verify_edge_hit() {
             local path="$1"
-            local headers_file status cache_status
+            local headers_file status cache_status cache_control
             for attempt in 1 2; do
               headers_file="$(mktemp)"
               status="$(curl --silent --show-error --connect-timeout 10 --max-time 30 \
                 --output /dev/null --dump-header "$headers_file" --write-out '%{http_code}' \
                 "$base$path")"
               cache_status="$(awk 'tolower($0) ~ /^cf-cache-status:/ { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$headers_file" | tr -d '\015' | tr '[:upper:]' '[:lower:]')"
+              cache_control="$(awk 'tolower($0) ~ /^cache-control:/ { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$headers_file" | tr -d '\015' | tr '[:upper:]' '[:lower:]')"
               rm -f "$headers_file"
 
               if [[ "$status" != "200" ]]; then
                 echo "Expected HTTP 200 for canonical cache path $path, got $status."
                 return 1
               fi
+              if [[ "$cache_control" == *"private"* || "$cache_control" == *"no-store"* || -z "$cache_control" ]]; then
+                echo "Public cache policy missing for $path: cache-control=${cache_control:-missing}"
+                return 1
+              fi
               if [[ "$attempt" == "2" && "$cache_status" != "hit" && "$cache_status" != "updating" && "$cache_status" != "revalidated" ]]; then
-                echo "Expected an edge cache hit on the second request for $path, got $cache_status."
+                echo "Expected an edge cache hit on the second request for $path, got ${cache_status:-missing}; cache-control=${cache_control:-missing}."
                 return 1
               fi
             done
