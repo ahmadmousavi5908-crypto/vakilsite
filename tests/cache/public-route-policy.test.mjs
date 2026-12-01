@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import { isCacheablePublicPage } from "../../src/lib/cache/public-route-policy.mjs";
 
 const publicPaths = [
@@ -67,4 +68,20 @@ test("preserves exact route matching while allowing query variants as separate c
   assert.equal(isCacheablePublicPage(createRequest("/services/property-law?utm_source=test")), true);
   assert.equal(isCacheablePublicPage(createRequest("/services/property-law-extra")), false);
   assert.equal(isCacheablePublicPage(createRequest("/services/property-law/")), false);
+});
+
+
+test("warms the Cloudflare cache over one persistent curl connection", () => {
+  const workflow = readFileSync(
+    new URL("../../.github/workflows/deploy-cloudflare.yml", import.meta.url),
+    "utf8",
+  );
+  const smoke = workflow.match(/verify_edge_hit\\(\\) \\{([\\s\\S]*?)\\n\\s*\\}\\n\\s*verify_www_no_store/);
+  assert.ok(smoke, "edge cache smoke function must exist");
+  assert.match(smoke[1], /--dump-header "\\$headers_file"/);
+  assert.equal((smoke[1].match(/"\\$base\\$path"/g) ?? []).length, 3);
+  assert.match(smoke[1], /mapfile -t metrics/);
+  assert.match(smoke[1], /END \\{ print value \}/);
+  assert.match(smoke[1], /warm_ttfb_seconds=/);
+  assert.match(smoke[1], /Expected a warm edge cache hit/);
 });

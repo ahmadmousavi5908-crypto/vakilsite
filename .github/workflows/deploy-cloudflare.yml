@@ -405,46 +405,54 @@ jobs:
 
           verify_edge_hit() {
             local path="$1"
-            local headers_file status cache_status cache_control response ttfb ray colo vary has_set_cookie cache_hit=0
-            for attempt in 1 2 3 4; do
-              if [[ "$attempt" != "1" ]]; then
-                sleep 1
-              fi
-              headers_file="$(mktemp)"
-              response="$(curl --silent --show-error --connect-timeout 10 --max-time 30 \
-                --output /dev/null --dump-header "$headers_file" --write-out '%{http_code} %{time_starttransfer}' \
-                "$base$path")"
-              status="${response%% *}"
-              ttfb="${response#* }"
-              cache_status="$(awk 'tolower($0) ~ /^cf-cache-status:/ { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$headers_file" | tr -d '\015' | tr '[:upper:]' '[:lower:]')"
-              cache_control="$(awk 'tolower($0) ~ /^cache-control:/ { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$headers_file" | tr -d '\015' | tr '[:upper:]' '[:lower:]')"
-              ray="$(awk 'tolower($0) ~ /^cf-ray:/ { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$headers_file" | tr -d '\015')"
-              colo="${ray##*-}"
-              vary="$(awk 'tolower($0) ~ /^vary:/ { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$headers_file" | tr -d '\015')"
-              if grep -qi '^set-cookie:' "$headers_file"; then
-                has_set_cookie="yes"
-              else
-                has_set_cookie="no"
-              fi
-              rm -f "$headers_file"
+            local headers_file response status cache_status cache_control ray colo vary has_set_cookie
+            local -a metrics
+            headers_file="$(mktemp)"
 
+            # Keep all warm-up requests in one curl process so the persistent
+            # connection stays on one Cloudflare colo and can observe its cache.
+            response="$(curl --silent --show-error --connect-timeout 10 --max-time 60 \
+              --dump-header "$headers_file" \
+              --output /dev/null --write-out '%{http_code} %{time_starttransfer}\n' "$base$path" \
+              --output /dev/null --write-out '%{http_code} %{time_starttransfer}\n' "$base$path" \
+              --output /dev/null --write-out '%{http_code} %{time_starttransfer}\n' "$base$path")"
+            mapfile -t metrics <<< "$response"
+            if [[ "${#metrics[@]}" -ne 3 ]]; then
+              rm -f "$headers_file"
+              echo "Expected three sequential cache requests for $path, got ${#metrics[@]}."
+              return 1
+            fi
+
+            for metric in "${metrics[@]}"; do
+              status="${metric%% *}"
               if [[ "$status" != "200" ]]; then
+                rm -f "$headers_file"
                 echo "Expected HTTP 200 for canonical cache path $path, got $status."
                 return 1
               fi
-              if [[ "$cache_control" == *"private"* || "$cache_control" == *"no-store"* || -z "$cache_control" ]]; then
-                echo "Public cache policy missing for $path: cache-control=${cache_control:-missing}"
-                return 1
-              fi
-
-              echo "Edge cache request $path attempt=$attempt status=$status cache=${cache_status:-missing} ttfb_seconds=$ttfb colo=${colo:-unknown} cf_ray=${ray:-missing} vary=${vary:-none} set_cookie=$has_set_cookie"
-              if [[ "$attempt" -ge 2 && ( "$cache_status" == "hit" || "$cache_status" == "updating" || "$cache_status" == "revalidated" ) ]]; then
-                cache_hit=1
-                break
-              fi
             done
-            if [[ "$cache_hit" != "1" ]]; then
-              echo "No edge cache hit for $path after four requests; inspect TTFB, colo, Vary and Set-Cookie diagnostics."
+
+            status="${metrics[2]%% *}"
+            cache_status="$(awk 'tolower($0) ~ /^cf-cache-status:/ { sub(/^[^:]*:[[:space:]]*/, ""); value=$0 } END { print value }' "$headers_file" | tr -d '\015' | tr '[:upper:]' '[:lower:]')"
+            cache_control="$(awk 'tolower($0) ~ /^cache-control:/ { sub(/^[^:]*:[[:space:]]*/, ""); value=$0 } END { print value }' "$headers_file" | tr -d '\015' | tr '[:upper:]' '[:lower:]')"
+            ray="$(awk 'tolower($0) ~ /^cf-ray:/ { sub(/^[^:]*:[[:space:]]*/, ""); value=$0 } END { print value }' "$headers_file" | tr -d '\015')"
+            colo="${ray##*-}"
+            vary="$(awk 'tolower($0) ~ /^vary:/ { sub(/^[^:]*:[[:space:]]*/, ""); value=$0 } END { print value }' "$headers_file" | tr -d '\015')"
+            if grep -qi '^set-cookie:' "$headers_file"; then
+              has_set_cookie="yes"
+            else
+              has_set_cookie="no"
+            fi
+            rm -f "$headers_file"
+
+            if [[ "$cache_control" == *"private"* || "$cache_control" == *"no-store"* || -z "$cache_control" ]]; then
+              echo "Public cache policy missing for $path: cache-control=${cache_control:-missing}"
+              return 1
+            fi
+
+            echo "Edge cache request $path cold_ttfb_seconds=${metrics[0]#* } warm_ttfb_seconds=${metrics[2]#* } status=$status cache=${cache_status:-missing} colo=${colo:-unknown} cf_ray=${ray:-missing} vary=${vary:-none} set_cookie=$has_set_cookie"
+            if [[ "$cache_status" != "hit" && "$cache_status" != "updating" && "$cache_status" != "revalidated" ]]; then
+              echo "Expected a warm edge cache hit for $path on the same persistent Cloudflare connection; got ${cache_status:-missing}."
               return 1
             fi
             echo "Host-scoped edge cache verified for $path."
