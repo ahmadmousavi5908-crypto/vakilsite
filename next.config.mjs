@@ -6,17 +6,6 @@ const nextConfig = {
   // Keep metadata in the initial HTML for search and AI crawlers that do not execute JavaScript.
   htmlLimitedBots: HTML_LIMITED_BOT_USER_AGENT,
 
-  async redirects() {
-    return [
-      {
-        source: "/:path*",
-        has: [{ type: "host", value: "www.vakilahmadmousavi.ir" }],
-        destination: "https://vakilahmadmousavi.ir/:path*",
-        statusCode: 301,
-      },
-    ];
-  },
-
   images: {
     // Keep the existing 82-quality attorney image valid under Next.js 16.
     qualities: [75, 82],
@@ -27,7 +16,7 @@ const nextConfig = {
   async headers() {
     const browserNoCache = {
       key: "Cache-Control",
-      value: "private, max-age=0, must-revalidate",
+      value: "public, max-age=0, must-revalidate",
     };
     const edgePublicCache = {
       key: "Cloudflare-CDN-Cache-Control",
@@ -39,16 +28,8 @@ const nextConfig = {
     };
 
     return [
-      {
-        source: "/",
-        has: [{ type: "host", value: "vakilahmadmousavi.ir" }],
-        headers: [browserNoCache, edgePublicCache],
-      },
-      {
-        source: "/articles",
-        has: [{ type: "host", value: "vakilahmadmousavi.ir" }],
-        headers: [browserNoCache, edgePublicCache],
-      },
+      { source: "/", headers: [browserNoCache, edgePublicCache] },
+      { source: "/articles", headers: [browserNoCache, edgePublicCache] },
       {
         source: "/:path*",
         has: [{ type: "host", value: "www.vakilahmadmousavi.ir" }],
