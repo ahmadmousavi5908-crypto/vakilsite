@@ -6,6 +6,20 @@ async function source(path) {
   return readFile(new URL(path, import.meta.url), "utf8");
 }
 
+
+test("About profile photo uses prebuilt responsive WebP assets", async () => {
+  const aboutPage = await source("../../src/app/about/page.js");
+  const imageBuild = await source("../../scripts/prepare-hero-image.mjs");
+
+  assert.match(aboutPage, /PROFILE_IMAGE_SRCSET/);
+  assert.match(aboutPage, /lawyer-384\\.webp 384w/);
+  assert.match(aboutPage, /lawyer-540\\.webp 540w/);
+  assert.match(aboutPage, /preload\\(PROFILE_IMAGE_SRC/);
+  assert.match(aboutPage, /fetchPriority="high"/);
+  assert.ok(!aboutPage.includes('from "next/image"'));
+  assert.match(imageBuild, /lawyer-384\\.webp/);
+  assert.match(imageBuild, /lawyer-540\\.webp/);
+});
 test("indexable site sections provide the branded default social image", async () => {
   const files = await Promise.all([
     source("../../src/app/layout.js"),
