@@ -255,12 +255,3 @@ export function getPracticeAreaSearchTitle(slug, fallbackTitle = "") {
 export function getPracticeAreaMetaTitle(slug, fallbackTitle = "") {
   return PRACTICE_AREA_META_TITLES[slug] || fallbackTitle;
 }
-
-
-export function getPracticeAreaSearchTitle(slug, fallbackTitle = "") {
-  return PRACTICE_AREA_SEARCH_TITLES[slug] || fallbackTitle;
-}
-
-export function getPracticeAreaMetaTitle(slug, fallbackTitle = "") {
-  return PRACTICE_AREA_META_TITLES[slug] || fallbackTitle;
-}
