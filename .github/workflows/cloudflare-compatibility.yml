@@ -212,7 +212,7 @@ jobs:
             .join("\n");
           const sources = [...html.matchAll(/src="([^"]+)"/g)].map((entry) => entry[1]);
           const source = sources.find((value) =>
-            value.includes("/_next/image?") || value.includes("/images/lawyer.jpg")
+            value.includes("/_next/image?") || value.includes("/images/lawyer.jpg") || value.includes("/images/lawyer.webp")
           );
           if (!source) {
             console.error("No attorney portrait asset URL was rendered.");
