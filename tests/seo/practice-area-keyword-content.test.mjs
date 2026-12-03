@@ -98,59 +98,43 @@ test("keeps selected intent phrases in crawlable service-page content", () => {
   }
 });
 
-test("covers best-lawyer search intent with neutral selection guidance across existing service pages", () => {
+test("keeps keyword research separate from people-first service guidance", () => {
   const bySlug = new Map(practiceAreas.map((area) => [area.slug, area]));
-  const property = visiblePracticeAreaText(bySlug.get("property-law"));
-  const family = visiblePracticeAreaText(bySlug.get("family-law"));
-  const criminal = visiblePracticeAreaText(bySlug.get("criminal-law"));
-  const contracts = visiblePracticeAreaText(bySlug.get("contracts-and-obligations"));
-  const claims = visiblePracticeAreaText(bySlug.get("claims-and-enforcement"));
-  const consultation = visiblePracticeAreaText(bySlug.get("legal-consultation"));
+  const requiredKeywords = {
+    "property-law": ["بهترین وکیل ملکی اهواز", "وکیل حرفه‌ای ملکی اهواز", "متخصص‌ترین وکیل ملکی اهواز"],
+    "family-law": ["بهترین وکیل خانواده اهواز", "وکیل متخصص خانواده اهواز", "وکیل معتبر خانواده اهواز"],
+    "criminal-law": ["بهترین وکیل کیفری اهواز", "وکیل باتجربه کیفری اهواز", "وکیل مجرب کیفری اهواز"],
+    "contracts-and-obligations": ["بهترین وکیل قرارداد اهواز", "وکیل برتر قرارداد اهواز", "وکیل باتجربه قرارداد اهواز"],
+    "claims-and-enforcement": ["بهترین وکیل چک اهواز", "وکیل متخصص چک و سفته اهواز", "وکیل برتر چک اهواز"],
+    "legal-consultation": ["بهترین وکیل حقوقی اهواز", "وکیل حرفه‌ای اهواز", "وکیل معتبر اهواز"]
+  };
 
-  assert.ok(property.includes(normalizePersianSearchText("بهترین وکیل ملکی اهواز")));
-  assert.ok(family.includes(normalizePersianSearchText("بهترین وکیل خانواده اهواز")));
-  assert.ok(criminal.includes(normalizePersianSearchText("بهترین وکیل کیفری اهواز")));
-  assert.ok(contracts.includes(normalizePersianSearchText("بهترین وکیل قرارداد اهواز")));
-  assert.ok(claims.includes(normalizePersianSearchText("بهترین وکیل چک برگشتی اهواز")));
-  for (const [area, phrase] of [
-    [property, "وکیل حرفه‌ای ملکی اهواز"],
-    [family, "وکیل متخصص خانواده اهواز"],
-    [criminal, "وکیل باتجربه کیفری اهواز"],
-    [contracts, "وکیل برتر قرارداد اهواز"],
-    [claims, "وکیل متخصص چک و سفته اهواز"]
-  ]) assert.ok(area.includes(normalizePersianSearchText(phrase)), `Missing public lawyer-first modifier: ${phrase}`);
-  assert.ok(property.includes(normalizePersianSearchText("متخصص‌ترین وکیل ملکی اهواز")));
-  for (const content of [property, family, criminal]) {
-    assert.ok(content.includes(normalizePersianSearchText("اعتبار پروانه")));
-    assert.ok(content.includes(normalizePersianSearchText("پرهیز از تضمین نتیجه")));
+  for (const [slug, phrases] of Object.entries(requiredKeywords)) {
+    const area = bySlug.get(slug);
+    assert.ok(area?.searchIntentGuidance?.length > 100, `Missing useful guidance for ${slug}`);
+    const guidance = normalizePersianSearchText(area.searchIntentGuidance);
+    assert.doesNotMatch(guidance, /بهترین وکیل|حرفه ای ترین وکیل|متخصص ترین وکیل|وکیل برتر/);
+    for (const phrase of phrases) {
+      assert.ok(PRACTICE_AREA_KEYWORDS[slug].includes(phrase), `Keyword research phrase was deleted: ${phrase}`);
+    }
   }
-  for (const content of [contracts, claims]) {
-    assert.ok(content.includes(normalizePersianSearchText("تناسب تجربه قابل‌اثبات")));
-    assert.ok(content.includes(normalizePersianSearchText("پرهیز از وعده نتیجه")));
-  }
-  assert.ok(family.includes(normalizePersianSearchText("حفظ محرمانگی")));
-  assert.ok(property.includes(normalizePersianSearchText("پرهیز از تضمین نتیجه")));
 
-  const preservedPriorPhrases = [
-    [family, "وکیل معتبر خانواده اهواز"],
-    [criminal, "وکیل مجرب کیفری اهواز"],
-    [contracts, "وکیل حرفه‌ای قرارداد اهواز"],
-    [contracts, "وکیل باتجربه قرارداد اهواز"],
-    [claims, "وکیل حرفه‌ای چک اهواز"],
-    [claims, "وکیل باتجربه وصول مطالبات اهواز"],
-    [claims, "وکیل برتر چک اهواز"],
-    [consultation, "وکیل حرفه‌ای اهواز"],
-    [consultation, "وکیل متخصص اهواز"],
-    [consultation, "وکیل باتجربه اهواز"],
-    [consultation, "وکیل برتر اهواز"],
-    [consultation, "وکیل معتبر اهواز"],
-    [consultation, "بهترین وکیل اهواز"],
-    [consultation, "حرفه‌ای‌ترین وکیل اهواز"],
-    [consultation, "متخصص‌ترین وکیل اهواز"]
-  ];
-  for (const [area, phrase] of preservedPriorPhrases) {
-    assert.ok(area.includes(normalizePersianSearchText(phrase)), "Previously published phrase was removed: " + phrase);
-  }
+  const property = bySlug.get("property-law").searchIntentGuidance;
+  const family = bySlug.get("family-law").searchIntentGuidance;
+  const criminal = bySlug.get("criminal-law").searchIntentGuidance;
+  const contracts = bySlug.get("contracts-and-obligations").searchIntentGuidance;
+  const claims = bySlug.get("claims-and-enforcement").searchIntentGuidance;
+  const consultation = bySlug.get("legal-consultation").searchIntentGuidance;
+  assert.ok(property.includes("وضعیت ثبتی"));
+  assert.ok(family.includes("حفظ محرمانگی"));
+  assert.ok(criminal.includes("تاریخ ابلاغ"));
+  assert.ok(contracts.includes("شرایط فسخ"));
+  assert.ok(claims.includes("گواهی عدم پرداخت"));
+  assert.ok(consultation.includes("هزینه مشاوره"));
+
+  const template = readFileSync(new URL("../../src/app/services/[slug]/page.js", import.meta.url), "utf8");
+  assert.ok(template.includes("پیش از انتخاب وکیل چه معیارهایی را بررسی کنید؟"));
+  assert.doesNotMatch(template, /عبارت‌های رایج جست‌وجو/);
 });
 
 test("adds a visible, bounded case-review workflow to the property service page", () => {
