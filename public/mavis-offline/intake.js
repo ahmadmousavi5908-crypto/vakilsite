@@ -53,7 +53,7 @@ function renderContactChannels() {
   contactChannelPicker.replaceChildren();
   contactChannels.forEach((channel, index) => {
     const label = document.createElement("label");
-    label.className = "contact-channel-option";
+    label.className = "contact-channel-option" + (index === 0 ? " is-selected" : "");
     const input = document.createElement("input");
     input.type = "radio";
     input.name = "contactChannel";
@@ -76,6 +76,11 @@ function renderContactChannels() {
 
 function updateCopyOpenLabel() {
   if (!copyOpenButton) return;
+  const options = contactChannelPicker?.querySelectorAll(".contact-channel-option") || [];
+  options.forEach((option) => {
+    const input = option.querySelector('input[name="contactChannel"]');
+    option.classList.toggle("is-selected", Boolean(input?.checked));
+  });
   const selected = contactChannelPicker?.querySelector('input[name="contactChannel"]:checked');
   copyOpenButton.textContent = selected ? "کپی متن و بازکردن " + CHANNEL_LABELS[selected.value] : "راه پیام‌رسان در دسترس نیست";
 }
