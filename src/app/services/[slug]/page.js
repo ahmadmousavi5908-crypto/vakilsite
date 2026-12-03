@@ -111,7 +111,7 @@ export default async function PracticeAreaPage({ params }) {
           ) : null}
           {area.searchIntentGuidance ? (
             <section className="practice-search-intent" aria-labelledby="practice-search-intent-title">
-              <h2 id="practice-search-intent-title">عبارت‌های رایج جست‌وجو و معیار انتخاب</h2>
+              <h2 id="practice-search-intent-title">پیش از انتخاب وکیل چه معیارهایی را بررسی کنید؟</h2>
               <p>{area.searchIntentGuidance}</p>
             </section>
           ) : null}
