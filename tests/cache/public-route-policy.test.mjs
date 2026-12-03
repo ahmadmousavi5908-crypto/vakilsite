@@ -9,6 +9,8 @@ const publicPaths = [
   "/lawyer-cooperation",
   "/articles",
   "/legal-glossary",
+  "/legal-library",
+  "/legal-library/catalog",
   "/locations/khuzestan",
   "/services",
   "/services/administrative-law",
@@ -43,8 +45,6 @@ test("keeps dynamic, private, API and unknown routes out of the public cache", (
     "/api/social-links",
     "/api/mavis/ask",
     "/services/not-a-real-service",
-    "/legal-library",
-    "/legal-library/catalog",
     "/legal-library/laws/not-a-real-law",
     "/ai-assistant",
   ]) {
@@ -137,7 +137,7 @@ test("keeps all public cache smoke invocations inside the deployment run block",
   assert.notEqual(start, -1, "cache smoke section must exist");
   assert.notEqual(end, -1, "www smoke checks must follow the public route checks");
   const calls = workflow.slice(start, end).split("\n").filter((line) => line.includes("verify_edge_hit "));
-  assert.equal(calls.length, 10);
+  assert.equal(calls.length, 12);
   for (const line of calls) {
     assert.match(line, /^ {10}verify_edge_hit /);
   }
