@@ -7,7 +7,7 @@ const nextConfig = {
   htmlLimitedBots: HTML_LIMITED_BOT_USER_AGENT,
 
   images: {
-    // Keep the existing 82-quality attorney image valid under Next.js 16.
+    // Allow the site's optimized image variants under Next.js 16.
     qualities: [75, 82],
     // Reduce repeat downloads of the stable attorney portrait.
     minimumCacheTTL: 604800,
