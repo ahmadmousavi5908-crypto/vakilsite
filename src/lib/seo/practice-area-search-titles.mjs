@@ -1,33 +1,33 @@
 export const PRACTICE_AREA_SEARCH_TITLES = Object.freeze({
-  "family-law": "بهترین وکیل خانواده اهواز؛ معیارهای انتخاب",
-  "criminal-law": "بهترین وکیل کیفری اهواز؛ معیارهای انتخاب",
-  "property-law": "بهترین وکیل ملکی اهواز؛ معیارهای انتخاب",
-  "registration-law": "بهترین وکیل ثبتی اهواز؛ معیارهای انتخاب",
-  "contracts-and-obligations": "بهترین وکیل قرارداد اهواز؛ معیارهای انتخاب",
-  "claims-and-enforcement": "بهترین وکیل چک اهواز؛ معیارهای انتخاب",
-  "legal-consultation": "بهترین وکیل حقوقی اهواز؛ معیارهای انتخاب",
-  "labor-social-security": "بهترین وکیل کار اهواز؛ معیارهای انتخاب",
-  "administrative-law": "بهترین وکیل اداری اهواز؛ معیارهای انتخاب",
-  "tax-law": "بهترین وکیل مالیاتی اهواز؛ معیارهای انتخاب",
-  "insurance-liability": "بهترین وکیل بیمه اهواز؛ معیارهای انتخاب",
-  "commercial-law": "بهترین وکیل تجاری اهواز؛ معیارهای انتخاب",
-  "inheritance-estate": "بهترین وکیل ارث اهواز؛ معیارهای انتخاب"
+  "family-law": "وکیل خانواده اهواز؛ طلاق، مهریه و حضانت",
+  "criminal-law": "وکیل کیفری اهواز؛ دفاع در پرونده‌های کیفری",
+  "property-law": "وکیل ملکی اهواز؛ خلع ید، تخلیه و سرقفلی",
+  "registration-law": "وکیل ثبتی اهواز؛ اختلافات سند و ثبت املاک",
+  "contracts-and-obligations": "وکیل قرارداد اهواز؛ تنظیم و بررسی قراردادها",
+  "claims-and-enforcement": "وکیل چک و مطالبات اهواز؛ سفته و اجرای احکام",
+  "legal-consultation": "مشاوره حقوقی اهواز؛ بررسی اولیه پرونده",
+  "labor-social-security": "وکیل کار اهواز؛ دعاوی کارگر و کارفرما",
+  "administrative-law": "وکیل اداری اهواز؛ دعاوی دیوان عدالت اداری",
+  "tax-law": "وکیل مالیاتی اهواز؛ اعتراض به برگ تشخیص",
+  "insurance-liability": "وکیل بیمه اهواز؛ خسارت و مسئولیت مدنی",
+  "commercial-law": "وکیل تجاری اهواز؛ دعاوی شرکت‌ها و قراردادها",
+  "inheritance-estate": "وکیل ارث اهواز؛ انحصار وراثت و تقسیم ترکه"
 });
 
 export const PRACTICE_AREA_META_TITLES = Object.freeze({
-  "family-law": "بهترین وکیل خانواده اهواز؛ راهنمای انتخاب",
-  "criminal-law": "بهترین وکیل کیفری اهواز؛ راهنمای انتخاب",
-  "property-law": "بهترین وکیل ملکی اهواز؛ راهنمای انتخاب",
-  "registration-law": "بهترین وکیل ثبتی اهواز؛ راهنمای انتخاب",
-  "contracts-and-obligations": "بهترین وکیل قرارداد اهواز؛ راهنمای انتخاب",
-  "claims-and-enforcement": "بهترین وکیل چک اهواز؛ راهنمای انتخاب",
-  "legal-consultation": "بهترین وکیل حقوقی اهواز؛ راهنمای انتخاب",
-  "labor-social-security": "بهترین وکیل کار اهواز؛ راهنمای انتخاب",
-  "administrative-law": "بهترین وکیل اداری اهواز؛ راهنمای انتخاب",
-  "tax-law": "بهترین وکیل مالیاتی اهواز؛ راهنمای انتخاب",
-  "insurance-liability": "بهترین وکیل بیمه اهواز؛ راهنمای انتخاب",
-  "commercial-law": "بهترین وکیل تجاری اهواز؛ راهنمای انتخاب",
-  "inheritance-estate": "بهترین وکیل ارث اهواز؛ راهنمای انتخاب"
+  "family-law": "وکیل خانواده اهواز؛ طلاق، مهریه و حضانت",
+  "criminal-law": "وکیل کیفری اهواز؛ دفاع در پرونده‌های کیفری",
+  "property-law": "وکیل ملکی اهواز؛ خلع ید، تخلیه و سرقفلی",
+  "registration-law": "وکیل ثبتی اهواز؛ اختلافات سند و ثبت املاک",
+  "contracts-and-obligations": "وکیل قرارداد اهواز؛ تنظیم و بررسی قراردادها",
+  "claims-and-enforcement": "وکیل چک و مطالبات اهواز؛ سفته و اجرای احکام",
+  "legal-consultation": "مشاوره حقوقی اهواز؛ بررسی اولیه پرونده",
+  "labor-social-security": "وکیل کار اهواز؛ دعاوی کارگر و کارفرما",
+  "administrative-law": "وکیل اداری اهواز؛ دعاوی دیوان عدالت اداری",
+  "tax-law": "وکیل مالیاتی اهواز؛ اعتراض به برگ تشخیص",
+  "insurance-liability": "وکیل بیمه اهواز؛ خسارت و مسئولیت مدنی",
+  "commercial-law": "وکیل تجاری اهواز؛ دعاوی شرکت‌ها و قراردادها",
+  "inheritance-estate": "وکیل ارث اهواز؛ انحصار وراثت و تقسیم ترکه"
 });
 
 export const PRACTICE_AREA_KEYWORDS = Object.freeze({
@@ -247,6 +247,15 @@ export const PRACTICE_AREA_KEYWORDS = Object.freeze({
     "وکیل امور حسبی اهواز"
   ]
 });
+
+export function getPracticeAreaSearchTitle(slug, fallbackTitle = "") {
+  return PRACTICE_AREA_SEARCH_TITLES[slug] || fallbackTitle;
+}
+
+export function getPracticeAreaMetaTitle(slug, fallbackTitle = "") {
+  return PRACTICE_AREA_META_TITLES[slug] || fallbackTitle;
+}
+
 
 export function getPracticeAreaSearchTitle(slug, fallbackTitle = "") {
   return PRACTICE_AREA_SEARCH_TITLES[slug] || fallbackTitle;
