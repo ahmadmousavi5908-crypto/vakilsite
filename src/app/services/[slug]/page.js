@@ -79,13 +79,14 @@ export default async function PracticeAreaPage({ params }) {
       ])
     : null;
   const structuredData = buildSchemaGraph(structuredBreadcrumb, serviceSchema, faqSchema, pageSchema);
+  const requestHref = `/?service=${encodeURIComponent(area.title)}&from=${encodeURIComponent(`/services/${area.slug}`)}#contact`;
 
   return (
     <main className="practice-page" dir="rtl">
       {structuredData && <JsonLd data={structuredData} />}
       <header className="article-header"><div className="container article-header-inner">
         <Link href="/" className="article-brand">خدمات حقوقی <span>سید احمد موسوی · اهواز و سراسر ایران</span></Link>
-        <Link href="/#contact" className="article-header-cta">ثبت درخواست اولیه ←</Link>
+        <Link href={requestHref} className="article-header-cta">ثبت درخواست اولیه ←</Link>
       </div></header>
       <section className="practice-hero"><div className="container">
         <div className="article-breadcrumb"><Link href="/">صفحه اصلی</Link><span>←</span><Link href="/services">حوزه‌های خدمات</Link><span>←</span><span>{area.title}</span></div>
@@ -204,7 +205,7 @@ export default async function PracticeAreaPage({ params }) {
           <span className="section-kicker">CASE REVIEW</span>
           <h2>پرونده شما<br/><em>شرایط خاص خودش را دارد.</em></h2>
           <p>شرح اولیه موضوع، شهر محل رسیدگی و مرحله فعلی را ثبت کنید. اطلاعات محرمانه و مدارک هویتی را در فرم عمومی ننویسید.</p>
-          <Link href="/#contact">ثبت درخواست بررسی اولیه ←</Link>
+          <Link href={requestHref}>ثبت درخواست بررسی اولیه ←</Link>
           <Link href="/services">مشاهده همه حوزه‌ها</Link>
         </aside>
       </section>
