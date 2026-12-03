@@ -92,9 +92,9 @@ test("caches only validated public local Next.js image variants", () => {
   }
 });
 
-test("bypasses image caching for session, authorization, RSC and prefetch requests", () => {
+test("caches public image assets despite analytics cookies but bypasses credentials and RSC", () => {
   const path = "/_next/image?url=%2Fimages%2Flawyer.webp&w=640&q=75";
-  assert.equal(isCacheablePublicImage(createRequest(path, { headers: { Cookie: "session=private" } })), false);
+  assert.equal(isCacheablePublicImage(createRequest(path, { headers: { Cookie: "_ga=analytics; session_hint=public" } })), true);
   assert.equal(isCacheablePublicImage(createRequest(path, { headers: { Authorization: "Bearer token" } })), false);
   assert.equal(isCacheablePublicImage(createRequest(path, { headers: { RSC: "1" } })), false);
   assert.equal(isCacheablePublicImage(createRequest(path, { headers: { "Next-Router-Prefetch": "1" } })), false);
