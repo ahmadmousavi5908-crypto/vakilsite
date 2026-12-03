@@ -497,6 +497,7 @@ jobs:
           verify_edge_hit "/services/administrative-law?utm_source=gateway-cache-smoke"
           verify_edge_hit "/locations/khuzestan?utm_source=gateway-cache-smoke"
           verify_edge_hit "/legal-glossary?utm_source=gateway-cache-smoke"
+          verify_edge_hit "/_next/image?url=%2Fimages%2Flawyer.webp&w=640&q=75"
 
           verify_www_no_store "/?utm_source=gateway-cache-smoke" "https://vakilahmadmousavi.ir/?utm_source=gateway-cache-smoke"
           verify_www_no_store "/articles?utm_source=gateway-cache-smoke" "https://vakilahmadmousavi.ir/articles?utm_source=gateway-cache-smoke"
