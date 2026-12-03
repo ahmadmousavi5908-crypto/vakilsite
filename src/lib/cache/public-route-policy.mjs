@@ -41,7 +41,8 @@ const PUBLIC_IMAGE_SOURCE_PATTERN = /^\/images\/(?!.*(?:\.\.|\\|[?#]))[a-z0-9._/
 
 export function isCacheablePublicImage(request) {
   if (!request || request.method !== "GET" || !request.headers) return false;
-  if (request.headers.has("Cookie") || request.headers.has("Authorization")) return false;
+  // /images assets are public and never personalized by session cookies.
+  if (request.headers.has("Authorization")) return false;
 
   if (
     request.headers.get("RSC") === "1" ||
