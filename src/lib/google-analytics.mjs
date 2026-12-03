@@ -44,3 +44,19 @@ export function trackLeadContact(method, pagePath, source = "link") {
   });
   return true;
 }
+
+export function trackRequestPrepared(pagePath) {
+  if (typeof window === "undefined" || !isProductionAnalyticsHost(window.location?.hostname)) return false;
+  if (typeof window.gtag !== "function") return false;
+
+  const safePath = typeof pagePath === "string" && pagePath.startsWith("/")
+    ? pagePath.slice(0, 2048)
+    : "/";
+
+  window.gtag("event", "request_prepared", {
+    method: "whatsapp",
+    page_path: safePath,
+    source: "request_form",
+  });
+  return true;
+}
