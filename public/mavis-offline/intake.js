@@ -17,6 +17,9 @@ const documentOptions = document.getElementById("document-options");
 const preview = document.getElementById("preview");
 const messagePreview = document.getElementById("message-preview");
 const status = document.getElementById("form-status");
+const contactChannelPicker = document.getElementById("contact-channels");
+const copyOpenButton = document.getElementById("copy-open");
+let contactChannels = [];
 const isEmbedded = Boolean(document.getElementById("intake-section"));
 const stepPanels = [...document.querySelectorAll("[data-step-panel]")];
 const stepIndicators = [...document.querySelectorAll("[data-step-indicator]")];
@@ -28,6 +31,72 @@ const topicLabels = Object.fromEntries(
     .filter((option) => option.value)
     .map((option) => [option.value, option.textContent]),
 );
+
+const CHANNEL_LABELS = { whatsapp: "واتساپ", bale: "بله", rubika: "روبیکا" };
+const CHANNEL_MARKS = { whatsapp: "W", bale: "ب", rubika: "ر" };
+
+function validatePublicChannel(channel) {
+  if (!channel || !["whatsapp", "bale", "rubika"].includes(channel.platform)) return null;
+  try {
+    const url = new URL(channel.url);
+    const hosts = { whatsapp: "wa.me", bale: "ble.ir", rubika: "rubika.ir" };
+    if (url.protocol !== "https:" || url.hostname.toLowerCase() !== hosts[channel.platform]) return null;
+    if (url.username || url.password || url.search || url.hash) return null;
+    if (channel.platform !== "whatsapp" && !/^\/[A-Za-z0-9._-]{3,64}\/?$/.test(url.pathname)) return null;
+    if (channel.platform === "whatsapp" && !/^\/[0-9]{10,15}$/.test(url.pathname)) return null;
+    return { platform: channel.platform, label: String(channel.label || CHANNEL_LABELS[channel.platform]).slice(0, 60), url: url.toString() };
+  } catch { return null; }
+}
+
+function renderContactChannels() {
+  if (!contactChannelPicker) return;
+  contactChannelPicker.replaceChildren();
+  contactChannels.forEach((channel, index) => {
+    const label = document.createElement("label");
+    label.className = "contact-channel-option";
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = "contactChannel";
+    input.value = channel.platform;
+    input.checked = index === 0;
+    input.addEventListener("change", updateCopyOpenLabel);
+    const mark = document.createElement("span");
+    mark.className = "contact-channel-mark contact-channel-mark-" + channel.platform;
+    mark.setAttribute("aria-hidden", "true");
+    mark.textContent = CHANNEL_MARKS[channel.platform];
+    const text = document.createElement("span");
+    text.textContent = CHANNEL_LABELS[channel.platform] || channel.label;
+    label.append(input, mark, text);
+    contactChannelPicker.append(label);
+  });
+  contactChannelPicker.hidden = contactChannels.length === 0;
+  if (copyOpenButton) copyOpenButton.hidden = contactChannels.length === 0;
+  updateCopyOpenLabel();
+}
+
+function updateCopyOpenLabel() {
+  if (!copyOpenButton) return;
+  const selected = contactChannelPicker?.querySelector('input[name="contactChannel"]:checked');
+  copyOpenButton.textContent = selected ? "کپی متن و بازکردن " + CHANNEL_LABELS[selected.value] : "راه پیام‌رسان در دسترس نیست";
+}
+
+async function loadPublicContactChannels() {
+  try {
+    const response = await fetch("/api/social-links", { headers: { Accept: "application/json" } });
+    if (!response.ok) return;
+    const data = await response.json();
+    if (!Array.isArray(data.channels)) return;
+    const seen = new Set();
+    contactChannels = data.channels.map(validatePublicChannel).filter((channel) => {
+      if (!channel || seen.has(channel.platform)) return false;
+      seen.add(channel.platform);
+      return true;
+    });
+    renderContactChannels();
+  } catch {
+    // Offline mode keeps the copy-only path available.
+  }
+}
 
 function fillSelect(select, values, placeholder) {
   const selected = select.value;
@@ -274,15 +343,24 @@ async function copyMessage() {
 }
 
 document.getElementById("copy-only").addEventListener("click", copyMessage);
-document.getElementById("copy-open").addEventListener("click", async () => {
-  if (!navigator.onLine) {
+copyOpenButton?.addEventListener("click", async () => {
+  const message = messagePreview.value;
+  const selected = contactChannelPicker?.querySelector('input[name="contactChannel"]:checked');
+  const channel = contactChannels.find((item) => item.platform === selected?.value);
+  if (!channel || !navigator.onLine) {
     await copyMessage();
-    status.textContent += " اینترنت در دسترس نیست؛ پس از اتصال می‌توانید گزارش را برای دفتر ارسال کنید.";
+    status.textContent += " اگر اینترنت در دسترس نیست، متن را نگه دارید و پس از اتصال ارسال کنید.";
     return;
   }
-  const message = messagePreview.value;
-  window.open("https://wa.me/989169165902?text=" + encodeURIComponent(message), "_blank", "noopener,noreferrer");
+  const destination = new URL(channel.url);
+  if (channel.platform === "whatsapp") destination.searchParams.set("text", message);
+  window.open(destination.toString(), "_blank", "noopener,noreferrer");
+  if (channel.platform === "whatsapp") {
+    status.textContent = "گفت‌وگوی واتساپ باز شد؛ متن آماده را بررسی کنید و خودتان ارسال کنید.";
+    return;
+  }
   await copyMessage();
+  status.textContent = "گفت‌وگوی " + CHANNEL_LABELS[channel.platform] + " باز شد و متن کپی شد؛ آن را جای‌گذاری و خودتان ارسال کنید.";
 });
 
 form.addEventListener("reset", () => {
@@ -295,4 +373,5 @@ form.addEventListener("reset", () => {
 });
 
 updateTopicOptions(true);
+loadPublicContactChannels();
 if (!isEmbedded) setStep(1);

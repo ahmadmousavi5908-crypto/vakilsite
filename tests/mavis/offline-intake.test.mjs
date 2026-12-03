@@ -119,9 +119,14 @@ test("does not persist or transmit intake data from the browser script", async (
   const script = await readFile(new URL("../../public/mavis-offline/intake.js", import.meta.url), "utf8");
   const { execFileSync } = await import("node:child_process");
   execFileSync(process.execPath, ["--check", "--input-type=module"], { input: script, encoding: "utf8" });
-  assert.doesNotMatch(script, /localStorage|sessionStorage|fetch\s*\(/);
+  assert.doesNotMatch(script, /localStorage|sessionStorage/);
+  assert.match(script, /fetch\("\/api\/social-links"/);
+  assert.doesNotMatch(script, /fetch\([^)]*method:\s*["']POST|body:/s);
   assert.match(script, /navigator\.clipboard\.writeText/);
   assert.match(script, /https:\/\/wa\.me\//);
+  assert.match(script, /CHANNEL_LABELS = \{ whatsapp: "واتساپ", bale: "بله", rubika: "روبیکا" \}/);
+  assert.match(script, /contactChannels/);
+  assert.match(script, /window\.open\(destination\.toString\(\)/);
   assert.match(script, /data-next-step/);
   assert.match(script, /form\.reportValidity\(\)/);
   assert.match(script, /mavis:topic-detected/);
