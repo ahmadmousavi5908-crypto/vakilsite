@@ -72,6 +72,12 @@ test("does not track when the GA4 runtime is unavailable", () => {
   }
 });
 
+test("tracks phone, email, and WhatsApp actions from the global contact dock", () => {
+  const contactDock = readFileSync(new URL("../../src/components/SocialContactDock.jsx", import.meta.url), "utf8");
+  assert.match(contactDock, /getLeadMethodFromHref, trackLeadContact/);
+  assert.match(contactDock, /trackLeadContact\(method, window\.location\.pathname, "link"\)/);
+});
+
 test("gates the GA4 component to production and instruments the request form", () => {
   assert.match(analyticsComponent, /isProductionAnalyticsHost\(window\.location\.hostname\)/);
   assert.match(analyticsComponent, /__vakilsiteGaScriptLoaded/);
