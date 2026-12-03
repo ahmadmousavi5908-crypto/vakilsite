@@ -62,8 +62,6 @@ test("tracks direct contact and request-form WhatsApp intent with a clear source
       ["event", "contact_click", { method: "bale", page_path: "/contact", source: "request_form" }],
       ["event", "contact_click", { method: "rubika", page_path: "/contact", source: "request_form" }],
       ["event", "request_prepared", { method: "bale", page_path: "/contact", source: "request_form" }],
-      ["event", "contact_click", { method: "bale", page_path: "/contact", source: "request_form" }],
-      ["event", "contact_click", { method: "rubika", page_path: "/contact", source: "request_form" }],
     ]);
     assert.equal(trackLeadContact("unknown", "/", "link"), false);
   } finally {
