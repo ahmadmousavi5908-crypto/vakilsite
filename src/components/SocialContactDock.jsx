@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { getLeadMethodFromHref, trackLeadContact } from "../lib/google-analytics.mjs";
 
 const fallback = [
   { platform: "phone", label: "تماس اول · 0916 916 5902", url: "tel:09169165902", link_type: "contact" },
@@ -160,7 +161,11 @@ export default function SocialContactDock() {
         href={item.url}
         target={external ? "_blank" : undefined}
         rel={external ? "noopener noreferrer" : undefined}
-        onClick={() => setOpen(false)}
+        onClick={() => {
+          const method = getLeadMethodFromHref(item.url);
+          if (method) trackLeadContact(method, window.location.pathname, "link");
+          setOpen(false);
+        }}
         style={{ display: "flex", alignItems: "center", gap: 11, minHeight: 48, padding: "8px 10px", border: "1px solid #e8e2d8", borderRadius: 10, background: "#fff", color: "#233c55", textDecoration: "none", fontSize: 13, fontWeight: 700 }}
       >
         <span style={{ display: "grid", placeItems: "center", width: 34, height: 34, flex: "0 0 34px", borderRadius: 10, background: "#f4f1e9", color: "#29465f" }}>
