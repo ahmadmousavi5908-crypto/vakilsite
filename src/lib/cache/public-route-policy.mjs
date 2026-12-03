@@ -59,7 +59,7 @@ export function isCacheablePublicImage(request) {
   const quality = url.searchParams.get("q") || "";
 
   if (!PUBLIC_IMAGE_SOURCE_PATTERN.test(source)) return false;
-  if (!/^[1-9]\\d{0,3}$/.test(width) || Number(width) > 3840) return false;
+  if (!/^[1-9]\d{0,3}$/.test(width) || Number(width) > 3840) return false;
   if (!PUBLIC_IMAGE_QUALITIES.has(quality)) return false;
 
   return true;
