@@ -405,7 +405,7 @@ jobs:
 
           verify_edge_hit() {
             local path="$1"
-            local headers_file response status cache_status cache_control ray colo vary has_set_cookie
+            local headers_file response status cache_status cache_control ray colo vary has_set_cookie content_type
             local -a metrics
             headers_file="$(mktemp)"
 
@@ -438,6 +438,7 @@ jobs:
             ray="$(awk 'tolower($0) ~ /^cf-ray:/ { sub(/^[^:]*:[[:space:]]*/, ""); value=$0 } END { print value }' "$headers_file" | tr -d '\015')"
             colo="${ray##*-}"
             vary="$(awk 'tolower($0) ~ /^vary:/ { sub(/^[^:]*:[[:space:]]*/, ""); value=$0 } END { print value }' "$headers_file" | tr -d '\015')"
+            content_type="$(awk 'tolower($0) ~ /^content-type:/ { sub(/^[^:]*:[[:space:]]*/, ""); value=$0 } END { print value }' "$headers_file" | tr -d '\015' | tr '[:upper:]' '[:lower:]')"
             if grep -qi '^set-cookie:' "$headers_file"; then
               has_set_cookie="yes"
             else
@@ -448,6 +449,17 @@ jobs:
             if [[ "$cache_control" == *"private"* || "$cache_control" == *"no-store"* || -z "$cache_control" ]]; then
               echo "Public cache policy missing for $path: cache-control=${cache_control:-missing}"
               return 1
+            fi
+
+            if [[ "$path" == /_next/image* ]]; then
+              if [[ "$content_type" != image/* || "${vary,,}" != *"accept"* ]]; then
+                echo "Optimized image cache requires an image Content-Type and Vary: Accept: content_type=${content_type:-missing} vary=${vary:-missing}"
+                return 1
+              fi
+              if [[ "$cache_control" != *"s-maxage=604800"* ]]; then
+                echo "Optimized image edge TTL missing: cache-control=${cache_control:-missing}"
+                return 1
+              fi
             fi
 
             echo "Edge cache request $path cold_ttfb_seconds=${metrics[0]#* } warm_ttfb_seconds=${metrics[2]#* } status=$status cache=${cache_status:-missing} colo=${colo:-unknown} cf_ray=${ray:-missing} vary=${vary:-none} set_cookie=$has_set_cookie"
