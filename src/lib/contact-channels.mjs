@@ -1,0 +1,31 @@
+const DIGIT_MAP = Object.freeze({ "۰":"0", "۱":"1", "۲":"2", "۳":"3", "۴":"4", "۵":"5", "۶":"6", "۷":"7", "۸":"8", "۹":"9", "٠":"0", "١":"1", "٢":"2", "٣":"3", "٤":"4", "٥":"5", "٦":"6", "٧":"7", "٨":"8", "٩":"9" });
+
+export function normalizeIranianWhatsAppNumber(value) {
+  let digits = String(value ?? "").replace(/[۰-۹٠-٩]/g, (digit) => DIGIT_MAP[digit]).replace(/\D/g, "");
+  if (digits.startsWith("0098")) digits = digits.slice(2);
+  if (digits.startsWith("0")) digits = "98" + digits.slice(1);
+  if (/^9\d{9}$/.test(digits)) digits = "98" + digits;
+  return /^989\d{9}$/.test(digits) ? digits : null;
+}
+
+function safeProfileUrl(platform, value) {
+  if (typeof value !== "string" || value.length > 500) return null;
+  try {
+    const url = new URL(value);
+    const host = platform === "bale" ? "ble.ir" : "rubika.ir";
+    if (url.protocol !== "https:" || url.hostname.toLowerCase() !== host || url.username || url.password || url.search || url.hash || !/^\/[A-Za-z0-9._-]{3,64}\/?$/.test(url.pathname)) return null;
+    return url.toString();
+  } catch { return null; }
+}
+
+export function buildPublicContactChannels({ phone, links = [] } = {}) {
+  const channels = [];
+  const number = normalizeIranianWhatsAppNumber(phone);
+  if (number) channels.push({ platform: "whatsapp", label: "واتساپ دفتر", url: "https://wa.me/" + number });
+  for (const platform of ["bale", "rubika"]) {
+    const item = links.find((entry) => entry && entry.platform === platform && entry.link_type === "contact" && entry.is_active !== false);
+    const url = item ? safeProfileUrl(platform, item.url) : null;
+    if (url) channels.push({ platform, label: typeof item.label === "string" && item.label.trim() ? item.label.trim().slice(0, 60) : platform === "bale" ? "پیام‌رسان بله" : "پیام‌رسان روبیکا", url });
+  }
+  return channels;
+}

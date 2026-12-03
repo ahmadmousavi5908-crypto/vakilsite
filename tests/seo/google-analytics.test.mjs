@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getGoogleAnalyticsMeasurementId, getLeadMethodFromHref, isProductionAnalyticsHost, trackLeadContact } from "../../src/lib/google-analytics.mjs";
+import { getGoogleAnalyticsMeasurementId, getLeadMethodFromHref, isProductionAnalyticsHost, trackLeadContact, trackRequestPrepared } from "../../src/lib/google-analytics.mjs";
 import { readFileSync } from "node:fs";
 
 const analyticsComponent = readFileSync(new URL("../../src/components/GoogleAnalytics.jsx", import.meta.url), "utf8");
@@ -21,6 +21,8 @@ test("recognizes phone, email, and supported WhatsApp lead links", () => {
   assert.equal(getLeadMethodFromHref("mailto:office@example.com"), "email");
   assert.equal(getLeadMethodFromHref("https://wa.me/989123456789"), "whatsapp");
   assert.equal(getLeadMethodFromHref("https://api.whatsapp.com/send?phone=989123456789"), "whatsapp");
+  assert.equal(getLeadMethodFromHref("https://ble.ir/vakilahmadmousavi"), "bale");
+  assert.equal(getLeadMethodFromHref("https://rubika.ir/vakilahmadmousavi"), "rubika");
 });
 
 test("ignores unrelated, unsafe, and oversized links", () => {
@@ -51,9 +53,15 @@ test("tracks direct contact and request-form WhatsApp intent with a clear source
   try {
     assert.equal(trackLeadContact("whatsapp", "/", "request_form"), true);
     assert.equal(trackLeadContact("phone", "/services/property-law", "link"), true);
+    assert.equal(trackLeadContact("bale", "/contact", "request_form"), true);
+    assert.equal(trackLeadContact("rubika", "/contact", "request_form"), true);
+    assert.equal(trackRequestPrepared("/contact", "bale"), true);
     assert.deepEqual(calls, [
       ["event", "contact_click", { method: "whatsapp", page_path: "/", source: "request_form" }],
       ["event", "contact_click", { method: "phone", page_path: "/services/property-law", source: "link" }],
+      ["event", "contact_click", { method: "bale", page_path: "/contact", source: "request_form" }],
+      ["event", "contact_click", { method: "rubika", page_path: "/contact", source: "request_form" }],
+      ["event", "request_prepared", { method: "bale", page_path: "/contact", source: "request_form" }],
     ]);
     assert.equal(trackLeadContact("unknown", "/", "link"), false);
   } finally {
@@ -90,7 +98,10 @@ test("gates the GA4 component to production and instruments the request form", (
   assert.doesNotMatch(analyticsComponent, /useState/);
   assert.match(requestForm, /params\.get\("service"\)/);
   assert.match(requestForm, /new URLSearchParams\(window\.location\.search\)\.get\("from"\)/);
-  assert.match(requestForm, /trackLeadContact\("whatsapp", originPage, "request_form"\)/);
+  assert.match(requestForm, /trackLeadContact\(channel\.platform, originPage, "request_form"\)/);
+  assert.match(requestForm, /trackRequestPrepared\(originPage, channel\.platform\)/);
+  assert.match(requestForm, /api\/social-links/);
+  assert.match(requestForm, /request-channel-picker/);
   assert.ok(requestForm.includes('/^\\/services\\/[a-z0-9-]{1,100}$/'));
 });
 

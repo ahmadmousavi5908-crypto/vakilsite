@@ -15,7 +15,7 @@ test("offline service worker precaches every runtime dependency", () => {
   for (const asset of ["index.html", "app.js", "search.mjs", "answer.mjs", "knowledge.json", "published-articles.json", "intake.html", "intake.js", "intake-core.mjs", "mavis-welcome-hero.webp"]) {
     assert.ok(worker.includes("/mavis-offline/" + asset), "missing precache asset: " + asset);
   }
-  assert.match(worker, /mavis-offline-v1\.3\.5-20261114/);
+  assert.ok(worker.includes("mavis-offline-v1.3.6-20261204"));
   assert.match(worker, /cache\.addAll\(ASSETS\)/);
   assert.match(worker, /self\.skipWaiting\(\)/);
 });
@@ -102,7 +102,13 @@ test("MAVIS opens one local conversation with an embedded conditional intake", a
   assert.match(intake, /name="caseConsent"/);
   assert.match(intake, /name="thirdPartyNotice"/);
   assert.match(intake, /name="marketingConsent"/);
+  assert.match(html, /id="contact-channels"/);
+  assert.match(html, /انتخاب پیام‌رسان دفتر/);
+  assert.match(html, /در بله و روبیکا متن کپی می‌شود/);
   assert.match(intake, /id="copy-open"/);
+  assert.match(intake, /id="contact-channels"/);
+  assert.match(intake, /انتخاب پیام‌رسان دفتر/);
+  assert.match(intake, /در بله و روبیکا متن کپی می‌شود/);
   assert.match(intake, /هیچ پیامی بدون اقدام نهایی شما ارسال نمی‌شود/);
   assert.match(intake, /data-step-panel="1"/);
   assert.match(intake, /data-step-panel="4"/);
