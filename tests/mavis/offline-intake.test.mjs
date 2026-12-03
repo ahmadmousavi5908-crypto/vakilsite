@@ -123,8 +123,8 @@ test("does not persist or transmit intake data from the browser script", async (
   assert.match(script, /fetch\("\/api\/social-links"/);
   assert.doesNotMatch(script, /fetch\([^)]*method:\s*["']POST|body:/s);
   assert.match(script, /navigator\.clipboard\.writeText/);
-  assert.match(script, /hosts = \{ whatsapp: "wa\\.me", bale: "ble\\.ir", rubika: "rubika\\.ir" \}/);
-  assert.match(script, /destination\.searchParams\.set\("text", message\)/);
+  assert.ok(script.includes('hosts = { whatsapp: "wa.me", bale: "ble.ir", rubika: "rubika.ir" }'));
+  assert.ok(script.includes('destination.searchParams.set("text", message)'));
   assert.match(script, /CHANNEL_LABELS = \{ whatsapp: "واتساپ", bale: "بله", rubika: "روبیکا" \}/);
   assert.match(script, /contactChannels/);
   assert.match(script, /window\.open\(destination\.toString\(\)/);
