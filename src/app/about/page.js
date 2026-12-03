@@ -89,8 +89,9 @@ export default function AboutPage() {
               alt={profileImageAlt}
               width={800}
               height={1000}
-              priority
-              unoptimized
+              sizes="(max-width: 760px) min(420px, calc(100vw - 72px)), 360px"
+              quality={82}
+              preload
             />
             <figcaption className="about-photo-caption">
               <strong>سید احمد موسوی</strong>
