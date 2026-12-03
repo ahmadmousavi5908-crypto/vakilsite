@@ -6,6 +6,7 @@ import { isCacheablePublicPage } from "../../src/lib/cache/public-route-policy.m
 const publicPaths = [
   "/",
   "/about",
+  "/lawyer-cooperation",
   "/articles",
   "/legal-glossary",
   "/locations/khuzestan",
@@ -100,7 +101,7 @@ test("keeps all public cache smoke invocations inside the deployment run block",
   assert.notEqual(start, -1, "cache smoke section must exist");
   assert.notEqual(end, -1, "www smoke checks must follow the public route checks");
   const calls = workflow.slice(start, end).split("\n").filter((line) => line.includes("verify_edge_hit "));
-  assert.equal(calls.length, 8);
+  assert.equal(calls.length, 9);
   for (const line of calls) {
     assert.match(line, /^ {10}verify_edge_hit /);
   }
