@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { isCacheablePublicPage } from "../../src/lib/cache/public-route-policy.mjs";
+import { isCacheablePublicImage, isCacheablePublicPage } from "../../src/lib/cache/public-route-policy.mjs";
 
 const publicPaths = [
   "/",
@@ -72,6 +72,42 @@ test("preserves exact route matching while allowing query variants as separate c
 });
 
 
+
+test("caches only validated public local Next.js image variants", () => {
+  const valid = "/_next/image?url=%2Fimages%2Flawyer.webp&w=640&q=75";
+  assert.equal(isCacheablePublicImage(createRequest(valid)), true);
+  assert.equal(isCacheablePublicImage(createRequest("/_next/image?url=%2Fimages%2Flawyer.webp&w=640&q=82")), true);
+
+  for (const path of [
+    "/_next/image?url=https%3A%2F%2Fexample.com%2Fimage.webp&w=640&q=75",
+    "/_next/image?url=%2Fuploads%2Fuser.webp&w=640&q=75",
+    "/_next/image?url=%2Fimages%2F..%2Fprivate.webp&w=640&q=75",
+    "/_next/image?url=%2Fimages%2Flawyer.webp&w=10000&q=75",
+    "/_next/image?url=%2Fimages%2Flawyer.webp&w=640&q=100",
+    "/_next/image?url=%2Fimages%2Flawyer.webp&w=640",
+    "/images/lawyer.webp",
+    "/_next/image?url=%2Fimages%2Fdocument.pdf&w=640&q=75",
+  ]) {
+    assert.equal(isCacheablePublicImage(createRequest(path)), false, path);
+  }
+});
+
+test("bypasses image caching for session, authorization, RSC and prefetch requests", () => {
+  const path = "/_next/image?url=%2Fimages%2Flawyer.webp&w=640&q=75";
+  assert.equal(isCacheablePublicImage(createRequest(path, { headers: { Cookie: "session=private" } })), false);
+  assert.equal(isCacheablePublicImage(createRequest(path, { headers: { Authorization: "Bearer token" } })), false);
+  assert.equal(isCacheablePublicImage(createRequest(path, { headers: { RSC: "1" } })), false);
+  assert.equal(isCacheablePublicImage(createRequest(path, { headers: { "Next-Router-Prefetch": "1" } })), false);
+  assert.equal(isCacheablePublicImage(createRequest(path, { method: "POST" })), false);
+});
+
+test("routes public image variants through a long-lived, content-negotiated edge cache", () => {
+  const worker = readFileSync(new URL("../../custom-worker.js", import.meta.url), "utf8");
+  assert.ok(worker.includes("if (isCacheablePublicImage(request))"));
+  assert.ok(worker.includes("s-maxage=604800"));
+  assert.ok(worker.includes("Vary: Accept"));
+});
+
 test("warms the Cloudflare cache over one persistent curl connection", () => {
   const workflow = readFileSync(
     new URL("../../.github/workflows/deploy-cloudflare.yml", import.meta.url),
@@ -101,7 +137,7 @@ test("keeps all public cache smoke invocations inside the deployment run block",
   assert.notEqual(start, -1, "cache smoke section must exist");
   assert.notEqual(end, -1, "www smoke checks must follow the public route checks");
   const calls = workflow.slice(start, end).split("\n").filter((line) => line.includes("verify_edge_hit "));
-  assert.equal(calls.length, 9);
+  assert.equal(calls.length, 10);
   for (const line of calls) {
     assert.match(line, /^ {10}verify_edge_hit /);
   }
