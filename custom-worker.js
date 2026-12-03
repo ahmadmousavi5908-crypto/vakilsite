@@ -1,6 +1,6 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
 import { default as handler } from "./.open-next/worker.js";
-import { isCacheablePublicPage } from "./src/lib/cache/public-route-policy.mjs";
+import { isCacheablePublicImage, isCacheablePublicPage } from "./src/lib/cache/public-route-policy.mjs";
 
 const CANONICAL_HOST = "vakilahmadmousavi.ir";
 const WWW_HOST = "www.vakilahmadmousavi.ir";
@@ -72,6 +72,17 @@ export default {
         status: response.status,
         statusText: response.statusText,
         headers,
+      });
+    }
+
+
+    if (isCacheablePublicImage(request)) {
+      // The optimizer only reads public local images. Workers Cache honors the
+      // image response's Vary: Accept header to keep format variants isolated.
+      return app.fetch(request, {
+        cf: {
+          cacheControl: "public, max-age=3600, s-maxage=604800, stale-while-revalidate=86400",
+        },
       });
     }
 
