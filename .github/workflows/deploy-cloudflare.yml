@@ -491,6 +491,7 @@ jobs:
           verify_edge_hit "/?utm_source=gateway-cache-smoke"
           verify_edge_hit "/articles?utm_source=gateway-cache-smoke"
           verify_edge_hit "/about?utm_source=gateway-cache-smoke"
+          verify_edge_hit "/lawyer-cooperation?utm_source=gateway-cache-smoke"
           verify_edge_hit "/services/property-law?utm_source=gateway-cache-smoke"
           verify_edge_hit "/services?utm_source=gateway-cache-smoke"
           verify_edge_hit "/services/administrative-law?utm_source=gateway-cache-smoke"
