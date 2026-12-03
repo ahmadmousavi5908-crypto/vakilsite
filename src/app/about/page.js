@@ -85,7 +85,7 @@ export default function AboutPage() {
         <div className="about-profile-card">
           <figure className="about-attorney-photo">
             <Image
-              src={profileImage}
+              src="/images/lawyer.webp"
               alt={profileImageAlt}
               width={800}
               height={1000}
