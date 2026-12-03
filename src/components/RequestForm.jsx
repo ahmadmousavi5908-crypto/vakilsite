@@ -9,6 +9,12 @@ export default function RequestForm({ services }) {
   const [details, setDetails] = useState("");
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const requestedTopic = params.get("service");
+    if (requestedTopic && requestedTopic.trim() && requestedTopic.trim().length <= 120) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Apply the service context from the URL once after hydration.
+      setTopic(requestedTopic.trim());
+    }
     function handleServiceSelection(event) {
       if (typeof event.detail === "string" && event.detail.trim()) {
         setTopic(event.detail);
@@ -50,7 +56,11 @@ export default function RequestForm({ services }) {
     const phone = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "989169165902").replace(/\D/g, "");
 
     if (phone) {
-      trackLeadContact("whatsapp", window.location.pathname, "request_form");
+      const requestedFrom = new URLSearchParams(window.location.search).get("from");
+      const originPage = typeof requestedFrom === "string" && /^\/services\/[a-z0-9-]{1,100}$/.test(requestedFrom)
+        ? requestedFrom
+        : window.location.pathname;
+      trackLeadContact("whatsapp", originPage, "request_form");
       window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(message), "_blank", "noopener,noreferrer");
       return;
     }

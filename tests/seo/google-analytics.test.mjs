@@ -88,7 +88,10 @@ test("gates the GA4 component to production and instruments the request form", (
   assert.doesNotMatch(analyticsComponent, /["']scroll["']/);
   assert.doesNotMatch(analyticsComponent, /from "next\/script"/);
   assert.doesNotMatch(analyticsComponent, /useState/);
-  assert.match(requestForm, /trackLeadContact\("whatsapp", window\.location\.pathname, "request_form"\)/);
+  assert.match(requestForm, /params\.get\("service"\)/);
+  assert.match(requestForm, /new URLSearchParams\(window\.location\.search\)\.get\("from"\)/);
+  assert.match(requestForm, /trackLeadContact\("whatsapp", originPage, "request_form"\)/);
+  assert.ok(requestForm.includes('/^\\/services\\/[a-z0-9-]{1,100}$/'));
 });
 
 test("does not track a lead event until the production GA4 runtime is initialized", () => {
