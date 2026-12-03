@@ -90,7 +90,7 @@ export default function AboutPage() {
               width={800}
               height={1000}
               sizes="(max-width: 760px) min(420px, calc(100vw - 72px)), 360px"
-              quality={82}
+              quality={75}
               preload
             />
             <figcaption className="about-photo-caption">
