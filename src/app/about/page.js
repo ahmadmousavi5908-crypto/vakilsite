@@ -1,5 +1,6 @@
 import "../../styles/non-home-pages.css";
-import Image from "next/image";
+import { preload } from "react-dom";
+/* eslint-disable @next/next/no-img-element -- Prebuilt responsive WebP assets avoid unsupported runtime image transforms. */
 import Link from "next/link";
 import PublishedWorks from "../../components/PublishedWorks";
 import JsonLd from "../../components/JsonLd";
@@ -9,6 +10,9 @@ import { buildBreadcrumbSchema } from "../../lib/seo/breadcrumb-schema.mjs";
 
 const profileImage = "/images/lawyer.jpg";
 const profileImageAlt = "تصویر سید احمد موسوی، وکیل پایه یک دادگستری در اهواز";
+const PROFILE_IMAGE_SRC = "/images/lawyer.webp";
+const PROFILE_IMAGE_SRCSET = "/images/lawyer-384.webp 384w, /images/lawyer-540.webp 540w, /images/lawyer.webp 720w";
+const PROFILE_IMAGE_SIZES = "(max-width: 760px) min(420px, calc(100vw - 72px)), 360px";
 
 export const metadata = {
   title: { absolute: "سید احمد موسوی، وکیل پایه یک در اهواز | پروانه ۷۴۵۱۶" },
@@ -48,6 +52,13 @@ const approach = [
 ];
 
 export default function AboutPage() {
+  preload(PROFILE_IMAGE_SRC, {
+    as: "image",
+    imageSrcSet: PROFILE_IMAGE_SRCSET,
+    imageSizes: PROFILE_IMAGE_SIZES,
+    fetchPriority: "high",
+  });
+
   const profileSchema = buildAttorneyProfileSchema(siteUrl);
   const structuredBreadcrumb = siteUrl
     ? buildBreadcrumbSchema(siteUrl, [
@@ -84,14 +95,16 @@ export default function AboutPage() {
       <section className="container about-profile-section" aria-labelledby="about-profile-title">
         <div className="about-profile-card">
           <figure className="about-attorney-photo">
-            <Image
-              src="/images/lawyer.webp"
+            <img
+              src={PROFILE_IMAGE_SRC}
+              srcSet={PROFILE_IMAGE_SRCSET}
+              sizes={PROFILE_IMAGE_SIZES}
               alt={profileImageAlt}
               width={800}
               height={1000}
-              sizes="(max-width: 760px) min(420px, calc(100vw - 72px)), 360px"
-              quality={75}
-              preload
+              fetchPriority="high"
+              decoding="async"
+              loading="eager"
             />
             <figcaption className="about-photo-caption">
               <strong>سید احمد موسوی</strong>
