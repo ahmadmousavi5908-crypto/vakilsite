@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { trackLeadContact } from "../lib/google-analytics.mjs";
+import { trackLeadContact, trackRequestPrepared } from "../lib/google-analytics.mjs";
 
 export default function RequestForm({ services }) {
   const [topic, setTopic] = useState("موضوع پرونده را انتخاب کنید");
@@ -61,6 +61,7 @@ export default function RequestForm({ services }) {
         ? requestedFrom
         : window.location.pathname;
       trackLeadContact("whatsapp", originPage, "request_form");
+      trackRequestPrepared(originPage);
       window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(message), "_blank", "noopener,noreferrer");
       return;
     }
