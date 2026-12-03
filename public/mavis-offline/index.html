@@ -94,6 +94,16 @@ header.welcome-hero .welcome-disclaimer{margin-top:12px;padding-top:9px;border-t
 }
 @media(prefers-reduced-motion:reduce){.welcome-whatsapp-link{transition:none}.welcome-whatsapp-link:hover{transform:none}}
 
+#intake-section .contact-channel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin:12px 0}
+#intake-section .contact-channel-grid[hidden]{display:none}
+#intake-section .contact-channel-option{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:8px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-size:12px;font-weight:700;cursor:pointer}
+#intake-section .contact-channel-option:has(input:checked){border-color:var(--gold);background:#fbf7ed;box-shadow:inset 0 0 0 1px rgba(183,154,91,.18)}
+#intake-section .contact-channel-option input{width:auto;accent-color:var(--navy)}
+#intake-section .contact-channel-mark{display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:#edf1f5;color:var(--navy);font-weight:800}
+#intake-section .contact-channel-mark-whatsapp{background:#e8f5ed;color:#16834a}
+#intake-section .contact-channel-mark-bale{background:#eaf1fa;color:#3165a8}
+#intake-section .contact-channel-mark-rubika{background:#f9edf0;color:#a33d58}
+@media(max-width:560px){#intake-section .contact-channel-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#intake-section .contact-channel-option{gap:4px;padding:6px;font-size:10px}}
 </style>
 </head>
 <body>
@@ -168,7 +178,7 @@ header.welcome-hero .welcome-disclaimer{margin-top:12px;padding-top:9px;border-t
 <p class="hint">رضایت بررسی درخواست، آگاهی درباره اطلاعات اشخاص ثالث و رضایت بازاریابی مستقل هستند. گزینه بازاریابی اختیاری است.</p>
 <div class="actions" style="margin-top:14px"><button class="primary" type="submit">ساخت گزارش پذیرش برای وکیل</button><button class="muted" type="reset">پاک‌کردن فرم</button></div>
 <p id="form-status" role="status" aria-live="polite">پس از ساخت پیام، متن را بررسی کنید؛ هیچ پیامی بدون اقدام نهایی شما ارسال نمی‌شود.</p>
-<div id="preview" hidden><div class="preview-box"><h2>پیش‌نمایش درخواست شما</h2><textarea id="message-preview" readonly aria-label="متن آماده درخواست"></textarea><div class="actions" style="margin-top:9px"><button class="primary" id="copy-open" type="button">کپی متن و بازکردن واتساپ دفتر</button><button class="secondary" id="copy-only" type="button">فقط کپی متن</button></div><p class="hint">برای ارسال، متن کپی‌شده را در گفت‌وگوی واتساپ دفتر جای‌گذاری و خودتان دکمه ارسال را بزنید. این فرم چیزی را خودکار ارسال نمی‌کند.</p></div></div>
+<div id="preview" hidden><div class="preview-box"><h2>پیش‌نمایش درخواست شما</h2><textarea id="message-preview" readonly aria-label="متن آماده درخواست"></textarea><div id="contact-channels" class="contact-channel-grid" role="group" aria-label="انتخاب پیام‌رسان دفتر" hidden></div><div class="actions" style="margin-top:9px"><button class="primary" id="copy-open" type="button" hidden>کپی متن و بازکردن پیام‌رسان انتخابی</button><button class="secondary" id="copy-only" type="button">فقط کپی متن</button></div><p class="hint">در واتساپ متن آماده می‌شود؛ در بله و روبیکا متن کپی می‌شود تا خودتان در گفت‌وگو جای‌گذاری و ارسال کنید. هیچ پیامی خودکار ارسال نمی‌شود.</p></div></div>
 </section>
 </form>
 </section>
