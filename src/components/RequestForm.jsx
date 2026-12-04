@@ -90,6 +90,10 @@ export default function RequestForm({ services }) {
       setCallbackStatus("برای ثبت درخواست تماس، رضایت خود را تأیید کنید.");
       return;
     }
+    if (callbackName.trim().length < 2 || !callbackPhone.trim()) {
+      setCallbackStatus("نام و شماره همراه را وارد کنید.");
+      return;
+    }
     if (topic === "موضوع پرونده را انتخاب کنید") {
       setCallbackStatus("ابتدا موضوع درخواست را انتخاب کنید.");
       return;
@@ -163,9 +167,9 @@ export default function RequestForm({ services }) {
         <summary>ترجیح می‌دهید دفتر با شما تماس بگیرد؟</summary>
         <div className="callback-request-fields">
           <label htmlFor="callback-name">نام و نام خانوادگی</label>
-          <input id="callback-name" value={callbackName} onChange={(event) => setCallbackName(event.target.value)} autoComplete="name" maxLength={80} required />
+          <input id="callback-name" value={callbackName} onChange={(event) => setCallbackName(event.target.value)} autoComplete="name" maxLength={80} />
           <label htmlFor="callback-phone">شماره همراه شما</label>
-          <input id="callback-phone" type="tel" inputMode="tel" value={callbackPhone} onChange={(event) => setCallbackPhone(event.target.value)} autoComplete="tel" placeholder="۰۹۱۲۱۲۳۴۵۶۷" maxLength={20} required />
+          <input id="callback-phone" type="tel" inputMode="tel" value={callbackPhone} onChange={(event) => setCallbackPhone(event.target.value)} autoComplete="tel" placeholder="۰۹۱۲۱۲۳۴۵۶۷" maxLength={20} />
           <div className="callback-honeypot" aria-hidden="true">
             <label htmlFor="callback-website">وب‌سایت</label>
             <input id="callback-website" value={callbackWebsite} onChange={(event) => setCallbackWebsite(event.target.value)} tabIndex={-1} autoComplete="off" />
