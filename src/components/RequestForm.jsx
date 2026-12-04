@@ -73,7 +73,7 @@ export default function RequestForm({ services }) {
       return;
     }
 
-    const shareText = message + "\nراه ارتباطی دفتر: " + channel.url;
+    const shareText = message;
     if (typeof navigator.share === "function") {
       try {
         await navigator.share({ title: "درخواست بررسی اولیه حقوقی", text: shareText, url: channel.url });
