@@ -21,7 +21,11 @@ function safeProfileUrl(platform, value) {
 export function buildPublicContactChannels({ phone, links = [] } = {}) {
   const channels = [];
   const number = normalizeIranianWhatsAppNumber(phone);
-  if (number) channels.push({ platform: "whatsapp", label: "واتساپ دفتر", url: "https://wa.me/" + number });
+  if (number) {
+    const phoneLabel = "+98 " + number.slice(2, 5) + " " + number.slice(5, 8) + " " + number.slice(8);
+    channels.push({ platform: "phone", label: "تماس با دفتر: " + phoneLabel, url: "tel:+" + number });
+    channels.push({ platform: "whatsapp", label: "واتساپ دفتر", url: "https://wa.me/" + number });
+  }
   for (const platform of ["bale", "rubika"]) {
     const item = links.find((entry) => entry && entry.platform === platform && entry.link_type === "contact" && entry.is_active !== false);
     const url = item ? safeProfileUrl(platform, item.url) : null;
@@ -34,7 +38,8 @@ export function buildPublicContactChannels({ phone, links = [] } = {}) {
 export function buildPublicDockContactItems({ links = [], channels = [] } = {}) {
   const availablePlatforms = new Set(
     channels
-      .filter((channel) => channel && typeof channel.platform === "string" && typeof channel.url === "string" && channel.url.startsWith("https://"))
+      .filter((channel) => channel && typeof channel.platform === "string" && typeof channel.url === "string"
+        && (channel.url.startsWith("https://") || (channel.platform === "phone" && /^tel:\+989\d{9}$/.test(channel.url))))
       .map((channel) => channel.platform),
   );
   const managedChannels = channels
