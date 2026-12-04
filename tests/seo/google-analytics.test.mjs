@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 
 const analyticsComponent = readFileSync(new URL("../../src/components/GoogleAnalytics.jsx", import.meta.url), "utf8");
 const requestForm = readFileSync(new URL("../../src/components/RequestForm.jsx", import.meta.url), "utf8");
+const sharedSocialLinksClient = readFileSync(new URL("../../src/lib/public-social-links-client.mjs", import.meta.url), "utf8");
 
 test("accepts a valid GA4 measurement ID and trims whitespace", () => {
   assert.equal(getGoogleAnalyticsMeasurementId(" G-4W4H01THN5 "), "G-4W4H01THN5");
@@ -111,7 +112,8 @@ test("gates the GA4 component to production and instruments the request form", (
   assert.ok(whatsappOpen >= 0 && whatsappTrack > whatsappOpen);
   assert.ok(clipboardSuccess > messengerTab && socialTrack > clipboardSuccess);
   assert.ok(manualTrack > manualOpen);
-  assert.match(requestForm, /api\/social-links/);
+  assert.match(requestForm, /loadPublicSocialLinks/);
+  assert.match(sharedSocialLinksClient, /fetch\(["\']\/api\/social-links/);
   assert.match(requestForm, /request-channel-picker/);
   assert.doesNotMatch(requestForm, /navigator\.share|AbortError/);
   assert.match(requestForm, /document\.execCommand\("copy"\)/);
