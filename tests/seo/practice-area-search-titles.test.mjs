@@ -10,30 +10,30 @@ import {
 } from "../../src/lib/seo/practice-area-search-titles.mjs";
 
 const expectedTitles = {
-  "family-law": "وکیل خانواده اهواز؛ طلاق، مهریه و حضانت",
-  "criminal-law": "وکیل کیفری اهواز؛ دفاع در پرونده‌های کیفری",
-  "property-law": "وکیل ملکی اهواز؛ خلع ید، تخلیه و سرقفلی",
-  "registration-law": "وکیل ثبتی اهواز؛ اختلافات سند و ثبت املاک",
-  "contracts-and-obligations": "وکیل قرارداد اهواز؛ تنظیم و بررسی قراردادها",
-  "claims-and-enforcement": "وکیل چک و مطالبات اهواز؛ سفته و اجرای احکام",
-  "legal-consultation": "مشاوره حقوقی اهواز؛ بررسی اولیه پرونده",
-  "labor-social-security": "وکیل کار اهواز؛ دعاوی کارگر و کارفرما",
-  "administrative-law": "وکیل اداری اهواز؛ دعاوی دیوان عدالت اداری",
-  "tax-law": "وکیل مالیاتی اهواز؛ اعتراض به برگ تشخیص",
-  "insurance-liability": "وکیل بیمه اهواز؛ خسارت و مسئولیت مدنی",
-  "commercial-law": "وکیل تجاری اهواز؛ دعاوی شرکت‌ها و قراردادها",
-  "inheritance-estate": "وکیل ارث اهواز؛ انحصار وراثت و تقسیم ترکه"
+  "family-law": "بهترین وکیل خانواده اهواز؟ معیار انتخاب",
+  "criminal-law": "بهترین وکیل کیفری اهواز؟ معیار انتخاب",
+  "property-law": "بهترین وکیل ملکی اهواز؟ معیار انتخاب",
+  "registration-law": "بهترین وکیل ثبتی اهواز؟ معیار انتخاب",
+  "contracts-and-obligations": "بهترین وکیل قرارداد اهواز؟ معیار انتخاب",
+  "claims-and-enforcement": "بهترین وکیل چک اهواز؟ معیار انتخاب",
+  "legal-consultation": "بهترین وکیل حقوقی اهواز؟ معیار انتخاب",
+  "labor-social-security": "بهترین وکیل کار اهواز؟ معیار انتخاب",
+  "administrative-law": "بهترین وکیل اداری اهواز؟ معیار انتخاب",
+  "tax-law": "بهترین وکیل مالیاتی اهواز؟ معیار انتخاب",
+  "insurance-liability": "بهترین وکیل بیمه اهواز؟ معیار انتخاب",
+  "commercial-law": "بهترین وکیل تجاری اهواز؟ معیار انتخاب",
+  "inheritance-estate": "بهترین وکیل ارث اهواز؟ معیار انتخاب",
 };
 
 const expectedMetaTitles = Object.fromEntries(
   Object.entries(expectedTitles).map(([slug, title]) => [slug, title])
 );
 
-test("practice page titles describe services without unsupported superiority claims", () => {
+test("uses best-lawyer query language as a question-led selection title, not a superiority claim", () => {
   assert.deepEqual(PRACTICE_AREA_SEARCH_TITLES, expectedTitles);
   assert.deepEqual(PRACTICE_AREA_META_TITLES, expectedMetaTitles);
   for (const title of Object.values(PRACTICE_AREA_META_TITLES)) {
-    assert.doesNotMatch(title, /بهترین|برترین|اولین|شماره یک/);
+    assert.match(title, /^بهترین وکیل .+ اهواز؟ معیار انتخاب$/);
     assert.ok(title.includes("اهواز"), `Title must preserve the local intent: ${title}`);
     assert.ok(`${title} | سید احمد موسوی`.length <= 60, `Service title exceeds 60 characters: ${title}`);
   }
