@@ -102,9 +102,12 @@ test("gates the GA4 component to production and instruments the request form", (
   assert.match(requestForm, /trackRequestPrepared\(originPage, channel\.platform\)/);
   assert.match(requestForm, /api\/social-links/);
   assert.match(requestForm, /request-channel-picker/);
-  assert.doesNotMatch(requestForm, /navigator\.share|AbortError|navigator\.clipboard/);
+  assert.doesNotMatch(requestForm, /navigator\.share|AbortError/);
   assert.match(requestForm, /document\.execCommand\("copy"\)/);
-  assert.match(requestForm, /if \(copyTextSynchronously\(message\)\) \{[\s\S]*?window\.open\(channel\.url/);
+  assert.match(requestForm, /await navigator\.clipboard\.writeText\(message\)/);
+  assert.match(requestForm, /const messengerTab = window\.open\("about:blank", "_blank"\)/);
+  assert.match(requestForm, /messengerTab\.location\.replace\(channel\.url\)/);
+  assert.match(requestForm, /messengerTab\?\.close\(\)/);
   assert.match(requestForm, /متن را کپی کردم؛ بازکردن/);
   assert.match(requestForm, /request-channel-feedback/);
   assert.doesNotMatch(requestForm, /window\.alert/);
