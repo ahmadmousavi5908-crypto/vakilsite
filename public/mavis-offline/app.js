@@ -23,7 +23,7 @@ function updateNetwork(){const online=navigator.onLine;const status=$("network-s
 async function boot(){updateNetwork();loadOfficeContactLink();window.addEventListener("online",updateNetwork);window.addEventListener("offline",updateNetwork);
 let publishedArticleState="بسته مقالات منتشرشده بارگذاری نشد";
 const baseStatus=()=> "کتابخانه آماده · "+corpus.counts.terms+" اصطلاح، "+corpus.counts.laws+" قانون، "+corpus.counts.articles+" خلاصه ماده و "+corpus.counts.research_notes+" یادداشت پژوهشی · "+publishedArticleState+" · نسخه "+corpus.library_version+" · بازبینی فهرست منابع "+corpus.registry_review_date;
-function updateCacheStatus(state){const messages={pending:"جست‌وجوی محلی آماده است؛ ذخیره آفلاین در حال تکمیل است.",ready:"جست‌وجوی محلی و ذخیره آفلاین آماده‌اند.",failed:"جست‌وجوی محلی آماده است؛ ذخیره آفلاین تأیید نشد. صفحه را با اینترنت باز نگه دارید و دوباره بارگذاری کنید.",unsupported:"جست‌وجوی محلی آماده است؛ این مرورگر ذخیره آفلاین را پشتیبانی نمی‌کند."};const status=$("bundle-status");if(status)status.textContent=baseStatus()+" · "+messages[state];}
+let offlineCacheState="pending";function updateCacheStatus(state){offlineCacheState=state;const messages={pending:"جست‌وجوی محلی آماده است؛ ذخیره آفلاین در حال تکمیل است.",ready:"جست‌وجوی محلی و ذخیره آفلاین آماده‌اند.",failed:"جست‌وجوی محلی آماده است؛ ذخیره آفلاین تأیید نشد. صفحه را با اینترنت باز نگه دارید و دوباره بارگذاری کنید.",unsupported:"جست‌وجوی محلی آماده است؛ این مرورگر ذخیره آفلاین را پشتیبانی نمی‌کند."};const status=$("bundle-status");if(status)status.textContent=baseStatus()+" · "+messages[state];}
 const articlesPromise=fetch(PUBLISHED_ARTICLES_URL,{cache:"force-cache"}).catch(()=>null);
 try{const response=await fetch(DATA_URL,{cache:"force-cache"});if(!response.ok)throw new Error("bundle unavailable");corpus=await response.json();
 $("submit").disabled=false;renderSourceRegistry();updateCacheStatus("pending");if("serviceWorker" in navigator){try{const registration=await navigator.serviceWorker.register("./sw.js",{scope:"./"});const worker=registration.installing||registration.waiting||registration.active;if(registration.active?.state==="activated"||worker?.state==="activated"){updateCacheStatus("ready");}else if(worker){worker.addEventListener("statechange",()=>{if(worker.state==="activated")updateCacheStatus("ready");else if(worker.state==="redundant")updateCacheStatus("failed");});}else{updateCacheStatus("failed");}}catch{updateCacheStatus("failed");}}else{updateCacheStatus("unsupported");}
@@ -51,7 +51,7 @@ publishedArticleState="ساختار بسته مقالات نامعتبر است"
 }catch{
 publishedArticleState="بسته مقالات در دسترس نیست";
 }
-updateCacheStatus("pending");
+updateCacheStatus(offlineCacheState);
 }
 catch{const status=$("bundle-status");if(status)status.textContent="بارگذاری کتابخانه ناموفق بود؛ یک‌بار با اینترنت دوباره صفحه را باز کنید.";$("message").textContent="داده‌های آفلاین در دسترس نیستند.";}
 }
