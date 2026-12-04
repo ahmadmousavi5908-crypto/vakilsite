@@ -99,10 +99,22 @@ test("normalizes raw Persian and Latin phone numbers entered in the admin contac
 });
 
 
-test("hides the office phone option only inside the initial request form", () => {
+test("hides only the office phone and office-generated WhatsApp from the initial request form", () => {
   const requestForm = readFileSync(new URL("../../src/components/RequestForm.jsx", import.meta.url), "utf8");
-  assert.ok(requestForm.includes('data.channels.filter((channel) => channel?.platform !== "phone")'));
+  const filter = 'data.channels.filter((channel) => channel?.platform !== "phone" && !(channel?.platform === "whatsapp" && channel?.label === "واتساپ دفتر"))';
+  assert.ok(requestForm.includes(filter));
   assert.ok(requestForm.includes("setChannels(requestChannels)"));
   assert.ok(requestForm.includes('const [selectedChannel, setSelectedChannel] = useState("whatsapp")'));
   assert.ok(requestForm.includes('channel.platform === "whatsapp"'));
+
+  const channels = [
+    { platform: "phone", label: "تماس با دفتر: +98 916 916 5902" },
+    { platform: "whatsapp", label: "واتساپ دفتر" },
+    { platform: "whatsapp", label: "واتساپ" },
+    { platform: "bale", label: "پیام رسان بله" },
+    { platform: "rubika", label: "پیام رسان روبیکا" },
+  ];
+  const visible = channels.filter((channel) => channel?.platform !== "phone"
+    && !(channel?.platform === "whatsapp" && channel?.label === "واتساپ دفتر"));
+  assert.deepEqual(visible.map((channel) => channel.label), ["واتساپ", "پیام رسان بله", "پیام رسان روبیکا"]);
 });
