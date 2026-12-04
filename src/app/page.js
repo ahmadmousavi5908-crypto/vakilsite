@@ -76,10 +76,6 @@ export default async function Home() {
       .map(formatIranianPhoneLabel)
       .filter(Boolean),
   )];
-  const officePhoneLinks = officePhoneLabels.map((label) => ({
-    label,
-    href: "tel:" + label.replace(/\s/g, ""),
-  }));
   const officeLocationForDisplay = normalizedOfficeLocation
     ? {
         office_name: normalizedOfficeLocation.office_name,
