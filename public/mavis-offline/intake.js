@@ -393,12 +393,14 @@ form.addEventListener("submit", (event) => {
     dateStyle: "full", timeStyle: "short", timeZone: "Asia/Tehran",
   }).format(new Date());
   messagePreview.value = buildIntakeMessage(data, { trackingId: createTrackingId(), timestamp });
+  manualCopyReady = false;
   preview.hidden = false;
   status.textContent = "گزارش پذیرش آماده شد. پاسخ‌ها و اولویت پیشنهادی را بازبینی کنید؛ این شناسه فقط محلی است و در سرور ثبت نشده است.";
   preview.scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
 function copyMessage() {
+  manualCopyReady = false;
   const message = messagePreview.value;
   if (!message) return false;
   if (copyTextSynchronously(message)) {
