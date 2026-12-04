@@ -61,8 +61,13 @@ export default function RequestForm({ services }) {
     const originPage = typeof requestedFrom === "string" && /^\/services\/[a-z0-9-]{1,100}$/.test(requestedFrom) ? requestedFrom : window.location.pathname;
 
     if (!channel) {
-      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(message).then(() => window.alert("متن درخواست کپی شد. راه پیام‌رسان در حال حاضر در دسترس نیست.")).catch(() => window.prompt("متن درخواست را کپی کنید:", message));
-      else window.prompt("متن درخواست را کپی کنید:", message);
+      try {
+        await navigator.clipboard.writeText(message);
+        setFeedback("متن درخواست کپی شد؛ راه پیام‌رسان در حال حاضر در دسترس نیست.");
+      } catch {
+        window.prompt("متن درخواست را کپی کنید:", message);
+        setFeedback("راه پیام‌رسان در دسترس نیست؛ متن را از پنجره کپی کنید.");
+      }
       return;
     }
     trackLeadContact(channel.platform, originPage, "request_form");
