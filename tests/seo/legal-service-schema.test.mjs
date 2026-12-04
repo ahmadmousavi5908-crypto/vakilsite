@@ -125,7 +125,7 @@ test("keeps the homepage visible brand, WebSite, Service and root metadata on th
   assert.ok(homepage.includes("telephone: officePhoneLabels,"));
   assert.ok(homepage.includes('telephone: officePhoneLabels[0] || "+98 916 916 5902"'));
   assert.ok(!homepage.includes('className="contact-assurance contact-phone-links"'));
-  assert.ok(homepage.includes("officePhoneLinks.map"));
+  assert.ok(!homepage.includes("officePhoneLinks.map"));
   assert.ok(homepage.includes("PUBLIC_OFFICE_PHONE_FALLBACKS"));
   const deploymentWorkflow = readFileSync(
     new URL("../../.github/workflows/deploy-cloudflare.yml", import.meta.url),
