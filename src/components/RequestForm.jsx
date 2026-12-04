@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { trackLeadContact, trackRequestPrepared } from "../lib/google-analytics.mjs";
 
 const CHANNEL_LABELS = { whatsapp: "واتساپ", bale: "بله", rubika: "روبیکا" };
-const CHANNEL_MARKS = { whatsapp: "W", bale: "ب", rubika: "ر" };
+const CHANNEL_MARKS = { whatsapp: "☎", bale: "ب", rubika: "ر" };
+const CHANNEL_DESCRIPTIONS = { whatsapp: "گفت‌وگوی مستقیم", bale: "اشتراک‌گذاری متن درخواست", rubika: "اشتراک‌گذاری متن درخواست" };
 
 export default function RequestForm({ services }) {
   const [topic, setTopic] = useState("موضوع پرونده را انتخاب کنید");
@@ -50,7 +51,7 @@ export default function RequestForm({ services }) {
     };
   }, []);
 
-  function prepareRequest(event) {
+  async function prepareRequest(event) {
     event.preventDefault();
     const timestamp = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { dateStyle: "full", timeStyle: "short", timeZone: "Asia/Tehran" }).format(new Date());
     const message = ["درخواست بررسی اولیه", "زمان تهیه درخواست (به وقت ایران): " + timestamp, "موضوع: " + topic, "شهر: " + (city.trim() || "اعلام نشده"), "شرح کوتاه: " + (details.trim() || "در انتظار توضیحات")].join("\n");
@@ -65,16 +66,29 @@ export default function RequestForm({ services }) {
     }
     trackLeadContact(channel.platform, originPage, "request_form");
     trackRequestPrepared(originPage, channel.platform);
-    let destination = channel.url;
     if (channel.platform === "whatsapp") {
-      const url = new URL(channel.url);
-      url.searchParams.set("text", message);
-      destination = url.toString();
+      const destination = new URL(channel.url);
+      destination.searchParams.set("text", message);
+      window.open(destination.toString(), "_blank", "noopener,noreferrer");
+      return;
     }
-    window.open(destination, "_blank", "noopener,noreferrer");
-    if (channel.platform !== "whatsapp") {
-      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(message).then(() => window.alert("متن درخواست کپی شد؛ آن را در گفت‌وگوی " + CHANNEL_LABELS[channel.platform] + " جای‌گذاری و ارسال کنید.")).catch(() => window.prompt("متن درخواست را کپی کنید:", message));
-      else window.prompt("متن درخواست را کپی کنید:", message);
+
+    const shareText = message + "\nراه ارتباطی دفتر: " + channel.url;
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: "درخواست بررسی اولیه حقوقی", text: shareText, url: channel.url });
+        return;
+      } catch (error) {
+        if (error?.name === "AbortError") return;
+      }
+    }
+
+    window.open(channel.url, "_blank", "noopener,noreferrer");
+    try {
+      await navigator.clipboard.writeText(shareText);
+      window.alert("متن درخواست کپی شد. آن را در گفت‌وگوی " + CHANNEL_LABELS[channel.platform] + " جای‌گذاری و ارسال کنید.");
+    } catch {
+      window.prompt("متن درخواست را کپی کنید:", shareText);
     }
   }
 
@@ -102,11 +116,12 @@ export default function RequestForm({ services }) {
               <label className={"request-channel-option" + (selectedChannel === channel.platform ? " is-selected" : "")} key={channel.platform}>
                 <input type="radio" name="request-channel" value={channel.platform} checked={selectedChannel === channel.platform} onChange={() => setSelectedChannel(channel.platform)} />
                 <span className={"request-channel-mark request-channel-mark-" + channel.platform} aria-hidden="true">{CHANNEL_MARKS[channel.platform]}</span>
-                <span>{CHANNEL_LABELS[channel.platform] || channel.label}</span>
+                <span className="request-channel-copy"><strong>{CHANNEL_LABELS[channel.platform] || channel.label}</strong><small>{CHANNEL_DESCRIPTIONS[channel.platform]}</small></span>
+                <span className="request-channel-check" aria-hidden="true">✓</span>
               </label>
             ))}
           </div>
-          <small className="request-channel-note">در واتساپ متن آماده می‌شود؛ در بله و روبیکا متن کپی می‌شود تا خودتان در گفت‌وگو ارسال کنید.</small>
+          <small className="request-channel-note">واتساپ متن را مستقیم در گفت‌وگو آماده می‌کند؛ برای بله و روبیکا از اشتراک‌گذاری گوشی یا کپی متن استفاده می‌شود.</small>
         </fieldset>
       )}
       <button className="btn btn-submit" type="submit">آماده‌سازی درخواست در {channelLabel} <span>←</span></button>

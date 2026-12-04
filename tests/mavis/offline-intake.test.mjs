@@ -125,8 +125,17 @@ test("does not persist or transmit intake data from the browser script", async (
   assert.match(script, /navigator\.clipboard\.writeText/);
   assert.ok(script.includes('hosts = { whatsapp: "wa.me", bale: "ble.ir", rubika: "rubika.ir" }'));
   assert.ok(script.includes('destination.searchParams.set("text", message)'));
+  assert.match(script, /navigator\.share/);
+  assert.match(script, /AbortError/);
   assert.match(script, /CHANNEL_LABELS = \{ whatsapp: "واتساپ", bale: "بله", rubika: "روبیکا" \}/);
   assert.match(script, /contactChannels/);
+  assert.match(script, /راه ارتباطی دفتر/);
+  const intakeHtml = await readFile(new URL("../../public/mavis-offline/intake.html", import.meta.url), "utf8");
+  const offlineHtml = await readFile(new URL("../../public/mavis-offline/index.html", import.meta.url), "utf8");
+  for (const html of [intakeHtml, offlineHtml]) {
+    assert.match(html, /contact-method-panel/);
+    assert.ok(html.indexOf('id="contact-channels"') < html.indexOf('id="preview"'));
+  }
   assert.match(script, /window\.open\(destination\.toString\(\)/);
   assert.match(script, /data-next-step/);
   assert.match(script, /form\.reportValidity\(\)/);

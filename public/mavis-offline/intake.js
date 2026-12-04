@@ -33,7 +33,8 @@ const topicLabels = Object.fromEntries(
 );
 
 const CHANNEL_LABELS = { whatsapp: "واتساپ", bale: "بله", rubika: "روبیکا" };
-const CHANNEL_MARKS = { whatsapp: "W", bale: "ب", rubika: "ر" };
+const CHANNEL_MARKS = { whatsapp: "☎", bale: "ب", rubika: "ر" };
+const CHANNEL_DESCRIPTIONS = { whatsapp: "گفت‌وگوی مستقیم", bale: "اشتراک‌گذاری متن درخواست", rubika: "اشتراک‌گذاری متن درخواست" };
 
 function validatePublicChannel(channel) {
   if (!channel || !["whatsapp", "bale", "rubika"].includes(channel.platform)) return null;
@@ -64,9 +65,18 @@ function renderContactChannels() {
     mark.className = "contact-channel-mark contact-channel-mark-" + channel.platform;
     mark.setAttribute("aria-hidden", "true");
     mark.textContent = CHANNEL_MARKS[channel.platform];
-    const text = document.createElement("span");
-    text.textContent = CHANNEL_LABELS[channel.platform] || channel.label;
-    label.append(input, mark, text);
+    const copy = document.createElement("span");
+    copy.className = "contact-channel-copy";
+    const title = document.createElement("strong");
+    title.textContent = CHANNEL_LABELS[channel.platform] || channel.label;
+    const description = document.createElement("small");
+    description.textContent = CHANNEL_DESCRIPTIONS[channel.platform];
+    const check = document.createElement("span");
+    check.className = "contact-channel-check";
+    check.setAttribute("aria-hidden", "true");
+    check.textContent = "✓";
+    copy.append(title, description);
+    label.append(input, mark, copy, check);
     contactChannelPicker.append(label);
   });
   contactChannelPicker.hidden = contactChannels.length === 0;
@@ -82,7 +92,7 @@ function updateCopyOpenLabel() {
     option.classList.toggle("is-selected", Boolean(input?.checked));
   });
   const selected = contactChannelPicker?.querySelector('input[name="contactChannel"]:checked');
-  copyOpenButton.textContent = selected ? "کپی متن و بازکردن " + CHANNEL_LABELS[selected.value] : "راه پیام‌رسان در دسترس نیست";
+  copyOpenButton.textContent = selected ? (selected.value === "whatsapp" ? "بازکردن واتساپ با متن آماده" : "اشتراک‌گذاری متن در " + CHANNEL_LABELS[selected.value]) : "راه پیام‌رسان در دسترس نیست";
 }
 
 async function loadPublicContactChannels() {
@@ -358,14 +368,36 @@ copyOpenButton?.addEventListener("click", async () => {
     return;
   }
   const destination = new URL(channel.url);
-  if (channel.platform === "whatsapp") destination.searchParams.set("text", message);
-  window.open(destination.toString(), "_blank", "noopener,noreferrer");
   if (channel.platform === "whatsapp") {
+    destination.searchParams.set("text", message);
+    window.open(destination.toString(), "_blank", "noopener,noreferrer");
     status.textContent = "گفت‌وگوی واتساپ باز شد؛ متن آماده را بررسی کنید و خودتان ارسال کنید.";
     return;
   }
-  await copyMessage();
-  status.textContent = "گفت‌وگوی " + CHANNEL_LABELS[channel.platform] + " باز شد و متن کپی شد؛ آن را جای‌گذاری و خودتان ارسال کنید.";
+
+  const shareText = message + "\nراه ارتباطی دفتر: " + channel.url;
+  if (typeof navigator.share === "function") {
+    try {
+      await navigator.share({ title: "درخواست بررسی اولیه حقوقی", text: shareText, url: channel.url });
+      status.textContent = "پنجره اشتراک‌گذاری باز شد؛ پیام‌رسان موردنظر را انتخاب و ارسال نهایی را خودتان انجام دهید.";
+      return;
+    } catch (error) {
+      if (error?.name === "AbortError") {
+        status.textContent = "اشتراک‌گذاری لغو شد؛ متن درخواست همچنان در پیش‌نمایش باقی است.";
+        return;
+      }
+    }
+  }
+
+  window.open(destination.toString(), "_blank", "noopener,noreferrer");
+  try {
+    await navigator.clipboard.writeText(shareText);
+    status.textContent = "صفحه " + CHANNEL_LABELS[channel.platform] + " باز شد و متن کامل کپی شد؛ آن را در گفت‌وگو جای‌گذاری و ارسال کنید.";
+  } catch {
+    messagePreview.focus();
+    messagePreview.select();
+    status.textContent = "صفحه " + CHANNEL_LABELS[channel.platform] + " باز شد؛ متن را از پیش‌نمایش انتخاب و کپی کنید.";
+  }
 });
 
 form.addEventListener("reset", () => {

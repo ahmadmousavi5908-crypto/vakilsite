@@ -37,6 +37,29 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:8px 0}
 .contact-channel-mark-rubika{background:#f9edf0;color:#a33d58}
 @media(max-width:560px){.contact-channel-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.contact-channel-option{gap:4px;padding:6px;font-size:10px}}
 @media(max-width:560px){.grid{grid-template-columns:1fr}.panel{padding:13px}.actions button{width:100%}}
+
+#intake-section .contact-method-panel{margin:18px 0 10px;padding:14px;border:1px solid #e1e6eb;border-radius:15px;background:linear-gradient(135deg,#fbfcfd 0%,#f5f7f9 100%)}
+#intake-section .contact-method-heading{display:grid;gap:3px;margin-bottom:10px}
+#intake-section .contact-method-kicker{font-size:10px;font-weight:700;color:#94783f}
+#intake-section .contact-method-heading strong{font-size:13px;color:var(--navy)}
+#intake-section .contact-method-heading small{font-size:10px;color:var(--muted);line-height:1.8}
+#intake-section .contact-channel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#intake-section .contact-channel-grid[hidden]{display:none}
+#intake-section .contact-channel-option{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:92px;padding:10px 6px;border:1px solid #dfe5eb;border-radius:12px;background:#fff;color:var(--ink);font-size:12px;font-weight:700;text-align:center;cursor:pointer;box-shadow:0 3px 10px rgba(20,43,67,.04);transition:border-color .18s ease,background .18s ease,box-shadow .18s ease}
+#intake-section .contact-channel-option input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+#intake-section .contact-channel-option.is-selected{border-color:var(--gold);background:#fffdf8;box-shadow:0 0 0 2px rgba(183,154,91,.16),0 6px 16px rgba(20,43,67,.06)}
+#intake-section .contact-channel-option:focus-within{outline:3px solid rgba(183,154,91,.35);outline-offset:3px}
+#intake-section .contact-channel-mark{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#edf2f6;color:#344b61;font-size:17px;font-weight:800}
+#intake-section .contact-channel-mark-whatsapp{background:#e8f5ed;color:#16834a}
+#intake-section .contact-channel-mark-bale{background:#eaf2fb;color:#2865a8}
+#intake-section .contact-channel-mark-rubika{background:#f7edf4;color:#a23c75}
+#intake-section .contact-channel-copy{display:grid;gap:2px;line-height:1.5}
+#intake-section .contact-channel-copy strong{font-size:11px}
+#intake-section .contact-channel-copy small{font-size:9px;font-weight:500;color:#788595}
+#intake-section .contact-channel-check{position:absolute;top:6px;inset-inline-start:7px;display:grid;place-items:center;width:17px;height:17px;border:1px solid #d5dde5;border-radius:50%;background:#fff;color:transparent;font-size:10px}
+#intake-section .contact-channel-option.is-selected .contact-channel-check{border-color:var(--gold);background:var(--gold);color:#fff}
+@media(max-width:560px){#intake-section .contact-method-panel{padding:11px}#intake-section .contact-channel-grid{gap:6px}#intake-section .contact-channel-option{min-height:88px;padding:8px 3px}#intake-section .contact-channel-copy strong{font-size:10px}#intake-section .contact-channel-copy small{font-size:8px}}
+@media(prefers-reduced-motion:reduce){#intake-section .contact-channel-option{transition:none}}
 </style>
 </head>
 <body>
@@ -85,8 +108,9 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:8px 0}
 </div>
 <p class="hint">رضایت بررسی درخواست، آگاهی درباره اطلاعات اشخاص ثالث و رضایت بازاریابی مستقل هستند. گزینه بازاریابی اختیاری است.</p>
 <div class="step-actions"><button class="back" type="button" data-prev-step="3">→ بازگشت</button><span></span></div><div class="actions" style="margin-top:14px"><button class="primary" type="submit">ساخت گزارش پذیرش برای وکیل</button><button class="muted" type="reset">پاک‌کردن فرم</button></div>
+<section class="contact-method-panel" aria-labelledby="contact-method-title"><div class="contact-method-heading"><span class="contact-method-kicker">ارتباط امن و مستقیم</span><strong id="contact-method-title">پیام‌رسان موردنظر را انتخاب کنید</strong><small>پس از ساخت پیش‌نویس، متن درخواست از همین مسیر آماده اشتراک‌گذاری می‌شود.</small></div><div id="contact-channels" class="contact-channel-grid" role="group" aria-label="انتخاب پیام‌رسان دفتر" hidden></div></section>
 <p id="form-status" role="status" aria-live="polite">پس از ساخت پیام، متن را بررسی کنید؛ هیچ پیامی بدون اقدام نهایی شما ارسال نمی‌شود.</p>
-<div id="preview" hidden><div class="preview-box"><h2>پیش‌نمایش درخواست شما</h2><textarea id="message-preview" readonly aria-label="متن آماده درخواست"></textarea><div id="contact-channels" class="contact-channel-grid" role="group" aria-label="انتخاب پیام‌رسان دفتر" hidden></div><div class="actions" style="margin-top:9px"><button class="primary" id="copy-open" type="button" hidden>کپی متن و بازکردن پیام‌رسان انتخابی</button><button class="secondary" id="copy-only" type="button">فقط کپی متن</button></div><p class="hint">در واتساپ متن آماده می‌شود؛ در بله و روبیکا متن کپی می‌شود تا خودتان در گفت‌وگو جای‌گذاری و ارسال کنید. هیچ پیامی خودکار ارسال نمی‌شود.</p></div></div>
+<div id="preview" hidden><div class="preview-box"><h2>پیش‌نمایش درخواست شما</h2><textarea id="message-preview" readonly aria-label="متن آماده درخواست"></textarea><div class="actions" style="margin-top:9px"><button class="primary" id="copy-open" type="button" hidden>کپی متن و بازکردن پیام‌رسان انتخابی</button><button class="secondary" id="copy-only" type="button">فقط کپی متن</button></div><p class="hint">واتساپ متن را مستقیم آماده می‌کند؛ بله و روبیکا در گوشی‌های پشتیبان از پنجره اشتراک‌گذاری استفاده می‌کنند. در سایر مرورگرها متن کپی می‌شود. ارسال نهایی با شماست.</p></div></div>
 </section>
 </form>
 <footer>ماویس · پذیرش اولیه ساختاریافته · بدون ذخیره‌سازی خودکار اطلاعات</footer>
