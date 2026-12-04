@@ -60,9 +60,9 @@ test("production Lighthouse workflow is pinned, scheduled and manually runnable"
 
 
 test("runs Lighthouse for monitoring config changes and manual dispatch while keeping scheduled runs opt-in", () => {
-  assert.match(workflow, /if: vars\\.ENABLE_GITHUB_LIGHTHOUSE == 'true' \\|\\| github\\.event_name == 'push' \\|\\| github\\.event_name == 'workflow_dispatch'/);
-  assert.match(workflow, /cron: "17 2 \\* \\* 1"/);
-  assert.match(deployWorkflow, /if: github\\.event_name == 'push' && vars\\.ENABLE_GITHUB_LIGHTHOUSE == 'true'/);
+  assert.match(workflow, /if: vars\.ENABLE_GITHUB_LIGHTHOUSE == 'true' \|\| github\.event_name == 'push' \|\| github\.event_name == 'workflow_dispatch'/);
+  assert.match(workflow, /cron: "17 2 \* \* 1"/);
+  assert.match(deployWorkflow, /if: github\.event_name == 'push' && vars\.ENABLE_GITHUB_LIGHTHOUSE == 'true'/);
 });
 
 test("records edge cache time-to-first-byte for each verified public route", () => {
