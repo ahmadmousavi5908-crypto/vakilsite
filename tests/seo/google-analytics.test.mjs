@@ -105,7 +105,7 @@ test("does not track when the GA4 runtime is unavailable", () => {
 
 test("tracks phone, email, and WhatsApp actions from the global contact dock", () => {
   const contactDock = readFileSync(new URL("../../src/components/SocialContactDock.jsx", import.meta.url), "utf8");
-  assert.match(contactDock, /getLeadMethodFromHref, trackLeadContact/);
+  assert.doesNotMatch(contactDock, /getLeadMethodFromHref, trackLeadContact/);
   assert.doesNotMatch(contactDock, /trackLeadContact|getLeadMethodFromHref/);
   assert.match(analyticsComponent, /trackLeadContact\(method, window\.location\.pathname, getContactClickSource\(anchor\)\)/);
 });
