@@ -41,6 +41,7 @@ export default function RequestForm({ services }) {
   const [feedback, setFeedback] = useState("");
   const [manualCopyMessage, setManualCopyMessage] = useState("");
   const [manualCopyChannel, setManualCopyChannel] = useState(null);
+  const [manualCopyOriginPage, setManualCopyOriginPage] = useState("/");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -90,6 +91,12 @@ export default function RequestForm({ services }) {
   function clearManualCopy() {
     setManualCopyMessage("");
     setManualCopyChannel(null);
+    setManualCopyOriginPage("/");
+  }
+
+  function trackRequestHandoff(method, pagePath) {
+    trackLeadContact(method, pagePath, "request_form");
+    trackRequestPrepared(pagePath, method);
   }
 
   async function prepareRequest(event) {
@@ -111,12 +118,11 @@ export default function RequestForm({ services }) {
       }
       return;
     }
-    trackLeadContact(channel.platform, originPage, "request_form");
-    trackRequestPrepared(originPage, channel.platform);
     if (channel.platform === "whatsapp") {
       const destination = new URL(channel.url);
       destination.searchParams.set("text", message);
       window.open(destination.toString(), "_blank", "noopener,noreferrer");
+      trackRequestHandoff(channel.platform, originPage);
       setFeedback("گفت‌وگوی واتساپ باز شد؛ متن را بازبینی و ارسال کنید.");
       return;
     }
@@ -133,6 +139,7 @@ export default function RequestForm({ services }) {
     if (!copied) copied = copyTextSynchronously(message);
 
     if (copied) {
+      trackRequestHandoff(channel.platform, originPage);
       if (messengerTab) messengerTab.location.replace(channel.url);
       else window.location.assign(channel.url);
       setManualCopyMessage("");
@@ -144,12 +151,14 @@ export default function RequestForm({ services }) {
     messengerTab?.close();
     setManualCopyMessage(message);
     setManualCopyChannel(channel);
+    setManualCopyOriginPage(originPage);
     setFeedback("کپی خودکار در این مرورگر ممکن نشد؛ متن کامل را از کادر پایین کپی کنید، سپس دکمه بازکردن پیام‌رسان را بزنید.");
   }
 
   function openMessengerAfterManualCopy() {
     if (!manualCopyChannel) return;
     window.open(manualCopyChannel.url, "_blank", "noopener,noreferrer");
+    trackRequestHandoff(manualCopyChannel.platform, manualCopyOriginPage);
     setFeedback("صفحه " + CHANNEL_LABELS[manualCopyChannel.platform] + " باز شد؛ متن کپی‌شده را در گفت‌وگو جای‌گذاری و ارسال کنید.");
     setManualCopyMessage("");
     setManualCopyChannel(null);
