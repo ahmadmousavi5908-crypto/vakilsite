@@ -26,6 +26,8 @@ test("starts service-worker installation before waiting for optional published a
   const workerRegister = app.indexOf('navigator.serviceWorker.register("./sw.js"');
   const articleWait = app.indexOf("await articlesPromise");
   assert.ok(searchReady >= 0 && workerRegister > searchReady && articleWait > workerRegister);
+  assert.match(app, /let offlineCacheState="pending";function updateCacheStatus\(state\)\{offlineCacheState=state;/);
+  assert.match(app, /updateCacheStatus\(offlineCacheState\)/);
 });
 
 test("offline readiness is not announced before service-worker activation", () => {
