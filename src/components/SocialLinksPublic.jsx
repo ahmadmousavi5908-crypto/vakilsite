@@ -52,7 +52,12 @@ export default function SocialLinksPublic({ compact = false }) {
           setChannels(Array.isArray(result.channels) ? result.channels : []);
         }
       })
-      .catch(() => { if (active) setLinks([]); });
+      .catch(() => {
+        if (active) {
+          setLinks([]);
+          setChannels([]);
+        }
+      });
     return () => { active = false; };
   }, []);
 
