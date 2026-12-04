@@ -113,7 +113,7 @@ test("gates the GA4 component to production and instruments the request form", (
   assert.ok(clipboardSuccess > messengerTab && socialTrack > clipboardSuccess);
   assert.ok(manualTrack > manualOpen);
   assert.match(requestForm, /loadPublicSocialLinks/);
-  assert.match(sharedSocialLinksClient, /fetch\(["\']\/api\/social-links/);
+  assert.match(sharedSocialLinksClient, /fetcher\(["\']\/api\/social-links/);
   assert.match(requestForm, /request-channel-picker/);
   assert.doesNotMatch(requestForm, /navigator\.share|AbortError/);
   assert.match(requestForm, /document\.execCommand\("copy"\)/);
