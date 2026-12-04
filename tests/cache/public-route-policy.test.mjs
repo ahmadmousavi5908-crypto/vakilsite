@@ -103,13 +103,13 @@ test("caches public image assets despite analytics cookies but bypasses credenti
 
 test("routes public image variants through a long-lived, content-negotiated edge cache", () => {
   const worker = readFileSync(new URL("../../custom-worker.js", import.meta.url), "utf8");
+  const cacheHeaders = readFileSync(new URL("../../src/lib/cache/optimized-image-headers.mjs", import.meta.url), "utf8");
   assert.ok(worker.includes("if (isCacheablePublicImage(request))"));
   assert.ok(worker.includes("s-maxage=604800"));
   assert.ok(worker.includes("withPublicImageCacheHeaders(response)"));
-  assert.ok(worker.includes("isCacheablePublicImage(request)"));
-  assert.ok(worker.includes('headers.set("Vary", [...varyValues].join(", "))'));
-  assert.ok(worker.includes('headers.set("Cache-Control"'));
-  assert.ok(worker.includes('headers.set("Cloudflare-CDN-Cache-Control"'));
+  assert.ok(cacheHeaders.includes('headers.set("Vary", varyValues.join(", "))'));
+  assert.ok(cacheHeaders.includes('headers.set("Cache-Control"'));
+  assert.ok(cacheHeaders.includes('headers.set("Cloudflare-CDN-Cache-Control"'));
 });
 
 test("warms the Cloudflare cache over one persistent curl connection", () => {
