@@ -19,6 +19,14 @@ const platforms = [
   ["other", "سایر"],
 ];
 
+function phoneInputValue(value) {
+  const raw = String(value || "");
+  if (!/^(?:tel:)?[+\d۰-۹٠-٩\s().-]+$/i.test(raw)) return raw;
+  const digits = raw.replace(/[۰-۹٠-٩]/g, (digit) => ({ "۰":"0", "۱":"1", "۲":"2", "۳":"3", "۴":"4", "۵":"5", "۶":"6", "۷":"7", "۸":"8", "۹":"9", "٠":"0", "١":"1", "٢":"2", "٣":"3", "٤":"4", "٥":"5", "٦":"6", "٧":"7", "٨":"8", "٩":"9" })[digit]).replace(/\D/g, "");
+  if (digits.startsWith("98") && digits.length >= 11) return "0" + digits.slice(2);
+  return raw.replace(/^tel:/i, "");
+}
+
 const blankLink = (sortOrder) => ({
   id: "",
   link_type: "contact",
@@ -171,9 +179,12 @@ export default function SocialLinksManager({
                 <select
                   id={"link-platform-" + index}
                   value={item.platform || "other"}
-                  onChange={(e) =>
-                    update(index, "platform", e.target.value)
-                  }
+                  onChange={(e) => {
+                    const platform = e.target.value;
+                    setLinks((current) => current.map((entry, i) => i === index
+                      ? { ...entry, platform, url: platform === "phone" && /^https:\/\//i.test(entry.url || "") ? "" : entry.url }
+                      : entry));
+                  }}
                 >
                   {platforms.map(([value, label]) => (
                     <option value={value} key={value}>
@@ -198,15 +209,17 @@ export default function SocialLinksManager({
               </div>
 
               <div className="admin-field">
-                <label htmlFor={"link-url-" + index}>نشانی یا لینک</label>
+                <label htmlFor={"link-url-" + index}>{item.platform === "phone" ? "شماره تلفن" : "نشانی یا لینک"}</label>
                 <input
                   id={"link-url-" + index}
-                  value={item.url || ""}
+                  type={item.platform === "phone" ? "tel" : "text"}
+                  inputMode={item.platform === "phone" ? "tel" : "url"}
+                  value={item.platform === "phone" ? phoneInputValue(item.url) : item.url || ""}
                   maxLength={500}
                   onChange={(e) =>
                     update(index, "url", e.target.value)
                   }
-                  placeholder="https://..."
+                  placeholder={item.platform === "phone" ? "09169165902 یا ۰۹۱۶۹۱۶۵۹۰۲" : "https://..."}
                   dir="ltr"
                   required
                 />
@@ -248,7 +261,7 @@ export default function SocialLinksManager({
       </div>
 
       <p className="social-admin-footnote">
-        ترتیب نمایش پس از ذخیره در سایت اعمال می‌شود. حذف یک مورد، آن را
+        برای سرویس «تلفن»، شماره را مستقیم و بدون لینک وارد کنید؛ سامانه آن را به پیوند تماس امن تبدیل می‌کند. ترتیب نمایش پس از ذخیره در سایت اعمال می‌شود. حذف یک مورد، آن را
         از پایگاه داده پاک می‌کند؛ برای پنهان‌کردن موقت، گزینه نمایش در
         وب‌سایت را خاموش کنید.
       </p>
