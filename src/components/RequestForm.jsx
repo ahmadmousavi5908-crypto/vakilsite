@@ -13,6 +13,7 @@ export default function RequestForm({ services }) {
   const [details, setDetails] = useState("");
   const [channels, setChannels] = useState([]);
   const [selectedChannel, setSelectedChannel] = useState("whatsapp");
+  const [feedback, setFeedback] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -70,6 +71,7 @@ export default function RequestForm({ services }) {
       const destination = new URL(channel.url);
       destination.searchParams.set("text", message);
       window.open(destination.toString(), "_blank", "noopener,noreferrer");
+      setFeedback("گفت‌وگوی واتساپ باز شد؛ متن را بازبینی و ارسال کنید.");
       return;
     }
 
@@ -77,18 +79,23 @@ export default function RequestForm({ services }) {
     if (typeof navigator.share === "function") {
       try {
         await navigator.share({ title: "درخواست بررسی اولیه حقوقی", text: shareText, url: channel.url });
+        setFeedback("پنجره اشتراک‌گذاری باز شد؛ در فهرست برنامه‌ها " + CHANNEL_LABELS[channel.platform] + " را انتخاب و ارسال نهایی را انجام دهید.");
         return;
       } catch (error) {
-        if (error?.name === "AbortError") return;
+        if (error?.name === "AbortError") {
+          setFeedback("اشتراک‌گذاری لغو شد؛ اطلاعات فرم همچنان باقی است.");
+          return;
+        }
       }
     }
 
     window.open(channel.url, "_blank", "noopener,noreferrer");
     try {
       await navigator.clipboard.writeText(shareText);
-      window.alert("متن درخواست کپی شد. آن را در گفت‌وگوی " + CHANNEL_LABELS[channel.platform] + " جای‌گذاری و ارسال کنید.");
+      setFeedback("متن کامل کپی شد و صفحه " + CHANNEL_LABELS[channel.platform] + " باز شد؛ متن را در گفت‌وگو جای‌گذاری کنید.");
     } catch {
       window.prompt("متن درخواست را کپی کنید:", shareText);
+      setFeedback("صفحه " + CHANNEL_LABELS[channel.platform] + " باز شد؛ متن را از پنجره کپی کنید.");
     }
   }
 
@@ -126,6 +133,7 @@ export default function RequestForm({ services }) {
         </fieldset>
       )}
       <button className="btn btn-submit" type="submit">{channelActionLabel} <span>←</span></button>
+      {feedback && <p className="request-channel-feedback" role="status" aria-live="polite">{feedback}</p>}
       <small className="form-hint">هیچ پیامی خودکار ارسال نمی‌شود. اطلاعات محرمانه یا مدارک پرونده را در این فرم وارد نکنید.</small>
     </form>
   );

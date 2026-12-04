@@ -4057,3 +4057,5 @@ div.section-heading > div > h2 > em {
 .request-channel-note{display:block;margin-top:9px;color:#778493;font-size:10px;line-height:1.9}
 @media(max-width:390px){.request-channel-options{gap:7px}.request-channel-option{min-height:100px;padding:10px 4px}.request-channel-copy strong{font-size:11px}.request-channel-copy small{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.request-channel-option{transition:none}.request-channel-option:hover{transform:none}}
+
+.request-channel-feedback{margin:9px 0 0;padding:9px 11px;border:1px solid #e4dcc8;border-right:3px solid #b79a5b;border-radius:9px;background:#fbf8f0;color:#455365;font-size:10px;line-height:1.9}
