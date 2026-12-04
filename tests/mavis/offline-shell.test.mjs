@@ -88,6 +88,9 @@ test("offline page clearly limits the guarantee to the cached route and download
 test("MAVIS opens one local conversation with an embedded conditional intake", async () => {
   const intake = await readFile(new URL("intake.html", root), "utf8");
   assert.match(dock, /href="\/mavis-offline\/index\.html"/);
+  assert.ok(dock.includes('<a\n        href="/mavis-offline/index.html"'));
+  assert.ok(!dock.includes('from "next/link"'));
+  assert.ok(contactDock.includes("buildPublicDockContactItems({ links, channels })"));
   assert.match(html, /id="intake-section" class="panel"/);
   assert.doesNotMatch(html, /id="intake-section"[^>]*hidden/);
   assert.match(html, /class="welcome-hero"/);
@@ -138,6 +141,10 @@ test("MAVIS opens one local conversation with an embedded conditional intake", a
   assert.match(intake, /name="urgentSignal"/);
   assert.match(intake, /data-next-step="2"/);
   assert.match(intake, /data-prev-step="3"/);
+});
+
+test("preloads the core knowledge bundle while parsing the MAVIS document", () => {
+  assert.ok(html.includes('<link rel="preload" href="./knowledge.json" as="fetch" crossorigin>'));
 });
 
 test("offline search becomes available after the core library, without waiting for published articles", () => {

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildPublicContactChannels, normalizeIranianWhatsAppNumber } from "../../src/lib/contact-channels.mjs";
+import { buildPublicContactChannels, buildPublicDockContactItems, normalizeIranianWhatsAppNumber } from "../../src/lib/contact-channels.mjs";
 
 test("normalizes the office phone number from admin settings for WhatsApp click-to-chat", () => {
   assert.equal(normalizeIranianWhatsAppNumber("0916 916 5902"), "989169165902");
@@ -20,9 +20,11 @@ test("exposes only active admin-configured Bale and Rubika contact profiles", ()
       { platform: "rubika", link_type: "contact", is_active: false, label: "غیرفعال", url: "https://rubika.ir/disabled" },
     ],
   });
-  assert.deepEqual(channels.map((channel) => channel.platform), ["whatsapp", "bale", "rubika"]);
-  assert.equal(channels[0].url, "https://wa.me/989169165902");
-  assert.equal(channels[1].url, "https://ble.ir/vakilahmadmousavi");
+  assert.deepEqual(channels.map((channel) => channel.platform), ["phone", "whatsapp", "bale", "rubika"]);
+  assert.equal(channels[0].url, "tel:+989169165902");
+  assert.equal(channels[0].label, "تماس با دفتر: +98 916 916 5902");
+  assert.equal(channels[1].url, "https://wa.me/989169165902");
+  assert.equal(channels[2].url, "https://ble.ir/vakilahmadmousavi");
 });
 
 test("rejects profile URLs outside the official platform domains", () => {
@@ -34,4 +36,63 @@ test("rejects profile URLs outside the official platform domains", () => {
     ],
   });
   assert.deepEqual(channels, []);
+});
+
+
+test("builds floating contact dock entries from admin-managed channels without duplicates", () => {
+  const links = [
+    { id: "bale-link", platform: "bale", link_type: "contact", label: "بله", url: "https://ble.ir/vakilahmadmousavi" },
+    { id: "rubika-social", platform: "rubika", link_type: "social", label: "روبیکا کانال", url: "https://rubika.ir/vakilahmadmousavi" },
+    { id: "email-link", platform: "email", link_type: "contact", label: "ایمیل", url: "mailto:office@example.test" },
+  ];
+  const channels = [
+    { platform: "whatsapp", label: "واتساپ دفتر", url: "https://wa.me/989169165902" },
+    { platform: "bale", label: "بله دفتر", url: "https://ble.ir/vakilahmadmousavi" },
+  ];
+  const items = buildPublicDockContactItems({ links, channels });
+  assert.deepEqual(items.map((item) => item.platform), ["whatsapp", "bale", "email"]);
+  assert.equal(items[0].url, "https://wa.me/989169165902");
+  assert.equal(items[1].label, "بله دفتر");
+});
+
+test("keeps configured contact links when a matching channel is unavailable", () => {
+  const items = buildPublicDockContactItems({
+    links: [{ platform: "whatsapp", link_type: "contact", url: "https://wa.me/989169165902", label: "واتساپ" }],
+    channels: [],
+  });
+  assert.equal(items.length, 1);
+  assert.equal(items[0].platform, "whatsapp");
+});
+
+test("includes the admin-managed office phone and WhatsApp number in the floating and footer contact list", () => {
+  const channels = buildPublicContactChannels({ phone: "۰۹۱۶۹۱۶۵۹۰۲" });
+  const items = buildPublicDockContactItems({ channels });
+  assert.deepEqual(items.map((item) => item.platform), ["phone", "whatsapp"]);
+  assert.equal(items[0].url, "tel:+989169165902");
+  assert.equal(items[1].url, "https://wa.me/989169165902");
+});
+
+test("keeps multiple configured office phone numbers while deduplicating the primary number", () => {
+  const channels = buildPublicContactChannels({ phone: "09169165902" });
+  const items = buildPublicDockContactItems({
+    channels,
+    links: [
+      { platform: "phone", link_type: "contact", url: "tel:09169165902", label: "شماره اصلی تکراری" },
+      { platform: "phone", link_type: "contact", url: "tel:09388322230", label: "شماره دوم" },
+    ],
+  });
+  assert.deepEqual(items.filter((item) => item.platform === "phone").map((item) => item.url), [
+    "tel:+989169165902",
+    "tel:+989388322230",
+  ]);
+});
+
+
+test("normalizes raw Persian and Latin phone numbers entered in the admin contact manager", async () => {
+  const { normalizeIranianPhoneLink } = await import("../../src/lib/contact-channels.mjs");
+  assert.equal(normalizeIranianPhoneLink("09169165902"), "tel:+989169165902");
+  assert.equal(normalizeIranianPhoneLink("۰۹۱۶۹۱۶۵۹۰۲"), "tel:+989169165902");
+  assert.equal(normalizeIranianPhoneLink("+98 916 916 5902"), "tel:+989169165902");
+  assert.equal(normalizeIranianPhoneLink("tel:+989169165902"), "tel:+989169165902");
+  assert.equal(normalizeIranianPhoneLink("09123"), null);
 });

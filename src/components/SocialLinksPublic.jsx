@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { formatIranianPhoneLabel } from "../lib/public-phone-label.mjs";
+import { buildPublicDockContactItems } from "../lib/contact-channels.mjs";
 
 const marks = {
   phone: "☎", whatsapp: "◉", instagram: "◎",
@@ -39,21 +40,29 @@ function LinkCard({ item, compact = false }) {
 
 export default function SocialLinksPublic({ compact = false }) {
   const [links, setLinks] = useState([]);
+  const [channels, setChannels] = useState([]);
 
   useEffect(() => {
     let active = true;
     fetch("/api/social-links")
       .then((response) => response.json())
       .then((result) => {
-        if (active) setLinks(Array.isArray(result.links) ? result.links : []);
+        if (active) {
+          setLinks(Array.isArray(result.links) ? result.links : []);
+          setChannels(Array.isArray(result.channels) ? result.channels : []);
+        }
       })
-      .catch(() => { if (active) setLinks([]); });
+      .catch(() => {
+        if (active) {
+          setLinks([]);
+          setChannels([]);
+        }
+      });
     return () => { active = false; };
   }, []);
 
-  const contacts = links.filter((item) => item.link_type === "contact");
+  const completeContacts = buildPublicDockContactItems({ links, channels });
   const socials = links.filter((item) => item.link_type === "social");
-  const completeContacts = contacts;
 
   if (compact) {
     return (

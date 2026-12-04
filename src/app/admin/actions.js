@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "../../lib/supabase/admin";
+import { normalizeIranianPhoneLink } from "../../lib/contact-channels.mjs";
 
 function value(formData, name) {
   return String(formData.get(name) || "").trim();
@@ -90,16 +91,21 @@ export async function saveSocialLinks(formData) {
     const platform = String(item.platform || "other");
     const linkType = String(item.link_type || "social");
     const label = String(item.label || "").trim();
-    const url = String(item.url || "").trim();
+    const submittedUrl = String(item.url || "").trim();
+    const url = platform === "phone" ? normalizeIranianPhoneLink(submittedUrl) : submittedUrl;
     const id = String(item.id || "").trim();
 
     if (!allowedPlatforms.has(platform) || !["contact", "social"].includes(linkType)) {
       redirect("/admin?error=social");
     }
-    if (label.length < 2 || label.length > 60 || url.length < 8 || url.length > 500) {
+    if (label.length < 2 || label.length > 60 || !url || url.length > 500
+      || (platform !== "phone" && url.length < 8)
+      || (platform === "phone" && linkType !== "contact")) {
       redirect("/admin?error=social");
     }
-    const validUrl = /^(https:\/\/|tel:|mailto:)/i.test(url);
+    const validUrl = platform === "phone"
+      ? /^tel:\+98[1-9]\d{8,9}$/.test(url)
+      : /^(https:\/\/|tel:|mailto:)/i.test(url);
     if (!validUrl || (url.startsWith("https://") && !/^https:\/\/[^\s]+$/i.test(url))) {
       redirect("/admin?error=social");
     }
