@@ -83,7 +83,6 @@ test("keeps multiple configured office phone numbers while deduplicating the pri
   });
   assert.deepEqual(items.filter((item) => item.platform === "phone").map((item) => item.url), [
     "tel:+989169165902",
-    "tel:09169165902",
-    "tel:09388322230",
+    "tel:+989388322230",
   ]);
 });
