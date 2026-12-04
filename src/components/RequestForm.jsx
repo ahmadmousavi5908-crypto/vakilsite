@@ -6,6 +6,25 @@ import { trackLeadContact, trackRequestPrepared } from "../lib/google-analytics.
 const CHANNEL_LABELS = { whatsapp: "واتساپ", bale: "بله", rubika: "روبیکا" };
 const CHANNEL_DESCRIPTIONS = { whatsapp: "گفت‌وگوی مستقیم", bale: "کپی متن و بازکردن صفحه بله", rubika: "کپی متن و بازکردن صفحه روبیکا" };
 
+function copyTextSynchronously(value) {
+  const field = document.createElement("textarea");
+  field.value = value;
+  field.setAttribute("readonly", "");
+  field.setAttribute("aria-hidden", "true");
+  field.style.position = "fixed";
+  field.style.top = "0";
+  field.style.left = "-10000px";
+  field.style.opacity = "0.01";
+  document.body.appendChild(field);
+  field.focus({ preventScroll: true });
+  field.select();
+  field.setSelectionRange(0, field.value.length);
+  let copied = false;
+  try { copied = document.execCommand("copy"); } catch {}
+  field.remove();
+  return copied;
+}
+
 function ChannelIcon({ platform }) {
   const common = { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true };
   if (platform === "rubika") return <svg {...common}><path d="M12 2.75 20 7.35v9.3L12 21.25 4 16.65v-9.3L12 2.75Z" /><path d="m4 7.35 8 4.65 8-4.65M12 12v9.25M8 5.05l8 4.6" /></svg>;
@@ -20,6 +39,8 @@ export default function RequestForm({ services }) {
   const [channels, setChannels] = useState([]);
   const [selectedChannel, setSelectedChannel] = useState("whatsapp");
   const [feedback, setFeedback] = useState("");
+  const [manualCopyMessage, setManualCopyMessage] = useState("");
+  const [manualCopyChannel, setManualCopyChannel] = useState(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -58,8 +79,21 @@ export default function RequestForm({ services }) {
     };
   }, []);
 
-  async function prepareRequest(event) {
+  useEffect(() => {
+    if (!manualCopyMessage) return;
+    const field = document.getElementById("request-manual-copy");
+    field?.focus();
+    field?.select();
+  }, [manualCopyMessage]);
+
+  function clearManualCopy() {
+    setManualCopyMessage("");
+    setManualCopyChannel(null);
+  }
+
+  function prepareRequest(event) {
     event.preventDefault();
+    clearManualCopy();
     const timestamp = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { dateStyle: "full", timeStyle: "short", timeZone: "Asia/Tehran" }).format(new Date());
     const message = ["درخواست بررسی اولیه", "زمان تهیه درخواست (به وقت ایران): " + timestamp, "موضوع: " + topic, "شهر: " + (city.trim() || "اعلام نشده"), "شرح کوتاه: " + (details.trim() || "در انتظار توضیحات")].join("\n");
     const channel = channels.find((item) => item.platform === selectedChannel);
@@ -67,12 +101,12 @@ export default function RequestForm({ services }) {
     const originPage = typeof requestedFrom === "string" && /^\/services\/[a-z0-9-]{1,100}$/.test(requestedFrom) ? requestedFrom : window.location.pathname;
 
     if (!channel) {
-      try {
-        await navigator.clipboard.writeText(message);
-        setFeedback("متن درخواست کپی شد؛ راه پیام‌رسان در حال حاضر در دسترس نیست.");
-      } catch {
-        window.prompt("متن درخواست را کپی کنید:", message);
-        setFeedback("راه پیام‌رسان در دسترس نیست؛ متن را از پنجره کپی کنید.");
+      if (copyTextSynchronously(message)) {
+        setFeedback("متن کامل درخواست کپی شد؛ راه پیام‌رسان در حال حاضر در دسترس نیست.");
+      } else {
+        setManualCopyMessage(message);
+        setManualCopyChannel(null);
+        setFeedback("کپی خودکار در این مرورگر پشتیبانی نشد؛ متن کامل را از کادر پایین کپی کنید.");
       }
       return;
     }
@@ -86,18 +120,26 @@ export default function RequestForm({ services }) {
       return;
     }
 
-    // Start the clipboard write within the user gesture, then open the admin-managed profile.
-    let copyPromise;
-    try { copyPromise = navigator.clipboard?.writeText(message); } catch {}
-    window.open(channel.url, "_blank", "noopener,noreferrer");
-    try {
-      if (!copyPromise) throw new Error("Clipboard unavailable");
-      await copyPromise;
-      setFeedback("صفحه " + CHANNEL_LABELS[channel.platform] + " باز شد و متن درخواست کپی شد؛ آن را در گفت‌وگو جای‌گذاری و خودتان ارسال کنید.");
-    } catch {
-      window.prompt("متن درخواست را کپی کنید:", message);
-      setFeedback("صفحه " + CHANNEL_LABELS[channel.platform] + " باز شد؛ متن را از پنجره کپی و در گفت‌وگو جای‌گذاری کنید.");
+    // Copy synchronously during the tap, before Android switches to the messenger app.
+    if (copyTextSynchronously(message)) {
+      window.open(channel.url, "_blank", "noopener,noreferrer");
+      setManualCopyMessage("");
+      setManualCopyChannel(null);
+      setFeedback("متن کامل شامل موضوع، شهر و شرح مسئله کپی شد؛ صفحه " + CHANNEL_LABELS[channel.platform] + " باز شد. متن را جای‌گذاری و ارسال کنید.");
+      return;
     }
+
+    setManualCopyMessage(message);
+    setManualCopyChannel(channel);
+    setFeedback("کپی خودکار در این مرورگر ممکن نشد؛ متن کامل را از کادر پایین کپی کنید، سپس دکمه بازکردن پیام‌رسان را بزنید.");
+  }
+
+  function openMessengerAfterManualCopy() {
+    if (!manualCopyChannel) return;
+    window.open(manualCopyChannel.url, "_blank", "noopener,noreferrer");
+    setFeedback("صفحه " + CHANNEL_LABELS[manualCopyChannel.platform] + " باز شد؛ متن کپی‌شده را در گفت‌وگو جای‌گذاری و ارسال کنید.");
+    setManualCopyMessage("");
+    setManualCopyChannel(null);
   }
 
   const selected = channels.find((channel) => channel.platform === selectedChannel);
@@ -107,23 +149,23 @@ export default function RequestForm({ services }) {
     <form className="request-form" onSubmit={prepareRequest}>
       <div className="form-heading"><span>فرم درخواست اولیه</span><small>حدود ۱ دقیقه</small></div>
       <label htmlFor="request-topic">موضوع درخواست</label>
-      <select id="request-topic" value={topic} onChange={(event) => setTopic(event.target.value)} required>
+      <select id="request-topic" value={topic} onChange={(event) => { setTopic(event.target.value); clearManualCopy(); }} required>
         <option value="موضوع پرونده را انتخاب کنید" disabled>موضوع پرونده را انتخاب کنید</option>
         {!services.some((service) => service.title === topic) && topic !== "موضوع پرونده را انتخاب کنید" && <option value={topic}>{topic}</option>}
         {services.map((service) => <option key={service.n} value={service.title}>{service.title}</option>)}
         <option value="سایر موضوعات حقوقی">سایر موضوعات حقوقی</option>
       </select>
       <label htmlFor="request-city">شهر محل سکونت یا رسیدگی</label>
-      <input id="request-city" value={city} onChange={(event) => setCity(event.target.value)} placeholder="مثلاً آبادان، دزفول، اهواز..." autoComplete="address-level2" />
+      <input id="request-city" value={city} onChange={(event) => { setCity(event.target.value); clearManualCopy(); }} placeholder="مثلاً آبادان، دزفول، اهواز..." autoComplete="address-level2" />
       <label htmlFor="request-details">شرح کوتاه مسئله <span className="optional">(اختیاری)</span></label>
-      <textarea id="request-details" value={details} onChange={(event) => setDetails(event.target.value)} rows="4" maxLength={1200} placeholder="در چند جمله بگویید چه اتفاقی افتاده و پرونده در چه مرحله‌ای است..." />
+      <textarea id="request-details" value={details} onChange={(event) => { setDetails(event.target.value); clearManualCopy(); }} rows="4" maxLength={1200} placeholder="در چند جمله بگویید چه اتفاقی افتاده و پرونده در چه مرحله‌ای است..." />
       {channels.length > 0 && (
         <fieldset className="request-channel-picker">
           <legend>روش ارسال درخواست را انتخاب کنید</legend>
           <div className="request-channel-options">
             {channels.map((channel) => (
               <label className={"request-channel-option" + (selectedChannel === channel.platform ? " is-selected" : "")} key={channel.platform}>
-                <input type="radio" name="request-channel" value={channel.platform} checked={selectedChannel === channel.platform} onChange={() => setSelectedChannel(channel.platform)} />
+                <input type="radio" name="request-channel" value={channel.platform} checked={selectedChannel === channel.platform} onChange={() => { setSelectedChannel(channel.platform); clearManualCopy(); }} />
                 <span className={"request-channel-mark request-channel-mark-" + channel.platform} aria-hidden="true"><ChannelIcon platform={channel.platform} /></span>
                 <span className="request-channel-copy"><strong>{CHANNEL_LABELS[channel.platform] || channel.label}</strong><small>{CHANNEL_DESCRIPTIONS[channel.platform]}</small></span>
                 <span className="request-channel-check" aria-hidden="true">✓</span>
@@ -135,6 +177,12 @@ export default function RequestForm({ services }) {
       )}
       <button className="btn btn-submit" type="submit">{channelActionLabel} <span>←</span></button>
       {feedback && <p className="request-channel-feedback" role="status" aria-live="polite">{feedback}</p>}
+      {manualCopyMessage && <div className="request-manual-copy" role="group" aria-label="کپی دستی متن درخواست">
+        <label htmlFor="request-manual-copy">متن کامل درخواست برای کپی دستی</label>
+        <textarea id="request-manual-copy" value={manualCopyMessage} readOnly rows={6} onFocus={(event) => event.currentTarget.select()} />
+        <button className="btn btn-submit" type="button" onClick={() => { const field = document.getElementById("request-manual-copy"); field?.focus(); field?.select(); }}>انتخاب متن کامل</button>
+        {manualCopyChannel && <button className="btn btn-submit" type="button" onClick={openMessengerAfterManualCopy}>متن را کپی کردم؛ بازکردن {CHANNEL_LABELS[manualCopyChannel.platform]}</button>}
+      </div>}
       <small className="form-hint">هیچ پیامی خودکار ارسال نمی‌شود. اطلاعات محرمانه یا مدارک پرونده را در این فرم وارد نکنید.</small>
     </form>
   );

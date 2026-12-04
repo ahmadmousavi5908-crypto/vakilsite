@@ -35,6 +35,27 @@ const topicLabels = Object.fromEntries(
 const CHANNEL_LABELS = { whatsapp: "واتساپ", bale: "بله", rubika: "روبیکا" };
 const CHANNEL_DESCRIPTIONS = { whatsapp: "گفت‌وگوی مستقیم", bale: "کپی متن و بازکردن صفحه بله", rubika: "کپی متن و بازکردن صفحه روبیکا" };
 
+function copyTextSynchronously(value) {
+  const field = document.createElement("textarea");
+  field.value = value;
+  field.setAttribute("readonly", "");
+  field.setAttribute("aria-hidden", "true");
+  field.style.position = "fixed";
+  field.style.top = "0";
+  field.style.left = "-10000px";
+  field.style.opacity = "0.01";
+  document.body.appendChild(field);
+  field.focus({ preventScroll: true });
+  field.select();
+  field.setSelectionRange(0, field.value.length);
+  let copied = false;
+  try { copied = document.execCommand("copy"); } catch {}
+  field.remove();
+  return copied;
+}
+
+let manualCopyReady = false;
+
 function createChannelIcon(platform) {
   const ns = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(ns, "svg");
@@ -372,33 +393,33 @@ form.addEventListener("submit", (event) => {
     dateStyle: "full", timeStyle: "short", timeZone: "Asia/Tehran",
   }).format(new Date());
   messagePreview.value = buildIntakeMessage(data, { trackingId: createTrackingId(), timestamp });
+  manualCopyReady = false;
   preview.hidden = false;
   status.textContent = "گزارش پذیرش آماده شد. پاسخ‌ها و اولویت پیشنهادی را بازبینی کنید؛ این شناسه فقط محلی است و در سرور ثبت نشده است.";
   preview.scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
-async function copyMessage() {
+function copyMessage() {
+  manualCopyReady = false;
   const message = messagePreview.value;
   if (!message) return false;
-  try {
-    await navigator.clipboard.writeText(message);
-    status.textContent = "متن گزارش کپی شد.";
+  if (copyTextSynchronously(message)) {
+    status.textContent = "متن کامل گزارش کپی شد.";
     return true;
-  } catch {
-    messagePreview.focus();
-    messagePreview.select();
-    status.textContent = "کپی خودکار در این مرورگر ممکن نشد؛ متن انتخاب شده است. آن را دستی کپی کنید.";
-    return false;
   }
+  messagePreview.focus();
+  messagePreview.select();
+  status.textContent = "کپی خودکار ممکن نشد؛ متن کامل انتخاب شده است. از منوی گوشی گزینه «کپی» را بزنید.";
+  return false;
 }
 
 document.getElementById("copy-only").addEventListener("click", copyMessage);
-copyOpenButton?.addEventListener("click", async () => {
+copyOpenButton?.addEventListener("click", () => {
   const message = messagePreview.value;
   const selected = contactChannelPicker?.querySelector('input[name="contactChannel"]:checked');
   const channel = contactChannels.find((item) => item.platform === selected?.value);
   if (!channel || !navigator.onLine) {
-    await copyMessage();
+    copyMessage();
     status.textContent += " اگر اینترنت در دسترس نیست، متن را نگه دارید و پس از اتصال ارسال کنید.";
     return;
   }
@@ -410,19 +431,22 @@ copyOpenButton?.addEventListener("click", async () => {
     return;
   }
 
-  // Start the clipboard write within the user gesture, then open the admin-managed profile.
-  let copyPromise;
-  try { copyPromise = navigator.clipboard?.writeText(message); } catch {}
-  window.open(destination.toString(), "_blank", "noopener,noreferrer");
-  try {
-    if (!copyPromise) throw new Error("Clipboard unavailable");
-    await copyPromise;
-    status.textContent = "صفحه " + CHANNEL_LABELS[channel.platform] + " باز شد و متن درخواست کپی شد؛ آن را در گفت‌وگو جای‌گذاری و خودتان ارسال کنید.";
-  } catch {
-    messagePreview.focus();
-    messagePreview.select();
-    status.textContent = "صفحه " + CHANNEL_LABELS[channel.platform] + " باز شد؛ متن انتخاب شد تا آن را دستی کپی و در گفت‌وگو جای‌گذاری کنید.";
+  // Copy synchronously during the tap, before Android switches to the messenger app.
+  if (manualCopyReady) {
+    manualCopyReady = false;
+    window.open(destination.toString(), "_blank", "noopener,noreferrer");
+    status.textContent = "صفحه " + CHANNEL_LABELS[channel.platform] + " باز شد؛ متن کپی‌شده را در گفت‌وگو جای‌گذاری و ارسال کنید.";
+    return;
   }
+  if (copyTextSynchronously(message)) {
+    window.open(destination.toString(), "_blank", "noopener,noreferrer");
+    status.textContent = "متن کامل گزارش کپی شد؛ صفحه " + CHANNEL_LABELS[channel.platform] + " باز شد. متن را جای‌گذاری و ارسال کنید.";
+    return;
+  }
+  manualCopyReady = true;
+  messagePreview.focus();
+  messagePreview.select();
+  status.textContent = "کپی خودکار ممکن نشد؛ از منوی گوشی «کپی» را بزنید و سپس همین دکمه را دوباره لمس کنید تا " + CHANNEL_LABELS[channel.platform] + " باز شود.";
 });
 
 form.addEventListener("reset", () => {
