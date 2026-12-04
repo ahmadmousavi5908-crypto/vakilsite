@@ -3,17 +3,18 @@
 import { useEffect, useState } from "react";
 import { formatIranianPhoneLabel } from "../lib/public-phone-label.mjs";
 
-const fallbackContacts = [
-  { platform: "phone", label: "0916 916 5902", url: "tel:09169165902", link_type: "contact" },
-  { platform: "phone", label: "0938 832 2230", url: "tel:09388322230", link_type: "contact" },
-  { platform: "whatsapp", label: "واتساپ دفتر", url: "https://wa.me/989169165902", link_type: "contact" },
-];
-
 const marks = {
-  phone: "☎", whatsapp: "◉", instagram: "◎", bale: "ب", rubika: "ر",
+  phone: "☎", whatsapp: "◉", instagram: "◎",
   eitaa: "ا", soroush: "س", telegram: "➤", linkedin: "in", youtube: "▶",
   aparat: "▶", email: "✉", website: "↗", other: "＋",
 };
+
+function PlatformIcon({ platform }) {
+  const common = { width: 19, height: 19, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true };
+  if (platform === "rubika") return <svg {...common}><path d="M12 2.75 20 7.35v9.3L12 21.25 4 16.65v-9.3L12 2.75Z" /><path d="m4 7.35 8 4.65 8-4.65M12 12v9.25M8 5.05l8 4.6" /></svg>;
+  if (platform === "bale") return <svg {...common}><path d="M20 11a8 8 0 0 1-8 8H5l1.2-3.1A8 8 0 1 1 20 11Z" /><text x="12" y="15.7" textAnchor="middle" fontSize="9" fontWeight="800" fill="currentColor" stroke="none">ب</text></svg>;
+  return <span>{marks[platform] || marks.other}</span>;
+}
 
 function getLinkLabel(item) {
   if (item.platform === "email") return "ایمیل دفتر";
@@ -28,7 +29,7 @@ function LinkCard({ item, compact = false }) {
       target={external ? "_blank" : undefined}
       rel={external ? "noopener noreferrer" : undefined}>
       <span className={"social-link-mark social-mark-" + (item.platform || "other")} aria-hidden="true">
-        {marks[item.platform] || marks.other}
+        <PlatformIcon platform={item.platform} />
       </span>
       <span className="social-link-label">{item.platform === "phone" || compact ? getLinkLabel(item) : item.label}</span>
       <span className="social-link-arrow" aria-hidden="true">↗</span>
@@ -37,7 +38,7 @@ function LinkCard({ item, compact = false }) {
 }
 
 export default function SocialLinksPublic({ compact = false }) {
-  const [links, setLinks] = useState(fallbackContacts);
+  const [links, setLinks] = useState([]);
 
   useEffect(() => {
     let active = true;
@@ -52,10 +53,7 @@ export default function SocialLinksPublic({ compact = false }) {
 
   const contacts = links.filter((item) => item.link_type === "contact");
   const socials = links.filter((item) => item.link_type === "social");
-  const completeContacts = [...contacts];
-  for (const fallback of fallbackContacts) {
-    if (!completeContacts.some((item) => item.url === fallback.url)) completeContacts.push(fallback);
-  }
+  const completeContacts = contacts;
 
   if (compact) {
     return (
