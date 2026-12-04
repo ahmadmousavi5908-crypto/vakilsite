@@ -32,6 +32,37 @@ function rejectUnknownHost() {
   });
 }
 
+function withPublicImageCacheHeaders(response) {
+  if (!response.ok) return response;
+  const contentType = response.headers.get("Content-Type") || "";
+  if (!contentType.toLowerCase().startsWith("image/")) return response;
+
+  const headers = new Headers(response.headers);
+  const varyValues = new Set(
+    (headers.get("Vary") || "")
+      .split(",")
+      .map((value) => value.trim())
+      .filter(Boolean),
+  );
+  if (varyValues.has("*")) return response;
+  varyValues.add("Accept");
+  headers.set("Vary", [...varyValues].join(", "));
+  headers.set(
+    "Cache-Control",
+    "public, max-age=3600, s-maxage=604800, stale-while-revalidate=86400",
+  );
+  headers.set(
+    "Cloudflare-CDN-Cache-Control",
+    "public, max-age=604800, stale-while-revalidate=86400",
+  );
+
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 // The cached entrypoint receives the host as ctx.props, which is part of its cache key.
 export class OpenNextApp extends WorkerEntrypoint {
   async fetch(request) {
@@ -39,7 +70,10 @@ export class OpenNextApp extends WorkerEntrypoint {
       return rejectUnknownHost();
     }
 
-    return handler.fetch(request, this.env, this.ctx);
+    const response = await handler.fetch(request, this.env, this.ctx);
+    return isCacheablePublicImage(request)
+      ? withPublicImageCacheHeaders(response)
+      : response;
   }
 }
 

@@ -74,9 +74,9 @@ test("preserves exact route matching while allowing query variants as separate c
 
 
 test("caches only validated public local Next.js image variants", () => {
-  const valid = "/_next/image?url=%2Fimages%2Flawyer.webp&w=640&q=75";
+  const valid = "/_next/image?url=%2Fimages%2Flawyer.jpg&w=640&q=75";
   assert.equal(isCacheablePublicImage(createRequest(valid)), true);
-  assert.equal(isCacheablePublicImage(createRequest("/_next/image?url=%2Fimages%2Flawyer.webp&w=640&q=82")), true);
+  assert.equal(isCacheablePublicImage(createRequest("/_next/image?url=%2Fimages%2Flawyer.jpg&w=640&q=82")), true);
 
   for (const path of [
     "/_next/image?url=https%3A%2F%2Fexample.com%2Fimage.webp&w=640&q=75",
@@ -93,7 +93,7 @@ test("caches only validated public local Next.js image variants", () => {
 });
 
 test("caches public image assets despite analytics cookies but bypasses credentials and RSC", () => {
-  const path = "/_next/image?url=%2Fimages%2Flawyer.webp&w=640&q=75";
+  const path = "/_next/image?url=%2Fimages%2Flawyer.jpg&w=640&q=75";
   assert.equal(isCacheablePublicImage(createRequest(path, { headers: { Cookie: "_ga=analytics; session_hint=public" } })), true);
   assert.equal(isCacheablePublicImage(createRequest(path, { headers: { Authorization: "Bearer token" } })), false);
   assert.equal(isCacheablePublicImage(createRequest(path, { headers: { RSC: "1" } })), false);
@@ -105,7 +105,10 @@ test("routes public image variants through a long-lived, content-negotiated edge
   const worker = readFileSync(new URL("../../custom-worker.js", import.meta.url), "utf8");
   assert.ok(worker.includes("if (isCacheablePublicImage(request))"));
   assert.ok(worker.includes("s-maxage=604800"));
-  assert.ok(worker.includes("Vary: Accept"));
+  assert.ok(worker.includes("withPublicImageCacheHeaders(response)"));
+  assert.ok(worker.includes('headers.set("Vary", [...varyValues].join(", "))'));
+  assert.ok(worker.includes('headers.set("Cache-Control"'));
+  assert.ok(worker.includes('headers.set("Cloudflare-CDN-Cache-Control"'));
 });
 
 test("warms the Cloudflare cache over one persistent curl connection", () => {
