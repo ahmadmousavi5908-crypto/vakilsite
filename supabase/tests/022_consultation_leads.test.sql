@@ -1,6 +1,6 @@
 begin;
 
-select plan(14);
+select plan(16);
 
 select ok(
   (select relrowsecurity from pg_class where oid = 'public.consultation_leads'::regclass),
@@ -37,18 +37,22 @@ select ok(
 set local role anon;
 
 select lives_ok(
-  $$select public.submit_consultation_lead(
+  $select public.submit_consultation_lead(
     'Test Client', '09123456789', 'اهواز', 'دعاوی ملکی',
     '/', 'whatsapp', true, '', now() - interval '5 seconds'
-  )$$,
+  )$,
   'valid consented request inserts a minimal lead'
 );
+
+reset role;
 
 select is(
   (select count(*)::bigint from public.consultation_leads where phone = '09123456789'),
   1::bigint,
   'valid request stores exactly one lead'
 );
+
+set local role anon;
 
 select throws_ok(
   $$select public.submit_consultation_lead(
