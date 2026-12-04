@@ -104,11 +104,13 @@ test("MAVIS opens one local conversation with an embedded conditional intake", a
   assert.match(intake, /name="marketingConsent"/);
   assert.match(html, /id="contact-channels"/);
   assert.match(html, /انتخاب پیام‌رسان دفتر/);
-  assert.match(html, /در بله و روبیکا متن کپی می‌شود/);
+  assert.match(html, /پنجره اشتراک‌گذاری متن را باز می‌کنند/);
+  assert.ok(html.indexOf('id="contact-channels"') < html.indexOf('id="preview"'));
   assert.match(intake, /id="copy-open"/);
   assert.match(intake, /id="contact-channels"/);
   assert.match(intake, /انتخاب پیام‌رسان دفتر/);
-  assert.match(intake, /در بله و روبیکا متن کپی می‌شود/);
+  assert.match(intake, /پنجره اشتراک‌گذاری استفاده می‌کنند/);
+  assert.match(intake, /navigator\\.share/);
   assert.match(intake, /هیچ پیامی بدون اقدام نهایی شما ارسال نمی‌شود/);
   assert.match(intake, /data-step-panel="1"/);
   assert.match(intake, /data-step-panel="4"/);
