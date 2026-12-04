@@ -65,3 +65,22 @@ export function trackRequestPrepared(pagePath, method = "whatsapp") {
   });
   return true;
 }
+
+
+const LEAD_SOURCES = new Set(["callback_form", "mavis_intake"]);
+
+export function trackGenerateLead(pagePath, source = "callback_form") {
+  if (typeof window === "undefined" || typeof window.gtag !== "function" || !LEAD_SOURCES.has(source)) {
+    return false;
+  }
+
+  const safePath = typeof pagePath === "string" && pagePath.startsWith("/")
+    ? pagePath.slice(0, 2048)
+    : "/";
+
+  window.gtag("event", "generate_lead", {
+    method: source,
+    page_path: safePath,
+  });
+  return true;
+}
