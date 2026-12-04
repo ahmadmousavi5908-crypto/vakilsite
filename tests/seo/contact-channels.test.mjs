@@ -71,3 +71,19 @@ test("includes the admin-managed office phone and WhatsApp number in the floatin
   assert.equal(items[0].url, "tel:+989169165902");
   assert.equal(items[1].url, "https://wa.me/989169165902");
 });
+
+test("keeps multiple configured office phone numbers while deduplicating the primary number", () => {
+  const channels = buildPublicContactChannels({ phone: "09169165902" });
+  const items = buildPublicDockContactItems({
+    channels,
+    links: [
+      { platform: "phone", link_type: "contact", url: "tel:09169165902", label: "شماره اصلی تکراری" },
+      { platform: "phone", link_type: "contact", url: "tel:09388322230", label: "شماره دوم" },
+    ],
+  });
+  assert.deepEqual(items.filter((item) => item.platform === "phone").map((item) => item.url), [
+    "tel:+989169165902",
+    "tel:09169165902",
+    "tel:09388322230",
+  ]);
+});
