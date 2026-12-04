@@ -159,6 +159,29 @@ export default function RequestForm({ services }) {
         </fieldset>
       )}
       <button className="btn btn-submit" type="submit">آماده‌سازی درخواست در {channelLabel} <span>←</span></button>
+      <details className="callback-request">
+        <summary>ترجیح می‌دهید دفتر با شما تماس بگیرد؟</summary>
+        <div className="callback-request-fields">
+          <label htmlFor="callback-name">نام و نام خانوادگی</label>
+          <input id="callback-name" value={callbackName} onChange={(event) => setCallbackName(event.target.value)} autoComplete="name" maxLength={80} required />
+          <label htmlFor="callback-phone">شماره همراه شما</label>
+          <input id="callback-phone" type="tel" inputMode="tel" value={callbackPhone} onChange={(event) => setCallbackPhone(event.target.value)} autoComplete="tel" placeholder="۰۹۱۲۱۲۳۴۵۶۷" maxLength={20} required />
+          <div className="callback-honeypot" aria-hidden="true">
+            <label htmlFor="callback-website">وب‌سایت</label>
+            <input id="callback-website" value={callbackWebsite} onChange={(event) => setCallbackWebsite(event.target.value)} tabIndex={-1} autoComplete="off" />
+          </div>
+          <label className="callback-consent">
+            <input type="checkbox" checked={callbackConsent} onChange={(event) => setCallbackConsent(event.target.checked)} />
+            <span>موافقم دفتر برای هماهنگی مشاوره با من تماس بگیرد. اطلاعات تماس فقط برای پیگیری همین درخواست استفاده می‌شود.</span>
+          </label>
+          <button className="callback-submit" type="button" onClick={submitCallbackRequest} disabled={callbackBusy}>
+            {callbackBusy ? "در حال ثبت..." : "ثبت درخواست تماس"}
+          </button>
+          <p className="callback-status" role="status" aria-live="polite">{callbackStatus}</p>
+          <small>در این بخش شرح پرونده یا مدارک دریافت نمی‌شود.</small>
+        </div>
+      </details>
+
       <small className="form-hint">هیچ پیامی خودکار ارسال نمی‌شود. اطلاعات محرمانه یا مدارک پرونده را در این فرم وارد نکنید.</small>
     </form>
   );
