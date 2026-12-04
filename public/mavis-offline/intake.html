@@ -50,6 +50,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:8px 0}
 .contact-channel-option.is-selected{border-color:var(--gold);background:#fffdf8;box-shadow:0 0 0 2px rgba(183,154,91,.16),0 6px 16px rgba(20,43,67,.06)}
 .contact-channel-option:focus-within{outline:3px solid rgba(183,154,91,.35);outline-offset:3px}
 .contact-channel-mark{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#edf2f6;color:#344b61;font-size:17px;font-weight:800}
+.contact-channel-mark svg{display:block;width:22px;height:22px}
 .contact-channel-mark-whatsapp{background:#e8f5ed;color:#16834a}
 .contact-channel-mark-bale{background:#eaf2fb;color:#2865a8}
 .contact-channel-mark-rubika{background:#f7edf4;color:#a23c75}
@@ -108,9 +109,9 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:8px 0}
 </div>
 <p class="hint">رضایت بررسی درخواست، آگاهی درباره اطلاعات اشخاص ثالث و رضایت بازاریابی مستقل هستند. گزینه بازاریابی اختیاری است.</p>
 <div class="step-actions"><button class="back" type="button" data-prev-step="3">→ بازگشت</button><span></span></div><div class="actions" style="margin-top:14px"><button class="primary" type="submit">ساخت گزارش پذیرش برای وکیل</button><button class="muted" type="reset">پاک‌کردن فرم</button></div>
-<section class="contact-method-panel" aria-labelledby="contact-method-title"><div class="contact-method-heading"><span class="contact-method-kicker">ارتباط امن و مستقیم</span><strong id="contact-method-title">پیام‌رسان موردنظر را انتخاب کنید</strong><small>پس از ساخت پیش‌نویس، متن درخواست از همین مسیر آماده اشتراک‌گذاری می‌شود.</small></div><div id="contact-channels" class="contact-channel-grid" role="group" aria-label="انتخاب پیام‌رسان دفتر" hidden></div></section>
+<section class="contact-method-panel" aria-labelledby="contact-method-title"><div class="contact-method-heading"><span class="contact-method-kicker">ارتباط امن و مستقیم</span><strong id="contact-method-title">پیام‌رسان موردنظر را انتخاب کنید</strong><small>پس از ساخت پیش‌نویس، متن کپی و صفحه پیام‌رسان ثبت‌شده در پنل مدیریت باز می‌شود.</small></div><div id="contact-channels" class="contact-channel-grid" role="group" aria-label="انتخاب پیام‌رسان دفتر" hidden></div></section>
 <p id="form-status" role="status" aria-live="polite">پس از ساخت پیام، متن را بررسی کنید؛ هیچ پیامی بدون اقدام نهایی شما ارسال نمی‌شود.</p>
-<div id="preview" hidden><div class="preview-box"><h2>پیش‌نمایش درخواست شما</h2><textarea id="message-preview" readonly aria-label="متن آماده درخواست"></textarea><div class="actions" style="margin-top:9px"><button class="primary" id="copy-open" type="button" hidden>کپی متن و بازکردن پیام‌رسان انتخابی</button><button class="secondary" id="copy-only" type="button">فقط کپی متن</button></div><p class="hint">واتساپ متن را مستقیم آماده می‌کند؛ بله و روبیکا در گوشی‌های پشتیبان از پنجره اشتراک‌گذاری استفاده می‌کنند. در سایر مرورگرها متن کپی می‌شود. ارسال نهایی با شماست.</p></div></div>
+<div id="preview" hidden><div class="preview-box"><h2>پیش‌نمایش درخواست شما</h2><textarea id="message-preview" readonly aria-label="متن آماده درخواست"></textarea><div class="actions" style="margin-top:9px"><button class="primary" id="copy-open" type="button" hidden>کپی متن و بازکردن پیام‌رسان انتخابی</button><button class="secondary" id="copy-only" type="button">فقط کپی متن</button></div><p class="hint">واتساپ متن را مستقیم آماده می‌کند؛ در بله و روبیکا متن کپی و صفحه پیام‌رسان باز می‌شود. متن را در گفت‌وگو جای‌گذاری کنید؛ ارسال نهایی با شماست.</p></div></div>
 </section>
 </form>
 <footer>ماویس · پذیرش اولیه ساختاریافته · بدون ذخیره‌سازی خودکار اطلاعات</footer>

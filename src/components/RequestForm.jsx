@@ -4,8 +4,14 @@ import { useEffect, useState } from "react";
 import { trackLeadContact, trackRequestPrepared } from "../lib/google-analytics.mjs";
 
 const CHANNEL_LABELS = { whatsapp: "واتساپ", bale: "بله", rubika: "روبیکا" };
-const CHANNEL_MARKS = { whatsapp: "☎", bale: "ب", rubika: "ر" };
-const CHANNEL_DESCRIPTIONS = { whatsapp: "گفت‌وگوی مستقیم", bale: "اشتراک‌گذاری متن درخواست", rubika: "اشتراک‌گذاری متن درخواست" };
+const CHANNEL_DESCRIPTIONS = { whatsapp: "گفت‌وگوی مستقیم", bale: "کپی متن و بازکردن صفحه بله", rubika: "کپی متن و بازکردن صفحه روبیکا" };
+
+function ChannelIcon({ platform }) {
+  const common = { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true };
+  if (platform === "rubika") return <svg {...common}><path d="M12 2.75 20 7.35v9.3L12 21.25 4 16.65v-9.3L12 2.75Z" /><path d="m4 7.35 8 4.65 8-4.65M12 12v9.25M8 5.05l8 4.6" /></svg>;
+  if (platform === "bale") return <svg {...common}><path d="M20 11a8 8 0 0 1-8 8H5l1.2-3.1A8 8 0 1 1 20 11Z" /><text x="12" y="15.7" textAnchor="middle" fontSize="9" fontWeight="800" fill="currentColor" stroke="none">ب</text></svg>;
+  return <svg {...common}><path d="M20.2 11.6a8.2 8.2 0 0 1-12.1 7.2L3 20l1.3-4.8a8.2 8.2 0 1 1 15.9-3.6Z" /><path d="M8.3 7.9c.2-.5.4-.5.7-.5h.5c.2 0 .4 0 .5.4l.8 1.8c.1.3.1.5-.1.7l-.6.7c-.2.2-.2.4 0 .7.5.8 1.2 1.5 2.1 2 .3.2.5.2.7-.1l.8-.9c.2-.2.4-.3.7-.2l1.7.8c.3.1.4.3.4.5 0 .3-.2 1.2-.8 1.6-.5.4-1.2.6-1.9.4-1-.2-2.2-.8-3.4-1.9-1.4-1.2-2.3-2.7-2.6-3.7-.3-.9 0-1.7.5-2.3Z" /></svg>;
+}
 
 export default function RequestForm({ services }) {
   const [topic, setTopic] = useState("موضوع پرونده را انتخاب کنید");
@@ -80,33 +86,23 @@ export default function RequestForm({ services }) {
       return;
     }
 
-    const shareText = message;
-    if (typeof navigator.share === "function") {
-      try {
-        await navigator.share({ title: "درخواست بررسی اولیه حقوقی", text: shareText, url: channel.url });
-        setFeedback("پنجره اشتراک‌گذاری باز شد؛ در فهرست برنامه‌ها " + CHANNEL_LABELS[channel.platform] + " را انتخاب و ارسال نهایی را انجام دهید.");
-        return;
-      } catch (error) {
-        if (error?.name === "AbortError") {
-          setFeedback("اشتراک‌گذاری لغو شد؛ اطلاعات فرم همچنان باقی است.");
-          return;
-        }
-      }
-    }
-
+    // Start the clipboard write within the user gesture, then open the admin-managed profile.
+    let copyPromise;
+    try { copyPromise = navigator.clipboard?.writeText(message); } catch {}
     window.open(channel.url, "_blank", "noopener,noreferrer");
     try {
-      await navigator.clipboard.writeText(shareText);
-      setFeedback("متن کامل کپی شد و صفحه " + CHANNEL_LABELS[channel.platform] + " باز شد؛ متن را در گفت‌وگو جای‌گذاری کنید.");
+      if (!copyPromise) throw new Error("Clipboard unavailable");
+      await copyPromise;
+      setFeedback("صفحه " + CHANNEL_LABELS[channel.platform] + " باز شد و متن درخواست کپی شد؛ آن را در گفت‌وگو جای‌گذاری و خودتان ارسال کنید.");
     } catch {
-      window.prompt("متن درخواست را کپی کنید:", shareText);
-      setFeedback("صفحه " + CHANNEL_LABELS[channel.platform] + " باز شد؛ متن را از پنجره کپی کنید.");
+      window.prompt("متن درخواست را کپی کنید:", message);
+      setFeedback("صفحه " + CHANNEL_LABELS[channel.platform] + " باز شد؛ متن را از پنجره کپی و در گفت‌وگو جای‌گذاری کنید.");
     }
   }
 
   const selected = channels.find((channel) => channel.platform === selectedChannel);
   const channelLabel = selected ? CHANNEL_LABELS[selected.platform] : "پیام‌رسان انتخابی";
-  const channelActionLabel = selected?.platform === "whatsapp" ? "بازکردن واتساپ با متن آماده" : selected ? "اشتراک‌گذاری درخواست با " + channelLabel : "انتخاب پیام‌رسان";
+  const channelActionLabel = selected?.platform === "whatsapp" ? "بازکردن واتساپ با متن آماده" : selected ? "کپی متن و بازکردن " + channelLabel : "انتخاب پیام‌رسان";
   return (
     <form className="request-form" onSubmit={prepareRequest}>
       <div className="form-heading"><span>فرم درخواست اولیه</span><small>حدود ۱ دقیقه</small></div>
@@ -128,13 +124,13 @@ export default function RequestForm({ services }) {
             {channels.map((channel) => (
               <label className={"request-channel-option" + (selectedChannel === channel.platform ? " is-selected" : "")} key={channel.platform}>
                 <input type="radio" name="request-channel" value={channel.platform} checked={selectedChannel === channel.platform} onChange={() => setSelectedChannel(channel.platform)} />
-                <span className={"request-channel-mark request-channel-mark-" + channel.platform} aria-hidden="true">{CHANNEL_MARKS[channel.platform]}</span>
+                <span className={"request-channel-mark request-channel-mark-" + channel.platform} aria-hidden="true"><ChannelIcon platform={channel.platform} /></span>
                 <span className="request-channel-copy"><strong>{CHANNEL_LABELS[channel.platform] || channel.label}</strong><small>{CHANNEL_DESCRIPTIONS[channel.platform]}</small></span>
                 <span className="request-channel-check" aria-hidden="true">✓</span>
               </label>
             ))}
           </div>
-          <small className="request-channel-note">واتساپ متن را مستقیم آماده می‌کند. در بله و روبیکا، گوشی‌های پشتیبان پنجره اشتراک‌گذاری متن را باز می‌کنند؛ در غیر این صورت متن کپی می‌شود. انتخاب گیرنده و ارسال نهایی با شماست.</small>
+          <small className="request-channel-note">واتساپ متن را مستقیم آماده می‌کند؛ در بله و روبیکا متن کپی و لینک ثبت‌شده در پنل مدیریت باز می‌شود. متن را در گفت‌وگو جای‌گذاری کنید؛ ارسال نهایی با شماست.</small>
         </fieldset>
       )}
       <button className="btn btn-submit" type="submit">{channelActionLabel} <span>←</span></button>
