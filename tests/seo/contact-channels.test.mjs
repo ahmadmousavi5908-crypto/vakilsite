@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { buildPublicContactChannels, buildPublicDockContactItems, normalizeIranianWhatsAppNumber } from "../../src/lib/contact-channels.mjs";
 
 test("normalizes the office phone number from admin settings for WhatsApp click-to-chat", () => {
@@ -95,4 +96,13 @@ test("normalizes raw Persian and Latin phone numbers entered in the admin contac
   assert.equal(normalizeIranianPhoneLink("+98 916 916 5902"), "tel:+989169165902");
   assert.equal(normalizeIranianPhoneLink("tel:+989169165902"), "tel:+989169165902");
   assert.equal(normalizeIranianPhoneLink("09123"), null);
+});
+
+
+test("hides the office phone option only inside the initial request form", () => {
+  const requestForm = readFileSync(new URL("../../src/components/RequestForm.jsx", import.meta.url), "utf8");
+  assert.ok(requestForm.includes('data.channels.filter((channel) => channel?.platform !== "phone")'));
+  assert.ok(requestForm.includes("setChannels(requestChannels)"));
+  assert.ok(requestForm.includes('const [selectedChannel, setSelectedChannel] = useState("whatsapp")'));
+  assert.ok(requestForm.includes('channel.platform === "whatsapp"'));
 });
