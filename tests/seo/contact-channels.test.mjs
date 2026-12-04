@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildPublicContactChannels, normalizeIranianWhatsAppNumber } from "../../src/lib/contact-channels.mjs";
+import { buildPublicContactChannels, normalizeIranianMobileNumber, normalizeIranianWhatsAppNumber } from "../../src/lib/contact-channels.mjs";
 
 test("normalizes the office phone number from admin settings for WhatsApp click-to-chat", () => {
   assert.equal(normalizeIranianWhatsAppNumber("0916 916 5902"), "989169165902");
@@ -8,6 +8,9 @@ test("normalizes the office phone number from admin settings for WhatsApp click-
   assert.equal(normalizeIranianWhatsAppNumber("۰۰۹۸۹۱۶۹۱۶۵۹۰۲"), "989169165902");
   assert.equal(normalizeIranianWhatsAppNumber("091234"), null);
   assert.equal(normalizeIranianWhatsAppNumber("06113334455"), null);
+  assert.equal(normalizeIranianMobileNumber("0916 916 5902"), "09169165902");
+  assert.equal(normalizeIranianMobileNumber("+98 916 916 5902"), "09169165902");
+  assert.equal(normalizeIranianMobileNumber("۰۹۱۶۹۱۶۵۹۰۲"), "09169165902");
 });
 
 test("exposes only active admin-configured Bale and Rubika contact profiles", () => {
