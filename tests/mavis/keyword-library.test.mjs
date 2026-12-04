@@ -125,10 +125,10 @@ test("assigns all 29 keyword clusters to a public owner or an explicit editorial
   assert.deepEqual(Object.fromEntries(actual), expected);
 });
 
-test("keeps six unique, people-first FAQs on every public practice area", () => {
+test("keeps seven unique, people-first FAQs on every public practice area", () => {
   assert.equal(practiceAreas.length, 13);
   for (const area of practiceAreas) {
-    assert.equal(area.faqs?.length, 6, `Expected six FAQs for ${area.slug}`);
+    assert.equal(area.faqs?.length, 7, `Expected seven FAQs for ${area.slug}`);
     const questions = area.faqs.map((faq) => faq.question);
     assert.equal(new Set(questions).size, questions.length, `Duplicate FAQ question in ${area.slug}`);
     assert.ok(area.faqs.every((faq) => faq.question && faq.answer && faq.answer.length > 80));
