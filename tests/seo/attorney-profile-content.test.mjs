@@ -22,3 +22,12 @@ test("keeps the co-authored research credit without exposing the other co-author
   assert.ok(aboutPage.includes("استعلام پروانه در سامانه رسمی مرکز وکلای قوه قضائیه"));
   assert.ok(aboutPage.includes('title: "سید احمد موسوی، وکیل پایه یک دادگستری در اهواز | پروانه ۷۴۵۱۶"'));
 });
+
+
+test("keeps the base-one professional title visible and does not revert to trainee wording", () => {
+  const profileSchema = readFileSync(new URL("../../src/lib/seo/attorney-profile-schema.mjs", import.meta.url), "utf8");
+  assert.ok(aboutPage.includes("وکیل پایه یک دادگستری"));
+  assert.ok(homepage.includes("وکیل پایه یک دادگستری"));
+  assert.ok(profileSchema.includes('jobTitle: "وکیل پایه یک دادگستری"'));
+  assert.doesNotMatch(aboutPage, /کارآموز وکالت/);
+});

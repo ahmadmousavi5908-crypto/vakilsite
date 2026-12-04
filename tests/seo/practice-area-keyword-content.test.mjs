@@ -235,17 +235,17 @@ test("adds verifiable author, review date and question-led headings to the prope
 
 test("keeps service titles neutral while preserving best-lawyer phrases in page keywords", () => {
   const expected = {
-    "family-law": { title: "وکیل خانواده اهواز؛ طلاق، مهریه و حضانت", keyword: "بهترین وکیل خانواده اهواز" },
-    "criminal-law": { title: "وکیل کیفری اهواز؛ دفاع در پرونده‌های کیفری", keyword: "بهترین وکیل کیفری اهواز" },
-    "property-law": { title: "وکیل ملکی اهواز؛ خلع ید، تخلیه و سرقفلی", keyword: "بهترین وکیل ملکی اهواز" },
-    "contracts-and-obligations": { title: "وکیل قرارداد اهواز؛ تنظیم و بررسی قراردادها", keyword: "بهترین وکیل قرارداد اهواز" },
-    "claims-and-enforcement": { title: "وکیل چک و مطالبات اهواز؛ سفته و اجرای احکام", keyword: "بهترین وکیل چک و مطالبه وجه اهواز" },
-    "legal-consultation": { title: "مشاوره حقوقی اهواز؛ بررسی اولیه پرونده", keyword: "مشاوره حقوقی اهواز" }
+    "family-law": { title: "بهترین وکیل خانواده اهواز؟ معیار انتخاب", keyword: "بهترین وکیل خانواده اهواز" },
+    "criminal-law": { title: "بهترین وکیل کیفری اهواز؟ معیار انتخاب", keyword: "بهترین وکیل کیفری اهواز" },
+    "property-law": { title: "بهترین وکیل ملکی اهواز؟ معیار انتخاب", keyword: "بهترین وکیل ملکی اهواز" },
+    "contracts-and-obligations": { title: "بهترین وکیل قرارداد اهواز؟ معیار انتخاب", keyword: "بهترین وکیل قرارداد اهواز" },
+    "claims-and-enforcement": { title: "بهترین وکیل چک اهواز؟ معیار انتخاب", keyword: "بهترین وکیل چک اهواز" },
+    "legal-consultation": { title: "بهترین وکیل حقوقی اهواز؟ معیار انتخاب", keyword: "بهترین وکیل حقوقی اهواز" }
   };
 
   for (const [slug, { title, keyword }] of Object.entries(expected)) {
-    assert.equal(PRACTICE_AREA_META_TITLES[slug], title, `Unexpected neutral title for ${slug}`);
-    assert.doesNotMatch(title, /بهترین|برترین|اولین|شماره یک/);
+    assert.equal(PRACTICE_AREA_META_TITLES[slug], title, `Unexpected query-led title for ${slug}`);
+    assert.match(title, /^بهترین وکیل .+ اهواز؟ معیار انتخاب$/);
     assert.ok(title.includes("اهواز"), `Title must preserve local intent for ${slug}`);
     assert.ok(PRACTICE_AREA_KEYWORDS[slug].includes(keyword), `Missing page keyword for ${slug}`);
     assert.deepEqual(PRACTICE_AREA_KEYWORDS[slug].slice(0, 3), [
@@ -367,3 +367,33 @@ function expectedSpecialistSuperlative(slug) {
     "legal-consultation": "متخصص‌ترین وکیل حقوقی اهواز"
   }[slug];
 }
+
+
+test("publishes question-led best-lawyer selection guidance with professional and specialist query variants", () => {
+  const topicBySlug = {
+  "family-law": "خانواده",
+  "criminal-law": "کیفری",
+  "property-law": "ملکی",
+  "contracts-and-obligations": "قرارداد",
+  "claims-and-enforcement": "چک",
+  "registration-law": "ثبتی",
+  "labor-social-security": "کار",
+  "administrative-law": "اداری",
+  "tax-law": "مالیاتی",
+  "insurance-liability": "بیمه",
+  "commercial-law": "تجاری",
+  "inheritance-estate": "ارث",
+  "legal-consultation": "حقوقی"
+};
+  for (const [slug, topic] of Object.entries(topicBySlug)) {
+    const area = practiceAreas.find((item) => item.slug === slug);
+    assert.ok(area, `Missing service page for ${slug}`);
+    const faq = area.faqs.find((item) => item.question.includes(`بهترین وکیل ${topic} اهواز`));
+    assert.ok(faq, `Missing best-lawyer selection FAQ for ${slug}`);
+    assert.ok(faq.answer.includes(`متخصص‌ترین وکیل ${topic} اهواز`), `Missing specialist query variant for ${slug}`);
+    assert.ok(faq.answer.includes(`حرفه‌ای‌ترین وکیل ${topic} اهواز`), `Missing professional query variant for ${slug}`);
+    assert.ok(faq.answer.includes("اعتبار پروانه"));
+    assert.ok(faq.answer.includes("تضمین نمی‌کند"));
+    assert.doesNotMatch(faq.answer, /من بهترین وکیل|برترین وکیل اهواز هستم|تضمین برد/);
+  }
+});
