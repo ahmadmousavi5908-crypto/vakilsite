@@ -36,23 +36,22 @@ export function buildPublicContactChannels({ phone, links = [] } = {}) {
 
 
 export function buildPublicDockContactItems({ links = [], channels = [] } = {}) {
-  const availablePlatforms = new Set(
-    channels
-      .filter((channel) => channel && typeof channel.platform === "string" && typeof channel.url === "string"
-        && (channel.url.startsWith("https://") || (channel.platform === "phone" && /^tel:\+989\d{9}$/.test(channel.url))))
-      .map((channel) => channel.platform),
-  );
   const managedChannels = channels
-    .filter((channel) => channel && availablePlatforms.has(channel.platform))
+    .filter((channel) => channel && typeof channel.platform === "string" && typeof channel.url === "string"
+      && (channel.url.startsWith("https://") || (channel.platform === "phone" && /^tel:\+989\d{9}$/.test(channel.url))))
     .map((channel) => ({
-      id: "office-" + channel.platform,
+      id: "office-" + channel.platform + "-" + channel.url,
       platform: channel.platform,
       label: typeof channel.label === "string" && channel.label.trim() ? channel.label.trim() : channel.platform,
       url: channel.url,
       link_type: "contact",
     }));
+  const managedPlatforms = new Set(managedChannels.map((channel) => channel.platform).filter((platform) => platform !== "phone"));
+  const managedUrls = new Set(managedChannels.map((channel) => channel.url));
   const additionalContacts = links.filter(
-    (item) => item && item.link_type !== "social" && item.url && !availablePlatforms.has(item.platform),
+    (item) => item && item.link_type !== "social" && item.url
+      && !managedUrls.has(item.url)
+      && (item.platform === "phone" || !managedPlatforms.has(item.platform)),
   );
   return [...managedChannels, ...additionalContacts];
 }
