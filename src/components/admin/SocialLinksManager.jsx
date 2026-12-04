@@ -182,7 +182,13 @@ export default function SocialLinksManager({
                   onChange={(e) => {
                     const platform = e.target.value;
                     setLinks((current) => current.map((entry, i) => i === index
-                      ? { ...entry, platform, url: platform === "phone" && /^https:\/\//i.test(entry.url || "") ? "" : entry.url }
+                      ? {
+                        ...entry,
+                        platform,
+                        link_type: platform === "phone" ? "contact" : entry.link_type,
+                        label: platform === "phone" && entry.label === "واتساپ" ? "تلفن دفتر" : entry.label,
+                        url: platform === "phone" && /^https:\/\//i.test(entry.url || "") ? "" : entry.url,
+                      }
                       : entry));
                   }}
                 >
