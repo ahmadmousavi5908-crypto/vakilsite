@@ -4050,3 +4050,22 @@ div.section-heading > div > h2 > em {
 .request-channel-mark-rubika{background:#f9edf0;color:#a33d58}
 .request-channel-note{display:block;margin-top:8px;color:#7a8792;font-size:9px;line-height:1.9}
 @media(max-width:390px){.request-channel-options{grid-template-columns:repeat(3,minmax(0,1fr))}.request-channel-option{gap:4px;padding:7px 4px;font-size:9px!important}}
+
+
+/* Optional, consent-based callback request */
+.callback-request{margin-top:14px;padding-top:12px;border-top:1px solid #e8e3da}
+.callback-request summary{color:#263d52;font-size:11px;font-weight:800;cursor:pointer;list-style:none}
+.callback-request summary::-webkit-details-marker{display:none}
+.callback-request summary::after{content:"＋";float:left;color:#b18a4d;font-size:15px}
+.callback-request[open] summary::after{content:"−"}
+.callback-request-fields{display:grid;gap:8px;margin-top:12px}
+.callback-request-fields>label:not(.callback-consent){margin:0;color:#526170;font-size:10px;font-weight:700}
+.callback-request-fields>input{width:100%;min-height:42px;padding:9px 11px;border:1px solid #ded9cf;border-radius:8px;background:#fff;color:#20364a;font:inherit;font-size:12px}
+.callback-request-fields>input:focus{outline:2px solid #b9955d;outline-offset:1px}
+.callback-consent{display:flex;align-items:flex-start;gap:8px;margin:6px 0!important;color:#5d6874;font-size:10px!important;line-height:1.9;cursor:pointer}
+.callback-consent input{width:16px;height:16px;flex:0 0 16px;margin:3px 0 0;accent-color:#1d6b55}
+.callback-submit{min-height:42px;border:1px solid #b9955d;border-radius:8px;background:#f8f4eb;color:#213b50;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+.callback-submit:disabled{opacity:.6;cursor:wait}
+.callback-status{min-height:18px;margin:0;color:#315b4b;font-size:10px;line-height:1.8}
+.callback-request-fields>small{color:#7d8791;font-size:9px;line-height:1.8}
+.callback-honeypot{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important}
