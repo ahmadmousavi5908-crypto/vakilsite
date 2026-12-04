@@ -1,6 +1,7 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
 import { default as handler } from "./.open-next/worker.js";
 import { isCacheablePublicImage, isCacheablePublicPage } from "./src/lib/cache/public-route-policy.mjs";
+import { withPublicImageCacheHeaders } from "./src/lib/cache/optimized-image-headers.mjs";
 
 const CANONICAL_HOST = "vakilahmadmousavi.ir";
 const WWW_HOST = "www.vakilahmadmousavi.ir";
@@ -39,7 +40,10 @@ export class OpenNextApp extends WorkerEntrypoint {
       return rejectUnknownHost();
     }
 
-    return handler.fetch(request, this.env, this.ctx);
+    const response = await handler.fetch(request, this.env, this.ctx);
+    return isCacheablePublicImage(request)
+      ? withPublicImageCacheHeaders(response)
+      : response;
   }
 }
 
