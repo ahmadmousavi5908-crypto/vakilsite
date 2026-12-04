@@ -20,7 +20,8 @@ concurrency:
 
 jobs:
   lighthouse:
-    if: vars.ENABLE_GITHUB_LIGHTHOUSE == 'true'
+    # Run automatically when the monitoring config changes; keep scheduled runs opt-in to control cost.
+    if: vars.ENABLE_GITHUB_LIGHTHOUSE == 'true' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     name: Lighthouse mobile and desktop
     runs-on: ubuntu-latest
     timeout-minutes: 45

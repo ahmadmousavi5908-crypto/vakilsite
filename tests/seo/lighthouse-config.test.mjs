@@ -59,8 +59,9 @@ test("production Lighthouse workflow is pinned, scheduled and manually runnable"
 });
 
 
-test("keeps headless Lighthouse disabled until Cloudflare explicitly permits the runner", () => {
-  assert.match(workflow, /if: vars\.ENABLE_GITHUB_LIGHTHOUSE == 'true'/);
+test("runs Lighthouse for monitoring config changes and manual dispatch while keeping scheduled runs opt-in", () => {
+  assert.match(workflow, /if: vars\.ENABLE_GITHUB_LIGHTHOUSE == 'true' \|\| github\.event_name == 'push' \|\| github\.event_name == 'workflow_dispatch'/);
+  assert.match(workflow, /cron: "17 2 \* \* 1"/);
   assert.match(deployWorkflow, /if: github\.event_name == 'push' && vars\.ENABLE_GITHUB_LIGHTHOUSE == 'true'/);
 });
 
