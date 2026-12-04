@@ -1,6 +1,7 @@
 const MEASUREMENT_ID_PATTERN = /^G-[A-Z0-9]{6,20}$/;
 const WHATSAPP_HOSTS = new Set(["wa.me", "api.whatsapp.com", "web.whatsapp.com", "whatsapp.com"]);
 const CONTACT_METHODS = new Set(["phone", "email", "whatsapp", "bale", "rubika"]);
+const CONTACT_SOURCES = new Set(["link", "request_form", "floating_dock", "footer", "social_hub"]);
 
 export function getGoogleAnalyticsMeasurementId(value) {
   if (typeof value !== "string") return null;
@@ -25,6 +26,14 @@ export const PRODUCTION_ANALYTICS_HOSTS = Object.freeze([
   "www.vakilahmadmousavi.ir",
 ]);
 
+export function getContactClickSource(anchor) {
+  if (!anchor || typeof anchor.closest !== "function") return "link";
+  if (anchor.closest(".site-contact-launcher")) return "floating_dock";
+  if (anchor.closest(".footer-channel-groups")) return "footer";
+  if (anchor.closest(".social-hub")) return "social_hub";
+  return "link";
+}
+
 export function isProductionAnalyticsHost(value) {
   return typeof value === "string" && PRODUCTION_ANALYTICS_HOSTS.includes(value.trim().toLowerCase());
 }
@@ -38,7 +47,7 @@ export function trackLeadContact(method, pagePath, source = "link") {
   const safePath = typeof pagePath === "string" && pagePath.startsWith("/")
     ? pagePath.slice(0, 2048)
     : "/";
-  const safeSource = source === "request_form" ? "request_form" : "link";
+  const safeSource = CONTACT_SOURCES.has(source) ? source : "link";
 
   window.gtag("event", "contact_click", {
     method,

@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { getGoogleAnalyticsMeasurementId, getLeadMethodFromHref, isProductionAnalyticsHost, trackLeadContact } from "../lib/google-analytics.mjs";
+import { getContactClickSource, getGoogleAnalyticsMeasurementId, getLeadMethodFromHref, isProductionAnalyticsHost, trackLeadContact } from "../lib/google-analytics.mjs";
 
 export default function GoogleAnalytics({ measurementId }) {
   const id = getGoogleAnalyticsMeasurementId(measurementId);
@@ -52,7 +52,7 @@ export default function GoogleAnalytics({ measurementId }) {
       if (!anchor) return;
       const method = getLeadMethodFromHref(anchor.getAttribute("href"));
       if (!method) return;
-      trackLeadContact(method, window.location.pathname, "link");
+      trackLeadContact(method, window.location.pathname, getContactClickSource(anchor));
     }
 
     document.addEventListener("click", handleContactClick, true);
