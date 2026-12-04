@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { formatIranianPhoneLabel } from "../lib/public-phone-label.mjs";
 import { buildPublicDockContactItems } from "../lib/contact-channels.mjs";
+import { loadPublicSocialLinks } from "../lib/public-social-links-client.mjs";
 
 const marks = {
   phone: "☎", whatsapp: "◉", instagram: "◎",
@@ -44,8 +45,7 @@ export default function SocialLinksPublic({ compact = false }) {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/social-links")
-      .then((response) => response.json())
+    loadPublicSocialLinks()
       .then((result) => {
         if (active) {
           setLinks(Array.isArray(result.links) ? result.links : []);
