@@ -125,8 +125,8 @@ test("does not persist or transmit intake data from the browser script", async (
   assert.match(script, /navigator\.clipboard\.writeText/);
   assert.ok(script.includes('hosts = { whatsapp: "wa.me", bale: "ble.ir", rubika: "rubika.ir" }'));
   assert.ok(script.includes('destination.searchParams.set("text", message)'));
-  assert.match(script, /navigator\.share/);
-  assert.match(script, /AbortError/);
+  assert.doesNotMatch(script, /navigator\.share|AbortError/);
+  assert.match(script, /کپی متن و بازکردن/);
   assert.match(script, /CHANNEL_LABELS = \{ whatsapp: "واتساپ", bale: "بله", rubika: "روبیکا" \}/);
   assert.match(script, /contactChannels/);
   assert.match(script, /url: channel\.url/);
