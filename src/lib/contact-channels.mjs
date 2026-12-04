@@ -53,7 +53,7 @@ export function buildPublicContactChannels({ phone, links = [] } = {}) {
 export function buildPublicDockContactItems({ links = [], channels = [] } = {}) {
   const managedChannels = channels
     .filter((channel) => channel && typeof channel.platform === "string" && typeof channel.url === "string"
-      && (channel.url.startsWith("https://") || (channel.platform === "phone" && /^tel:\+989\d{9}$/.test(channel.url))))
+      && (channel.url.startsWith("https://") || (channel.platform === "phone" && normalizeIranianPhoneLink(channel.url) === channel.url)))
     .map((channel) => ({
       id: "office-" + channel.platform + "-" + channel.url,
       platform: channel.platform,
