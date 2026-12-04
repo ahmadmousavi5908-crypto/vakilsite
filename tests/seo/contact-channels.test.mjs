@@ -20,9 +20,11 @@ test("exposes only active admin-configured Bale and Rubika contact profiles", ()
       { platform: "rubika", link_type: "contact", is_active: false, label: "غیرفعال", url: "https://rubika.ir/disabled" },
     ],
   });
-  assert.deepEqual(channels.map((channel) => channel.platform), ["whatsapp", "bale", "rubika"]);
-  assert.equal(channels[0].url, "https://wa.me/989169165902");
-  assert.equal(channels[1].url, "https://ble.ir/vakilahmadmousavi");
+  assert.deepEqual(channels.map((channel) => channel.platform), ["phone", "whatsapp", "bale", "rubika"]);
+  assert.equal(channels[0].url, "tel:+989169165902");
+  assert.equal(channels[0].label, "تماس با دفتر: +98 916 916 5902");
+  assert.equal(channels[1].url, "https://wa.me/989169165902");
+  assert.equal(channels[2].url, "https://ble.ir/vakilahmadmousavi");
 });
 
 test("rejects profile URLs outside the official platform domains", () => {
@@ -60,4 +62,12 @@ test("keeps configured contact links when a matching channel is unavailable", ()
   });
   assert.equal(items.length, 1);
   assert.equal(items[0].platform, "whatsapp");
+});
+
+test("includes the admin-managed office phone and WhatsApp number in the floating and footer contact list", () => {
+  const channels = buildPublicContactChannels({ phone: "۰۹۱۶۹۱۶۵۹۰۲" });
+  const items = buildPublicDockContactItems({ channels });
+  assert.deepEqual(items.map((item) => item.platform), ["phone", "whatsapp"]);
+  assert.equal(items[0].url, "tel:+989169165902");
+  assert.equal(items[1].url, "https://wa.me/989169165902");
 });
