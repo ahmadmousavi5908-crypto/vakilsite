@@ -212,10 +212,10 @@ test("renders service and FAQ structured data on pages with visible matching con
   assert.equal((servicePage.match(/<JsonLd data=/g) || []).length, 1);
 });
 
-test("uses a public contact number that is visible in the initial HTML for LegalService", () => {
-  assert.ok(home.includes("const officePhoneLinks = officePhoneLabels.map"));
-  assert.ok(home.includes('<b dir="ltr">{item.label}</b>'));
-  assert.ok(home.includes("phone: officePhoneLabels[0] || null"));
+test("keeps the public contact number in LegalService schema without a duplicate homepage phone CTA", () => {
+  assert.ok(home.includes("telephone: officePhoneLabels[0] || \"+98 916 916 5902\""));
+  assert.ok(!home.includes("contact-phone-links"));
+  assert.ok(!home.includes("officePhoneLinks.map"));
 });
 
 test("uses the canonical attorney brand consistently in root and Open Graph metadata", () => {
