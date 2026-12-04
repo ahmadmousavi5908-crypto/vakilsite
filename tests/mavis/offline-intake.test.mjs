@@ -134,6 +134,7 @@ test("does not persist or transmit intake data from the browser script", async (
   const offlineHtml = await readFile(new URL("../../public/mavis-offline/index.html", import.meta.url), "utf8");
   for (const html of [intakeHtml, offlineHtml]) {
     assert.match(html, /contact-method-panel/);
+    assert.match(html, /\.contact-method-panel\\{/);
     assert.ok(html.indexOf('id="contact-channels"') < html.indexOf('id="preview"'));
   }
   assert.match(script, /window\.open\(destination\.toString\(\)/);
