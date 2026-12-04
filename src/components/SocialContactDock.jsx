@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { getLeadMethodFromHref, trackLeadContact } from "../lib/google-analytics.mjs";
+import { buildPublicDockContactItems } from "../lib/contact-channels.mjs";
 
 const initials = {
   eitaa: "ا",
@@ -112,6 +113,7 @@ const panelStyle = {
 export default function SocialContactDock() {
   const [open, setOpen] = useState(false);
   const [links, setLinks] = useState([]);
+  const [channels, setChannels] = useState([]);
   const rootRef = useRef(null);
 
   useEffect(() => {
@@ -119,7 +121,9 @@ export default function SocialContactDock() {
     fetch("/api/social-links")
       .then((response) => response.ok ? response.json() : Promise.reject())
       .then((data) => {
-        if (active && Array.isArray(data.links)) setLinks(data.links);
+        if (!active) return;
+        if (Array.isArray(data.links)) setLinks(data.links);
+        if (Array.isArray(data.channels)) setChannels(data.channels);
       })
       .catch(() => {});
     return () => { active = false; };
@@ -146,9 +150,8 @@ export default function SocialContactDock() {
     setOpen(!open);
   }
 
-  const items = links;
-  const contactItems = items.filter((item) => item.link_type !== "social" && item.url);
-  const socialItems = items.filter((item) => item.link_type === "social" && item.url);
+  const contactItems = buildPublicDockContactItems({ links, channels });
+  const socialItems = links.filter((item) => item.link_type === "social" && item.url);
 
   const renderItems = (list) => list.map((item, index) => {
     const external = /^https:\/\//i.test(item.url || "");

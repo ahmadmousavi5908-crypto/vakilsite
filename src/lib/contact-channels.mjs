@@ -29,3 +29,25 @@ export function buildPublicContactChannels({ phone, links = [] } = {}) {
   }
   return channels;
 }
+
+
+export function buildPublicDockContactItems({ links = [], channels = [] } = {}) {
+  const availablePlatforms = new Set(
+    channels
+      .filter((channel) => channel && typeof channel.platform === "string" && typeof channel.url === "string" && channel.url.startsWith("https://"))
+      .map((channel) => channel.platform),
+  );
+  const managedChannels = channels
+    .filter((channel) => channel && availablePlatforms.has(channel.platform))
+    .map((channel) => ({
+      id: "office-" + channel.platform,
+      platform: channel.platform,
+      label: typeof channel.label === "string" && channel.label.trim() ? channel.label.trim() : channel.platform,
+      url: channel.url,
+      link_type: "contact",
+    }));
+  const additionalContacts = links.filter(
+    (item) => item && item.link_type !== "social" && item.url && !availablePlatforms.has(item.platform),
+  );
+  return [...managedChannels, ...additionalContacts];
+}

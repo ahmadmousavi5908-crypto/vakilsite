@@ -140,6 +140,10 @@ test("MAVIS opens one local conversation with an embedded conditional intake", a
   assert.match(intake, /data-prev-step="3"/);
 });
 
+test("preloads the core knowledge bundle while parsing the MAVIS document", () => {
+  assert.match(html, /rel="preload" href="\\.\\/knowledge\\.json" as="fetch" crossorigin/);
+});
+
 test("offline search becomes available after the core library, without waiting for published articles", () => {
   const articleFetch = app.indexOf('const articlesPromise=fetch(PUBLISHED_ARTICLES_URL');
   const coreFetch = app.indexOf('await fetch(DATA_URL');

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildPublicContactChannels, normalizeIranianWhatsAppNumber } from "../../src/lib/contact-channels.mjs";
+import { buildPublicContactChannels, buildPublicDockContactItems, normalizeIranianWhatsAppNumber } from "../../src/lib/contact-channels.mjs";
 
 test("normalizes the office phone number from admin settings for WhatsApp click-to-chat", () => {
   assert.equal(normalizeIranianWhatsAppNumber("0916 916 5902"), "989169165902");
@@ -34,4 +34,30 @@ test("rejects profile URLs outside the official platform domains", () => {
     ],
   });
   assert.deepEqual(channels, []);
+});
+
+
+test("builds floating contact dock entries from admin-managed channels without duplicates", () => {
+  const links = [
+    { id: "bale-link", platform: "bale", link_type: "contact", label: "بله", url: "https://ble.ir/vakilahmadmousavi" },
+    { id: "rubika-social", platform: "rubika", link_type: "social", label: "روبیکا کانال", url: "https://rubika.ir/vakilahmadmousavi" },
+    { id: "email-link", platform: "email", link_type: "contact", label: "ایمیل", url: "mailto:office@example.test" },
+  ];
+  const channels = [
+    { platform: "whatsapp", label: "واتساپ دفتر", url: "https://wa.me/989169165902" },
+    { platform: "bale", label: "بله دفتر", url: "https://ble.ir/vakilahmadmousavi" },
+  ];
+  const items = buildPublicDockContactItems({ links, channels });
+  assert.deepEqual(items.map((item) => item.platform), ["whatsapp", "bale", "email"]);
+  assert.equal(items[0].url, "https://wa.me/989169165902");
+  assert.equal(items[1].label, "بله دفتر");
+});
+
+test("keeps configured contact links when a matching channel is unavailable", () => {
+  const items = buildPublicDockContactItems({
+    links: [{ platform: "whatsapp", link_type: "contact", url: "https://wa.me/989169165902", label: "واتساپ" }],
+    channels: [],
+  });
+  assert.equal(items.length, 1);
+  assert.equal(items[0].platform, "whatsapp");
 });
