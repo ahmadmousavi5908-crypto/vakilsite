@@ -345,7 +345,6 @@ export default async function Home() {
           </div>
           <div className="connection-actions">
             <a className="connection-primary" href="#contact"><span className="connection-icon"><LegalIcon name="mail" size={20} /></span><span><b>ثبت درخواست بررسی اولیه</b><small>فرم کوتاه و ساده، حدود یک دقیقه</small></span><strong>←</strong></a>
-            <a className="connection-whatsapp" href="#contact"><span className="whatsapp-mark"><LegalIcon name="whatsapp" size={20} /></span><span><b>شروع ارتباط و دریافت راهنمایی</b><small>ابتدا موضوع را ثبت کنید تا مسیر ارتباط مشخص شود</small></span><strong>←</strong></a>
           </div>
         </div>
       </section>
