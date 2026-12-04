@@ -12,12 +12,20 @@ const [html, app, worker, dock, contactDock] = await Promise.all([
 ]);
 
 test("offline service worker precaches every runtime dependency", () => {
-  for (const asset of ["index.html", "app.js", "search.mjs", "answer.mjs", "knowledge.json", "published-articles.json", "intake.html", "intake.js", "intake-core.mjs", "mavis-welcome-hero.webp"]) {
+  for (const asset of ["index.html", "app.js", "search.mjs", "answer.mjs", "knowledge.json", "intake.html", "intake.js", "intake-core.mjs", "mavis-welcome-hero.webp"]) {
     assert.ok(worker.includes("/mavis-offline/" + asset), "missing precache asset: " + asset);
   }
-  assert.ok(worker.includes("mavis-offline-v1.3.8-20261204"));
+  assert.ok(worker.includes("mavis-offline-v1.3.9-20261204"));
   assert.match(worker, /cache\.addAll\(ASSETS\)/);
+  assert.ok(!worker.includes("/mavis-offline/published-articles.json"), "optional article data must not delay offline shell installation");
   assert.match(worker, /self\.skipWaiting\(\)/);
+});
+
+test("starts service-worker installation before waiting for optional published articles", () => {
+  const searchReady = app.indexOf('$("submit").disabled=false');
+  const workerRegister = app.indexOf('navigator.serviceWorker.register("./sw.js"');
+  const articleWait = app.indexOf("await articlesPromise");
+  assert.ok(searchReady >= 0 && workerRegister > searchReady && articleWait > workerRegister);
 });
 
 test("offline readiness is not announced before service-worker activation", () => {
