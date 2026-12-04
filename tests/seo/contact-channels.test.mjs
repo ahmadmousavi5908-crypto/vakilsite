@@ -86,3 +86,13 @@ test("keeps multiple configured office phone numbers while deduplicating the pri
     "tel:+989388322230",
   ]);
 });
+
+
+test("normalizes raw Persian and Latin phone numbers entered in the admin contact manager", async () => {
+  const { normalizeIranianPhoneLink } = await import("../../src/lib/contact-channels.mjs");
+  assert.equal(normalizeIranianPhoneLink("09169165902"), "tel:+989169165902");
+  assert.equal(normalizeIranianPhoneLink("۰۹۱۶۹۱۶۵۹۰۲"), "tel:+989169165902");
+  assert.equal(normalizeIranianPhoneLink("+98 916 916 5902"), "tel:+989169165902");
+  assert.equal(normalizeIranianPhoneLink("tel:+989169165902"), "tel:+989169165902");
+  assert.equal(normalizeIranianPhoneLink("09123"), null);
+});
