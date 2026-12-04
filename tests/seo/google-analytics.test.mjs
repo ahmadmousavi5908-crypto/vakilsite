@@ -105,6 +105,8 @@ test("gates the GA4 component to production and instruments the request form", (
   assert.match(requestForm, /navigator\.share/);
   assert.match(requestForm, /AbortError/);
   assert.match(requestForm, /url: channel\.url/);
+  assert.match(requestForm, /request-channel-feedback/);
+  assert.doesNotMatch(requestForm, /window\.alert/);
   assert.ok(requestForm.includes('/^\\/services\\/[a-z0-9-]{1,100}$/'));
 });
 
