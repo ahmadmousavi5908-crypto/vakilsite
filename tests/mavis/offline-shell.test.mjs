@@ -104,7 +104,7 @@ test("MAVIS opens one local conversation with an embedded conditional intake", a
   assert.match(intake, /name="marketingConsent"/);
   assert.match(html, /id="contact-channels"/);
   assert.match(html, /انتخاب پیام‌رسان دفتر/);
-  assert.match(html, /پنجره اشتراک‌گذاری متن را باز می‌کنند/);
+  assert.match(html, /از پنجره اشتراک‌گذاری استفاده می‌کنند/);
   assert.ok(html.indexOf('id="contact-channels"') < html.indexOf('id="preview"'));
   assert.match(intake, /id="copy-open"/);
   assert.match(intake, /id="contact-channels"/);
