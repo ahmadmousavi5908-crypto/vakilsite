@@ -3,15 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { getLeadMethodFromHref, trackLeadContact } from "../lib/google-analytics.mjs";
 
-const fallback = [
-  { platform: "phone", label: "تماس اول · 0916 916 5902", url: "tel:09169165902", link_type: "contact" },
-  { platform: "phone", label: "تماس دوم · 0938 832 2230", url: "tel:09388322230", link_type: "contact" },
-  { platform: "whatsapp", label: "واتساپ دفتر", url: "https://wa.me/989169165902", link_type: "contact" },
-];
-
 const initials = {
-  bale: "ب",
-  rubika: "ر",
   eitaa: "ا",
   soroush: "س",
   linkedin: "in",
@@ -30,6 +22,14 @@ function PlatformIcon({ platform }) {
     strokeLinejoin: "round",
     "aria-hidden": true,
   };
+
+  if (platform === "bale") {
+    return <svg {...common}><path d="M20 11a8 8 0 0 1-8 8H5l1.2-3.1A8 8 0 1 1 20 11Z" /><text x="12" y="15.7" textAnchor="middle" fontSize="9" fontWeight="800" fill="currentColor" stroke="none">ب</text></svg>;
+  }
+
+  if (platform === "rubika") {
+    return <svg {...common}><path d="M12 2.75 20 7.35v9.3L12 21.25 4 16.65v-9.3L12 2.75Z" /><path d="m4 7.35 8 4.65 8-4.65M12 12v9.25M8 5.05l8 4.6" /></svg>;
+  }
 
   if (platform === "phone") {
     return <svg {...common}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.63 2.62a2 2 0 0 1-.45 2.11L8 9.73a16 16 0 0 0 6 6l1.28-1.29a2 2 0 0 1 2.11-.45c.84.3 1.72.51 2.62.63A2 2 0 0 1 22 16.92Z" /></svg>;
@@ -111,7 +111,7 @@ const panelStyle = {
 
 export default function SocialContactDock() {
   const [open, setOpen] = useState(false);
-  const [links, setLinks] = useState(fallback);
+  const [links, setLinks] = useState([]);
   const rootRef = useRef(null);
 
   useEffect(() => {
@@ -146,10 +146,7 @@ export default function SocialContactDock() {
     setOpen(!open);
   }
 
-  const items = [...links];
-  for (const item of fallback) {
-    if (!items.some((entry) => entry.url === item.url)) items.push(item);
-  }
+  const items = links;
   const contactItems = items.filter((item) => item.link_type !== "social" && item.url);
   const socialItems = items.filter((item) => item.link_type === "social" && item.url);
 
