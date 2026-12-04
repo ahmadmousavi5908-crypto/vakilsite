@@ -11,6 +11,13 @@ const [html, app, worker, dock, contactDock] = await Promise.all([
   readFile(new URL("../../src/components/SocialContactDock.jsx", import.meta.url), "utf8"),
 ]);
 
+test("includes MAVIS in mobile and desktop Lighthouse performance coverage", async () => {
+  for (const filename of [".lighthouserc.mobile.json", ".lighthouserc.desktop.json"]) {
+    const config = JSON.parse(await readFile(new URL("../../" + filename, import.meta.url), "utf8"));
+    assert.ok(config.ci.collect.url.includes("https://vakilahmadmousavi.ir/mavis-offline/index.html"), filename);
+  }
+});
+
 test("offline service worker precaches every runtime dependency", () => {
   for (const asset of ["index.html", "app.js", "search.mjs", "answer.mjs", "knowledge.json", "intake.html", "intake.js", "intake-core.mjs", "mavis-welcome-hero.webp"]) {
     assert.ok(worker.includes("/mavis-offline/" + asset), "missing precache asset: " + asset);
