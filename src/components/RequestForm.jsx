@@ -48,8 +48,9 @@ export default function RequestForm({ services }) {
       .then((response) => response.ok ? response.json() : Promise.reject())
       .then((data) => {
         if (!Array.isArray(data.channels)) return;
-        setChannels(data.channels);
-        setSelectedChannel((current) => data.channels.some((channel) => channel.platform === current) ? current : data.channels[0]?.platform || "");
+        const requestChannels = data.channels.filter((channel) => channel?.platform !== "phone");
+        setChannels(requestChannels);
+        setSelectedChannel((current) => requestChannels.some((channel) => channel.platform === current) ? current : requestChannels[0]?.platform || "");
       }).catch(() => {});
 
     const params = new URLSearchParams(window.location.search);
