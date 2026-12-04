@@ -410,10 +410,13 @@ copyOpenButton?.addEventListener("click", async () => {
     return;
   }
 
-  // Open the admin-managed profile directly; copy the message for manual pasting.
+  // Start the clipboard write within the user gesture, then open the admin-managed profile.
+  let copyPromise;
+  try { copyPromise = navigator.clipboard?.writeText(message); } catch {}
   window.open(destination.toString(), "_blank", "noopener,noreferrer");
   try {
-    await navigator.clipboard.writeText(message);
+    if (!copyPromise) throw new Error("Clipboard unavailable");
+    await copyPromise;
     status.textContent = "صفحه " + CHANNEL_LABELS[channel.platform] + " باز شد و متن درخواست کپی شد؛ آن را در گفت‌وگو جای‌گذاری و خودتان ارسال کنید.";
   } catch {
     messagePreview.focus();
