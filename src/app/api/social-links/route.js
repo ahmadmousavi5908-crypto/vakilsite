@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { createClient } from "../../../lib/supabase/server";
-import { getInMemoryCachedValue } from "../../../lib/cache/in-memory-cache.mjs";
 import { buildPublicContactChannels } from "../../../lib/contact-channels.mjs";
 
 export const dynamic = "force-dynamic";
@@ -25,12 +24,7 @@ async function loadPublicSocialLinks() {
 
 export async function GET() {
   try {
-    const links = await getInMemoryCachedValue(
-      "public:social-links:v2",
-      loadPublicSocialLinks,
-      { ttlMs: 60_000, staleIfErrorMs: 300_000 },
-    );
-
+    const links = await loadPublicSocialLinks();
     return NextResponse.json(links, { headers: responseHeaders });
   } catch {
     return NextResponse.json({ links: [], channels: [] }, {
