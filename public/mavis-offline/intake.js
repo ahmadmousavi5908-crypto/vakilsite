@@ -33,8 +33,42 @@ const topicLabels = Object.fromEntries(
 );
 
 const CHANNEL_LABELS = { whatsapp: "واتساپ", bale: "بله", rubika: "روبیکا" };
-const CHANNEL_MARKS = { whatsapp: "☎", bale: "ب", rubika: "ر" };
-const CHANNEL_DESCRIPTIONS = { whatsapp: "گفت‌وگوی مستقیم", bale: "اشتراک‌گذاری متن درخواست", rubika: "اشتراک‌گذاری متن درخواست" };
+const CHANNEL_DESCRIPTIONS = { whatsapp: "گفت‌وگوی مستقیم", bale: "کپی متن و بازکردن صفحه بله", rubika: "کپی متن و بازکردن صفحه روبیکا" };
+
+function createChannelIcon(platform) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", "22");
+  svg.setAttribute("height", "22");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.8");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  const paths = platform === "rubika"
+    ? ["M12 2.75 20 7.35v9.3L12 21.25 4 16.65v-9.3L12 2.75Z", "m4 7.35 8 4.65 8-4.65M12 12v9.25M8 5.05l8 4.6"]
+    : ["M20 11a8 8 0 0 1-8 8H5l1.2-3.1A8 8 0 1 1 20 11Z"];
+  for (const d of paths) {
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", d);
+    svg.append(path);
+  }
+  if (platform === "bale") {
+    const letter = document.createElementNS(ns, "text");
+    letter.setAttribute("x", "12");
+    letter.setAttribute("y", "15.7");
+    letter.setAttribute("text-anchor", "middle");
+    letter.setAttribute("font-size", "9");
+    letter.setAttribute("font-weight", "800");
+    letter.setAttribute("fill", "currentColor");
+    letter.setAttribute("stroke", "none");
+    letter.textContent = "ب";
+    svg.append(letter);
+  }
+  return svg;
+}
 
 function validatePublicChannel(channel) {
   if (!channel || !["whatsapp", "bale", "rubika"].includes(channel.platform)) return null;
@@ -64,7 +98,8 @@ function renderContactChannels() {
     const mark = document.createElement("span");
     mark.className = "contact-channel-mark contact-channel-mark-" + channel.platform;
     mark.setAttribute("aria-hidden", "true");
-    mark.textContent = CHANNEL_MARKS[channel.platform];
+    if (channel.platform === "whatsapp") mark.textContent = "☎";
+    else mark.append(createChannelIcon(channel.platform));
     const copy = document.createElement("span");
     copy.className = "contact-channel-copy";
     const title = document.createElement("strong");
@@ -92,7 +127,7 @@ function updateCopyOpenLabel() {
     option.classList.toggle("is-selected", Boolean(input?.checked));
   });
   const selected = contactChannelPicker?.querySelector('input[name="contactChannel"]:checked');
-  copyOpenButton.textContent = selected ? (selected.value === "whatsapp" ? "بازکردن واتساپ با متن آماده" : "اشتراک‌گذاری متن در " + CHANNEL_LABELS[selected.value]) : "راه پیام‌رسان در دسترس نیست";
+  copyOpenButton.textContent = selected ? (selected.value === "whatsapp" ? "بازکردن واتساپ با متن آماده" : "کپی متن و بازکردن " + CHANNEL_LABELS[selected.value]) : "راه پیام‌رسان در دسترس نیست";
 }
 
 async function loadPublicContactChannels() {
@@ -375,28 +410,15 @@ copyOpenButton?.addEventListener("click", async () => {
     return;
   }
 
-  const shareText = message;
-  if (typeof navigator.share === "function") {
-    try {
-      await navigator.share({ title: "درخواست بررسی اولیه حقوقی", text: shareText, url: channel.url });
-      status.textContent = "پنجره اشتراک‌گذاری باز شد؛ پیام‌رسان موردنظر را انتخاب و ارسال نهایی را خودتان انجام دهید.";
-      return;
-    } catch (error) {
-      if (error?.name === "AbortError") {
-        status.textContent = "اشتراک‌گذاری لغو شد؛ متن درخواست همچنان در پیش‌نمایش باقی است.";
-        return;
-      }
-    }
-  }
-
+  // Open the admin-managed profile directly; copy the message for manual pasting.
   window.open(destination.toString(), "_blank", "noopener,noreferrer");
   try {
-    await navigator.clipboard.writeText(shareText);
-    status.textContent = "صفحه " + CHANNEL_LABELS[channel.platform] + " باز شد و متن کامل کپی شد؛ آن را در گفت‌وگو جای‌گذاری و ارسال کنید.";
+    await navigator.clipboard.writeText(message);
+    status.textContent = "صفحه " + CHANNEL_LABELS[channel.platform] + " باز شد و متن درخواست کپی شد؛ آن را در گفت‌وگو جای‌گذاری و خودتان ارسال کنید.";
   } catch {
     messagePreview.focus();
     messagePreview.select();
-    status.textContent = "صفحه " + CHANNEL_LABELS[channel.platform] + " باز شد؛ متن را از پیش‌نمایش انتخاب و کپی کنید.";
+    status.textContent = "صفحه " + CHANNEL_LABELS[channel.platform] + " باز شد؛ متن انتخاب شد تا آن را دستی کپی و در گفت‌وگو جای‌گذاری کنید.";
   }
 });
 
