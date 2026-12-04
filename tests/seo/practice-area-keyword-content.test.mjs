@@ -367,3 +367,33 @@ function expectedSpecialistSuperlative(slug) {
     "legal-consultation": "متخصص‌ترین وکیل حقوقی اهواز"
   }[slug];
 }
+
+
+test("publishes question-led best-lawyer selection guidance with professional and specialist query variants", () => {
+  const topicBySlug = {
+  "family-law": "خانواده",
+  "criminal-law": "کیفری",
+  "property-law": "ملکی",
+  "contracts-and-obligations": "قرارداد",
+  "claims-and-enforcement": "چک",
+  "registration-law": "ثبتی",
+  "labor-social-security": "کار",
+  "administrative-law": "اداری",
+  "tax-law": "مالیاتی",
+  "insurance-liability": "بیمه",
+  "commercial-law": "تجاری",
+  "inheritance-estate": "ارث",
+  "legal-consultation": "حقوقی"
+};
+  for (const [slug, topic] of Object.entries(topicBySlug)) {
+    const area = practiceAreas.find((item) => item.slug === slug);
+    assert.ok(area, `Missing service page for ${slug}`);
+    const faq = area.faqs.find((item) => item.question.includes(`بهترین وکیل ${topic} اهواز`));
+    assert.ok(faq, `Missing best-lawyer selection FAQ for ${slug}`);
+    assert.ok(faq.answer.includes(`متخصص‌ترین وکیل ${topic} اهواز`), `Missing specialist query variant for ${slug}`);
+    assert.ok(faq.answer.includes(`حرفه‌ای‌ترین وکیل ${topic} اهواز`), `Missing professional query variant for ${slug}`);
+    assert.ok(faq.answer.includes("اعتبار پروانه"));
+    assert.ok(faq.answer.includes("تضمین نمی‌کند"));
+    assert.doesNotMatch(faq.answer, /من بهترین وکیل|برترین وکیل اهواز هستم|تضمین برد/);
+  }
+});
