@@ -110,7 +110,7 @@ test("MAVIS opens one local conversation with an embedded conditional intake", a
   assert.match(intake, /id="contact-channels"/);
   assert.match(intake, /انتخاب پیام‌رسان دفتر/);
   assert.match(intake, /پنجره اشتراک‌گذاری استفاده می‌کنند/);
-  assert.match(intake, /navigator\\.share/);
+  assert.ok(intake.includes("navigator.share"));
   assert.match(intake, /هیچ پیامی بدون اقدام نهایی شما ارسال نمی‌شود/);
   assert.match(intake, /data-step-panel="1"/);
   assert.match(intake, /data-step-panel="4"/);
