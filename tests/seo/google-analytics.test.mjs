@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getGoogleAnalyticsMeasurementId, getLeadMethodFromHref, isProductionAnalyticsHost, trackLeadContact, trackRequestPrepared } from "../../src/lib/google-analytics.mjs";
+import { getContactClickSource, getGoogleAnalyticsMeasurementId, getLeadMethodFromHref, isProductionAnalyticsHost, trackLeadContact, trackRequestPrepared } from "../../src/lib/google-analytics.mjs";
 import { readFileSync } from "node:fs";
 
 const analyticsComponent = readFileSync(new URL("../../src/components/GoogleAnalytics.jsx", import.meta.url), "utf8");
@@ -33,6 +33,22 @@ test("ignores unrelated, unsafe, and oversized links", () => {
   assert.equal(getLeadMethodFromHref("x".repeat(2049)), null);
   assert.equal(getLeadMethodFromHref(null), null);
 });
+test("classifies contact click sources without inspecting link destinations", () => {
+  const cases = [
+    [".site-contact-launcher", "floating_dock"],
+    [".footer-channel-groups", "footer"],
+    [".social-hub", "social_hub"],
+  ];
+
+  for (const [selector, expected] of cases) {
+    const anchor = { closest: (candidate) => candidate === selector ? {} : null };
+    assert.equal(getContactClickSource(anchor), expected);
+  }
+
+  assert.equal(getContactClickSource({ closest: () => null }), "link");
+  assert.equal(getContactClickSource(null), "link");
+});
+
 test("allows analytics only on the canonical production host", () => {
   assert.equal(isProductionAnalyticsHost("vakilahmadmousavi.ir"), true);
   assert.equal(isProductionAnalyticsHost("WWW.VAKILAHMADMousavi.IR"), true);
@@ -56,12 +72,18 @@ test("tracks direct contact and request-form WhatsApp intent with a clear source
     assert.equal(trackLeadContact("phone", "/services/property-law", "link"), true);
     assert.equal(trackLeadContact("bale", "/contact", "request_form"), true);
     assert.equal(trackLeadContact("rubika", "/contact", "request_form"), true);
+    assert.equal(trackLeadContact("phone", "/contact", "footer"), true);
+    assert.equal(trackLeadContact("whatsapp", "/contact", "social_hub"), true);
+    assert.equal(trackLeadContact("bale", "/contact", "floating_dock"), true);
     assert.equal(trackRequestPrepared("/contact", "bale"), true);
     assert.deepEqual(calls, [
       ["event", "contact_click", { method: "whatsapp", page_path: "/", source: "request_form" }],
       ["event", "contact_click", { method: "phone", page_path: "/services/property-law", source: "link" }],
       ["event", "contact_click", { method: "bale", page_path: "/contact", source: "request_form" }],
       ["event", "contact_click", { method: "rubika", page_path: "/contact", source: "request_form" }],
+      ["event", "contact_click", { method: "phone", page_path: "/contact", source: "footer" }],
+      ["event", "contact_click", { method: "whatsapp", page_path: "/contact", source: "social_hub" }],
+      ["event", "contact_click", { method: "bale", page_path: "/contact", source: "floating_dock" }],
       ["event", "request_prepared", { method: "bale", page_path: "/contact", source: "request_form" }],
     ]);
     assert.equal(trackLeadContact("unknown", "/", "link"), false);
@@ -84,7 +106,8 @@ test("does not track when the GA4 runtime is unavailable", () => {
 test("tracks phone, email, and WhatsApp actions from the global contact dock", () => {
   const contactDock = readFileSync(new URL("../../src/components/SocialContactDock.jsx", import.meta.url), "utf8");
   assert.match(contactDock, /getLeadMethodFromHref, trackLeadContact/);
-  assert.match(contactDock, /trackLeadContact\(method, window\.location\.pathname, "link"\)/);
+  assert.doesNotMatch(contactDock, /trackLeadContact|getLeadMethodFromHref/);
+  assert.match(analyticsComponent, /trackLeadContact\(method, window\.location\.pathname, getContactClickSource\(anchor\)\)/);
 });
 
 test("gates the GA4 component to production and instruments the request form", () => {
