@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { trackLeadContact, trackRequestPrepared } from "../lib/google-analytics.mjs";
+import { trackGenerateLead, trackLeadContact, trackRequestPrepared } from "../lib/google-analytics.mjs";
 
 const CHANNEL_LABELS = { whatsapp: "واتساپ", bale: "بله", rubika: "روبیکا" };
 const CHANNEL_MARKS = { whatsapp: "W", bale: "ب", rubika: "ر" };
@@ -12,6 +12,13 @@ export default function RequestForm({ services }) {
   const [details, setDetails] = useState("");
   const [channels, setChannels] = useState([]);
   const [selectedChannel, setSelectedChannel] = useState("whatsapp");
+  const [callbackName, setCallbackName] = useState("");
+  const [callbackPhone, setCallbackPhone] = useState("");
+  const [callbackConsent, setCallbackConsent] = useState(false);
+  const [callbackWebsite, setCallbackWebsite] = useState("");
+  const [callbackStartedAt] = useState(() => Date.now());
+  const [callbackBusy, setCallbackBusy] = useState(false);
+  const [callbackStatus, setCallbackStatus] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -75,6 +82,48 @@ export default function RequestForm({ services }) {
     if (channel.platform !== "whatsapp") {
       if (navigator.clipboard?.writeText) navigator.clipboard.writeText(message).then(() => window.alert("متن درخواست کپی شد؛ آن را در گفت‌وگوی " + CHANNEL_LABELS[channel.platform] + " جای‌گذاری و ارسال کنید.")).catch(() => window.prompt("متن درخواست را کپی کنید:", message));
       else window.prompt("متن درخواست را کپی کنید:", message);
+    }
+  }
+
+  async function submitCallbackRequest() {
+    if (!callbackConsent) {
+      setCallbackStatus("برای ثبت درخواست تماس، رضایت خود را تأیید کنید.");
+      return;
+    }
+    if (topic === "موضوع پرونده را انتخاب کنید") {
+      setCallbackStatus("ابتدا موضوع درخواست را انتخاب کنید.");
+      return;
+    }
+    setCallbackBusy(true);
+    setCallbackStatus("");
+    try {
+      const response = await fetch("/api/consultation-leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: callbackName,
+          phone: callbackPhone,
+          city,
+          practiceArea: topic,
+          sourcePath: window.location.pathname,
+          preferredChannel: ["whatsapp", "bale", "rubika"].includes(selectedChannel) ? selectedChannel : "whatsapp",
+          consent: callbackConsent,
+          website: callbackWebsite,
+          startedAt: callbackStartedAt,
+        }),
+      });
+      if (!response.ok) throw new Error(response.status === 429 ? "rate_limited" : "unavailable");
+      trackGenerateLead(window.location.pathname, "callback_form");
+      setCallbackName("");
+      setCallbackPhone("");
+      setCallbackConsent(false);
+      setCallbackStatus("درخواست تماس شما با موفقیت ثبت شد. دفتر برای هماهنگی مشاوره با شما تماس می‌گیرد.");
+    } catch (error) {
+      setCallbackStatus(error.message === "rate_limited"
+        ? "تعداد درخواست‌های پیاپی زیاد است؛ کمی بعد دوباره تلاش کنید."
+        : "ثبت درخواست انجام نشد. می‌توانید از پیام‌رسان انتخابی استفاده کنید.");
+    } finally {
+      setCallbackBusy(false);
     }
   }
 
