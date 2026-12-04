@@ -83,8 +83,8 @@ test("MAVIS opens one local conversation with an embedded conditional intake", a
   assert.match(html, /دستیار هوشمند موسوی/);
   assert.match(html, /پرسش حقوقی‌تان را همین‌جا مطرح کنید/);
   assert.match(html, /ارتباط مستقیم با دفتر وکیل موسوی/);
-  assert.match(html, /برای پیگیری، هماهنگی یا ارتباط با دفتر، از طریق واتساپ پیام بفرستید/);
-  assert.match(html, /پیام به واتساپ دفتر/);
+  assert.match(html, /از طریق پیام‌رسان ثبت‌شده در پنل مدیریت دفتر ارتباط بگیرید/);
+  assert.match(app, /پیام به واتساپ دفتر/);
   assert.match(html, /id="mavis-office-contact"[^>]*href="\/#contact"/);
   assert.doesNotMatch(html, /href="https:\/\/wa\.me\/989169165902"/);
   assert.match(app, /fetch\("\/api\/social-links"/);
