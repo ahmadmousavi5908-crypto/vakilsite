@@ -8,6 +8,23 @@ export function normalizeIranianWhatsAppNumber(value) {
   return /^989\d{9}$/.test(digits) ? digits : null;
 }
 
+export function normalizeIranianPhoneLink(value) {
+  let digits = String(value ?? "").replace(/[۰-۹٠-٩]/g, (digit) => DIGIT_MAP[digit]).replace(/\D/g, "");
+  if (digits.startsWith("0098")) digits = digits.slice(2);
+  if (digits.startsWith("0")) digits = "98" + digits.slice(1);
+  if (/^9\d{8,9}$/.test(digits)) digits = "98" + digits;
+  return /^98[1-9]\d{8,9}$/.test(digits) ? "tel:+" + digits : null;
+}
+
+function formatIranianPhoneLinkLabel(url) {
+  const digits = String(url || "").replace(/\D/g, "");
+  if (!digits.startsWith("98")) return "تماس با دفتر";
+  const national = digits.slice(2);
+  if (national.length === 10) return "+98 " + national.slice(0, 3) + " " + national.slice(3, 6) + " " + national.slice(6);
+  if (national.length === 9) return "+98 " + national.slice(0, 2) + " " + national.slice(2, 5) + " " + national.slice(5);
+  return "+98 " + national;
+}
+
 function safeProfileUrl(platform, value) {
   if (typeof value !== "string" || value.length > 500) return null;
   try {
@@ -20,12 +37,10 @@ function safeProfileUrl(platform, value) {
 
 export function buildPublicContactChannels({ phone, links = [] } = {}) {
   const channels = [];
+  const phoneUrl = normalizeIranianPhoneLink(phone);
+  if (phoneUrl) channels.push({ platform: "phone", label: "تماس با دفتر: " + formatIranianPhoneLinkLabel(phoneUrl), url: phoneUrl });
   const number = normalizeIranianWhatsAppNumber(phone);
-  if (number) {
-    const phoneLabel = "+98 " + number.slice(2, 5) + " " + number.slice(5, 8) + " " + number.slice(8);
-    channels.push({ platform: "phone", label: "تماس با دفتر: " + phoneLabel, url: "tel:+" + number });
-    channels.push({ platform: "whatsapp", label: "واتساپ دفتر", url: "https://wa.me/" + number });
-  }
+  if (number) channels.push({ platform: "whatsapp", label: "واتساپ دفتر", url: "https://wa.me/" + number });
   for (const platform of ["bale", "rubika"]) {
     const item = links.find((entry) => entry && entry.platform === platform && entry.link_type === "contact" && entry.is_active !== false);
     const url = item ? safeProfileUrl(platform, item.url) : null;
@@ -51,8 +66,7 @@ export function buildPublicDockContactItems({ links = [], channels = [] } = {}) 
   const additionalContacts = links.flatMap((item) => {
     if (!item || item.link_type === "social" || !item.url) return [];
     if (item.platform === "phone") {
-      const number = normalizeIranianWhatsAppNumber(item.url);
-      const url = number ? "tel:+" + number : null;
+      const url = normalizeIranianPhoneLink(item.url);
       return url && !managedUrls.has(url) ? [{ ...item, url }] : [];
     }
     return managedPlatforms.has(item.platform) ? [] : [item];
