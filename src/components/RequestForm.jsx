@@ -94,6 +94,7 @@ export default function RequestForm({ services }) {
 
   const selected = channels.find((channel) => channel.platform === selectedChannel);
   const channelLabel = selected ? CHANNEL_LABELS[selected.platform] : "پیام‌رسان انتخابی";
+  const channelActionLabel = selected?.platform === "whatsapp" ? "بازکردن واتساپ با متن آماده" : selected ? "اشتراک‌گذاری درخواست با " + channelLabel : "انتخاب پیام‌رسان";
   return (
     <form className="request-form" onSubmit={prepareRequest}>
       <div className="form-heading"><span>فرم درخواست اولیه</span><small>حدود ۱ دقیقه</small></div>
@@ -121,10 +122,10 @@ export default function RequestForm({ services }) {
               </label>
             ))}
           </div>
-          <small className="request-channel-note">واتساپ متن را مستقیم در گفت‌وگو آماده می‌کند؛ برای بله و روبیکا از اشتراک‌گذاری گوشی یا کپی متن استفاده می‌شود.</small>
+          <small className="request-channel-note">واتساپ متن را مستقیم آماده می‌کند. در بله و روبیکا، گوشی‌های پشتیبان پنجره اشتراک‌گذاری متن را باز می‌کنند؛ در غیر این صورت متن کپی می‌شود. انتخاب گیرنده و ارسال نهایی با شماست.</small>
         </fieldset>
       )}
-      <button className="btn btn-submit" type="submit">آماده‌سازی درخواست در {channelLabel} <span>←</span></button>
+      <button className="btn btn-submit" type="submit">{channelActionLabel} <span>←</span></button>
       <small className="form-hint">هیچ پیامی خودکار ارسال نمی‌شود. اطلاعات محرمانه یا مدارک پرونده را در این فرم وارد نکنید.</small>
     </form>
   );
