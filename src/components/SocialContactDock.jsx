@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { getLeadMethodFromHref, trackLeadContact } from "../lib/google-analytics.mjs";
 import { buildPublicDockContactItems } from "../lib/contact-channels.mjs";
+import { loadPublicSocialLinks } from "../lib/public-social-links-client.mjs";
 
 const initials = {
   eitaa: "ا",
@@ -118,8 +119,7 @@ export default function SocialContactDock() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/social-links")
-      .then((response) => response.ok ? response.json() : Promise.reject())
+    loadPublicSocialLinks()
       .then((data) => {
         if (!active) return;
         if (Array.isArray(data.links)) setLinks(data.links);
