@@ -15,7 +15,7 @@ test("offline service worker precaches every runtime dependency", () => {
   for (const asset of ["index.html", "app.js", "search.mjs", "answer.mjs", "knowledge.json", "published-articles.json", "intake.html", "intake.js", "intake-core.mjs", "mavis-welcome-hero.webp"]) {
     assert.ok(worker.includes("/mavis-offline/" + asset), "missing precache asset: " + asset);
   }
-  assert.ok(worker.includes("mavis-offline-v1.3.7-20261204"));
+  assert.ok(worker.includes("mavis-offline-v1.3.8-20261204"));
   assert.match(worker, /cache\.addAll\(ASSETS\)/);
   assert.match(worker, /self\.skipWaiting\(\)/);
 });
@@ -85,7 +85,9 @@ test("MAVIS opens one local conversation with an embedded conditional intake", a
   assert.match(html, /ارتباط مستقیم با دفتر وکیل موسوی/);
   assert.match(html, /برای پیگیری، هماهنگی یا ارتباط با دفتر، از طریق واتساپ پیام بفرستید/);
   assert.match(html, /پیام به واتساپ دفتر/);
-  assert.match(html, /href="https:\/\/wa\.me\/989169165902"/);
+  assert.match(html, /id="mavis-office-contact"[^>]*href="\/#contact"/);
+  assert.doesNotMatch(html, /href="https:\/\/wa\.me\/989169165902"/);
+  assert.match(app, /fetch\("\/api\/social-links"/);
   assert.ok(html.indexOf('class="welcome-portrait"') < html.indexOf('class="welcome-copy"'));
   assert.doesNotMatch(html, /class="statusbar"|id="bundle-status"/);
   assert.match(app, /const section=\$\("intake-section"\)/);
@@ -104,14 +106,14 @@ test("MAVIS opens one local conversation with an embedded conditional intake", a
   assert.match(intake, /name="marketingConsent"/);
   assert.match(html, /id="contact-channels"/);
   assert.match(html, /انتخاب پیام‌رسان دفتر/);
-  assert.match(html, /از پنجره اشتراک‌گذاری استفاده می‌کنند/);
+  assert.match(html, /متن کپی و صفحه پیام‌رسان باز می‌شود/);
   assert.ok(html.indexOf('id="contact-channels"') < html.indexOf('id="preview"'));
   assert.match(intake, /id="copy-open"/);
   assert.match(intake, /id="contact-channels"/);
   assert.match(intake, /انتخاب پیام‌رسان دفتر/);
-  assert.match(intake, /پنجره اشتراک‌گذاری استفاده می‌کنند/);
+  assert.match(intake, /متن کپی و صفحه پیام‌رسان باز می‌شود/);
   const intakeScript = await readFile(new URL("intake.js", root), "utf8");
-  assert.ok(intakeScript.includes("navigator.share"));
+  assert.ok(!intakeScript.includes("navigator.share"));
   assert.match(intake, /هیچ پیامی بدون اقدام نهایی شما ارسال نمی‌شود/);
   assert.match(intake, /data-step-panel="1"/);
   assert.match(intake, /data-step-panel="4"/);
