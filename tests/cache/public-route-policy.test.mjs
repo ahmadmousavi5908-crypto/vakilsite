@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { isCacheablePublicImage, isCacheablePublicPage } from "../../src/lib/cache/public-route-policy.mjs";
+import { isCacheableMavisAsset, isCacheablePublicImage, isCacheablePublicPage } from "../../src/lib/cache/public-route-policy.mjs";
 
 const publicPaths = [
   "/",
@@ -145,4 +145,33 @@ test("keeps all public cache smoke invocations inside the deployment run block",
   for (const line of calls) {
     assert.match(line, /^ {10}verify_edge_hit /);
   }
+});
+
+
+test("caches only the allowlisted public MAVIS offline assets at the edge", () => {
+  for (const path of [
+    "/mavis-offline/index.html",
+    "/mavis-offline/app.js",
+    "/mavis-offline/search.mjs",
+    "/mavis-offline/answer.mjs",
+    "/mavis-offline/knowledge.json",
+    "/mavis-offline/published-articles.json",
+    "/mavis-offline/intake.html",
+    "/mavis-offline/intake.js",
+    "/mavis-offline/intake-core.mjs",
+    "/mavis-offline/mavis-welcome-hero.webp",
+  ]) assert.equal(isCacheableMavisAsset(createRequest(path)), true, path);
+  for (const path of ["/mavis-offline/private.json", "/api/social-links", "/mavis-offline/"]) {
+    assert.equal(isCacheableMavisAsset(createRequest(path)), false, path);
+  }
+  assert.equal(isCacheableMavisAsset(createRequest("/mavis-offline/index.html", { method: "POST" })), false);
+  assert.equal(isCacheableMavisAsset(createRequest("/mavis-offline/index.html", { headers: { Authorization: "Bearer token" } })), false);
+  assert.equal(isCacheableMavisAsset(createRequest("/mavis-offline/index.html", { headers: { RSC: "1" } })), false);
+});
+
+test("routes allowlisted MAVIS assets through a short edge cache without caching dynamic APIs", () => {
+  const worker = readFileSync(new URL("../../custom-worker.js", import.meta.url), "utf8");
+  assert.ok(worker.includes("if (isCacheableMavisAsset(request))"));
+  assert.ok(worker.includes("s-maxage=300, stale-while-revalidate=3600"));
+  assert.ok(worker.includes('cache: "no-store"'));
 });

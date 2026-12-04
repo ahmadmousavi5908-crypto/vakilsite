@@ -11,13 +11,30 @@ const [html, app, worker, dock, contactDock] = await Promise.all([
   readFile(new URL("../../src/components/SocialContactDock.jsx", import.meta.url), "utf8"),
 ]);
 
+test("includes MAVIS in mobile and desktop Lighthouse performance coverage", async () => {
+  for (const filename of [".lighthouserc.mobile.json", ".lighthouserc.desktop.json"]) {
+    const config = JSON.parse(await readFile(new URL("../../" + filename, import.meta.url), "utf8"));
+    assert.ok(config.ci.collect.url.includes("https://vakilahmadmousavi.ir/mavis-offline/index.html"), filename);
+  }
+});
+
 test("offline service worker precaches every runtime dependency", () => {
-  for (const asset of ["index.html", "app.js", "search.mjs", "answer.mjs", "knowledge.json", "published-articles.json", "intake.html", "intake.js", "intake-core.mjs", "mavis-welcome-hero.webp"]) {
+  for (const asset of ["index.html", "app.js", "search.mjs", "answer.mjs", "knowledge.json", "intake.html", "intake.js", "intake-core.mjs", "mavis-welcome-hero.webp"]) {
     assert.ok(worker.includes("/mavis-offline/" + asset), "missing precache asset: " + asset);
   }
-  assert.ok(worker.includes("mavis-offline-v1.3.8-20261204"));
+  assert.ok(worker.includes("mavis-offline-v1.3.9-20261204"));
   assert.match(worker, /cache\.addAll\(ASSETS\)/);
+  assert.ok(!worker.includes("/mavis-offline/published-articles.json"), "optional article data must not delay offline shell installation");
   assert.match(worker, /self\.skipWaiting\(\)/);
+});
+
+test("starts service-worker installation before waiting for optional published articles", () => {
+  const searchReady = app.indexOf('$("submit").disabled=false');
+  const workerRegister = app.indexOf('navigator.serviceWorker.register("./sw.js"');
+  const articleWait = app.indexOf("await articlesPromise");
+  assert.ok(searchReady >= 0 && workerRegister > searchReady && articleWait > workerRegister);
+  assert.match(app, /let offlineCacheState="pending";function updateCacheStatus\(state\)\{offlineCacheState=state;/);
+  assert.match(app, /updateCacheStatus\(offlineCacheState\)/);
 });
 
 test("offline readiness is not announced before service-worker activation", () => {

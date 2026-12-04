@@ -1,6 +1,6 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
 import { default as handler } from "./.open-next/worker.js";
-import { isCacheablePublicImage, isCacheablePublicPage } from "./src/lib/cache/public-route-policy.mjs";
+import { isCacheableMavisAsset, isCacheablePublicImage, isCacheablePublicPage } from "./src/lib/cache/public-route-policy.mjs";
 import { withPublicImageCacheHeaders } from "./src/lib/cache/optimized-image-headers.mjs";
 
 const CANONICAL_HOST = "vakilahmadmousavi.ir";
@@ -79,6 +79,15 @@ export default {
       });
     }
 
+
+    if (isCacheableMavisAsset(request)) {
+      // Public offline-first MAVIS assets are safe to share at the edge; keep the CDN TTL short for prompt releases.
+      return app.fetch(request, {
+        cf: {
+          cacheControl: "public, max-age=0, s-maxage=300, stale-while-revalidate=3600",
+        },
+      });
+    }
 
     if (isCacheablePublicImage(request)) {
       // The optimizer only reads public local images. Workers Cache honors the

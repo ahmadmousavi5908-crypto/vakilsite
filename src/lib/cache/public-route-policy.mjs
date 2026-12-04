@@ -67,3 +67,27 @@ export function isCacheablePublicImage(request) {
 
   return true;
 }
+
+const CACHEABLE_MAVIS_ASSETS = new Set([
+  "/mavis-offline/index.html",
+  "/mavis-offline/app.js",
+  "/mavis-offline/search.mjs",
+  "/mavis-offline/answer.mjs",
+  "/mavis-offline/knowledge.json",
+  "/mavis-offline/published-articles.json",
+  "/mavis-offline/intake.html",
+  "/mavis-offline/intake.js",
+  "/mavis-offline/intake-core.mjs",
+  "/mavis-offline/mavis-welcome-hero.webp",
+]);
+
+export function isCacheableMavisAsset(request) {
+  if (!request || request.method !== "GET" || !request.headers) return false;
+  if (request.headers.has("Authorization")) return false;
+  if (
+    request.headers.get("RSC") === "1" ||
+    request.headers.has("Next-Router-Prefetch") ||
+    request.headers.has("Next-Router-Segment-Prefetch")
+  ) return false;
+  return CACHEABLE_MAVIS_ASSETS.has(new URL(request.url).pathname);
+}
