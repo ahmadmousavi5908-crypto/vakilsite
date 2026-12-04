@@ -414,7 +414,7 @@ function copyMessage() {
 }
 
 document.getElementById("copy-only").addEventListener("click", copyMessage);
-copyOpenButton?.addEventListener("click", () => {
+copyOpenButton?.addEventListener("click", async () => {
   const message = messagePreview.value;
   const selected = contactChannelPicker?.querySelector('input[name="contactChannel"]:checked');
   const channel = contactChannels.find((item) => item.platform === selected?.value);
@@ -431,22 +431,37 @@ copyOpenButton?.addEventListener("click", () => {
     return;
   }
 
-  // Copy synchronously during the tap, before Android switches to the messenger app.
+  // Manual fallback is a separate user gesture, so opening the messenger is reliable.
   if (manualCopyReady) {
     manualCopyReady = false;
     window.open(destination.toString(), "_blank", "noopener,noreferrer");
     status.textContent = "صفحه " + CHANNEL_LABELS[channel.platform] + " باز شد؛ متن کپی‌شده را در گفت‌وگو جای‌گذاری و ارسال کنید.";
     return;
   }
-  if (copyTextSynchronously(message)) {
-    window.open(destination.toString(), "_blank", "noopener,noreferrer");
+
+  // Reserve the tab synchronously, then wait for the clipboard write before switching apps.
+  const messengerTab = window.open("about:blank", "_blank");
+  let copied = false;
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(message);
+      copied = true;
+    } catch {}
+  }
+  if (!copied) copied = copyTextSynchronously(message);
+
+  if (copied) {
+    if (messengerTab) messengerTab.location.replace(destination.toString());
+    else window.location.assign(destination.toString());
     status.textContent = "متن کامل گزارش کپی شد؛ صفحه " + CHANNEL_LABELS[channel.platform] + " باز شد. متن را جای‌گذاری و ارسال کنید.";
     return;
   }
+
+  messengerTab?.close();
   manualCopyReady = true;
   messagePreview.focus();
   messagePreview.select();
-  status.textContent = "کپی خودکار ممکن نشد؛ از منوی گوشی «کپی» را بزنید و سپس همین دکمه را دوباره لمس کنید تا " + CHANNEL_LABELS[channel.platform] + " باز شود.";
+  status.textContent = "کپی خودکار ممکن نشد؛ متن کامل انتخاب شده است. از منوی گوشی «کپی» را بزنید و سپس همین دکمه را دوباره لمس کنید تا " + CHANNEL_LABELS[channel.platform] + " باز شود.";
 });
 
 form.addEventListener("reset", () => {
