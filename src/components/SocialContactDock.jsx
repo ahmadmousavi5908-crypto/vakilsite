@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { getLeadMethodFromHref, trackLeadContact } from "../lib/google-analytics.mjs";
 import { buildPublicDockContactItems } from "../lib/contact-channels.mjs";
 import { loadPublicSocialLinks } from "../lib/public-social-links-client.mjs";
 
@@ -162,8 +161,6 @@ export default function SocialContactDock() {
         target={external ? "_blank" : undefined}
         rel={external ? "noopener noreferrer" : undefined}
         onClick={() => {
-          const method = getLeadMethodFromHref(item.url);
-          if (method) trackLeadContact(method, window.location.pathname, "link");
           setOpen(false);
         }}
         style={{ display: "flex", alignItems: "center", gap: 11, minHeight: 48, padding: "8px 10px", border: "1px solid #e8e2d8", borderRadius: 10, background: "#fff", color: "#233c55", textDecoration: "none", fontSize: 13, fontWeight: 700 }}
