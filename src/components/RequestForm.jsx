@@ -48,7 +48,7 @@ export default function RequestForm({ services }) {
       .then((response) => response.ok ? response.json() : Promise.reject())
       .then((data) => {
         if (!Array.isArray(data.channels)) return;
-        const requestChannels = data.channels.filter((channel) => channel?.platform !== "phone");
+        const requestChannels = data.channels.filter((channel) => channel?.platform !== "phone" && !(channel?.platform === "whatsapp" && channel?.label === "واتساپ دفتر"));
         setChannels(requestChannels);
         setSelectedChannel((current) => requestChannels.some((channel) => channel.platform === current) ? current : requestChannels[0]?.platform || "");
       }).catch(() => {});
