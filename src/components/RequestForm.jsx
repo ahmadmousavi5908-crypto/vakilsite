@@ -91,7 +91,7 @@ export default function RequestForm({ services }) {
     setManualCopyChannel(null);
   }
 
-  function prepareRequest(event) {
+  async function prepareRequest(event) {
     event.preventDefault();
     clearManualCopy();
     const timestamp = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { dateStyle: "full", timeStyle: "short", timeZone: "Asia/Tehran" }).format(new Date());
@@ -120,15 +120,27 @@ export default function RequestForm({ services }) {
       return;
     }
 
-    // Copy synchronously during the tap, before Android switches to the messenger app.
-    if (copyTextSynchronously(message)) {
-      window.open(channel.url, "_blank", "noopener,noreferrer");
+    // Open a temporary tab during the user gesture, then await the clipboard write before navigating away.
+    const messengerTab = window.open("about:blank", "_blank");
+    let copied = false;
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(message);
+        copied = true;
+      } catch {}
+    }
+    if (!copied) copied = copyTextSynchronously(message);
+
+    if (copied) {
+      if (messengerTab) messengerTab.location.replace(channel.url);
+      else window.location.assign(channel.url);
       setManualCopyMessage("");
       setManualCopyChannel(null);
       setFeedback("متن کامل شامل موضوع، شهر و شرح مسئله کپی شد؛ صفحه " + CHANNEL_LABELS[channel.platform] + " باز شد. متن را جای‌گذاری و ارسال کنید.");
       return;
     }
 
+    messengerTab?.close();
     setManualCopyMessage(message);
     setManualCopyChannel(channel);
     setFeedback("کپی خودکار در این مرورگر ممکن نشد؛ متن کامل را از کادر پایین کپی کنید، سپس دکمه بازکردن پیام‌رسان را بزنید.");

@@ -131,6 +131,10 @@ test("does not persist or transmit intake data from the browser script", async (
   assert.match(script, /contactChannels/);
   assert.match(script, /document\.execCommand\("copy"\)/);
   assert.match(script, /manualCopyReady/);
+  assert.match(script, /await navigator\.clipboard\.writeText\(message\)/);
+  assert.match(script, /const messengerTab = window\.open\("about:blank", "_blank"\)/);
+  assert.match(script, /messengerTab\.location\.replace\(destination\.toString\(\)\)/);
+  assert.match(script, /messengerTab\?\.close\(\)/);
   const intakeHtml = await readFile(new URL("../../public/mavis-offline/intake.html", import.meta.url), "utf8");
   const offlineHtml = await readFile(new URL("../../public/mavis-offline/index.html", import.meta.url), "utf8");
   for (const html of [intakeHtml, offlineHtml]) {
