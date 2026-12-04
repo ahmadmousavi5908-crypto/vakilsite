@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { trackLeadContact, trackRequestPrepared } from "../lib/google-analytics.mjs";
+import { loadPublicSocialLinks } from "../lib/public-social-links-client.mjs";
 
 const CHANNEL_LABELS = { whatsapp: "واتساپ", bale: "بله", rubika: "روبیکا" };
 const CHANNEL_DESCRIPTIONS = { whatsapp: "گفت‌وگوی مستقیم", bale: "کپی متن و بازکردن صفحه بله", rubika: "کپی متن و بازکردن صفحه روبیکا" };
@@ -44,11 +45,10 @@ export default function RequestForm({ services }) {
   const [manualCopyOriginPage, setManualCopyOriginPage] = useState("/");
 
   useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/social-links", { signal: controller.signal })
-      .then((response) => response.ok ? response.json() : Promise.reject())
+    let active = true;
+    loadPublicSocialLinks()
       .then((data) => {
-        if (!Array.isArray(data.channels)) return;
+        if (!active || !Array.isArray(data.channels)) return;
         const requestChannels = data.channels.filter((channel) => channel?.platform !== "phone");
         setChannels(requestChannels);
         setSelectedChannel((current) => requestChannels.some((channel) => channel.platform === current) ? current : requestChannels[0]?.platform || "");
@@ -75,7 +75,7 @@ export default function RequestForm({ services }) {
     window.addEventListener("vakilsite:service-selected", handleServiceSelection);
     window.addEventListener("vakilsite:city-selected", handleCitySelection);
     return () => {
-      controller.abort();
+      active = false;
       window.removeEventListener("vakilsite:service-selected", handleServiceSelection);
       window.removeEventListener("vakilsite:city-selected", handleCitySelection);
     };
