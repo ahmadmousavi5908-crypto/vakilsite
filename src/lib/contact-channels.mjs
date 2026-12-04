@@ -48,10 +48,14 @@ export function buildPublicDockContactItems({ links = [], channels = [] } = {}) 
     }));
   const managedPlatforms = new Set(managedChannels.map((channel) => channel.platform).filter((platform) => platform !== "phone"));
   const managedUrls = new Set(managedChannels.map((channel) => channel.url));
-  const additionalContacts = links.filter(
-    (item) => item && item.link_type !== "social" && item.url
-      && !managedUrls.has(item.url)
-      && (item.platform === "phone" || !managedPlatforms.has(item.platform)),
-  );
+  const additionalContacts = links.flatMap((item) => {
+    if (!item || item.link_type === "social" || !item.url) return [];
+    if (item.platform === "phone") {
+      const number = normalizeIranianWhatsAppNumber(item.url);
+      const url = number ? "tel:+" + number : null;
+      return url && !managedUrls.has(url) ? [{ ...item, url }] : [];
+    }
+    return managedPlatforms.has(item.platform) ? [] : [item];
+  });
   return [...managedChannels, ...additionalContacts];
 }
