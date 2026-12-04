@@ -15,6 +15,7 @@ const expectedMobileUrls = [
   "https://vakilahmadmousavi.ir/services/family-law",
   "https://vakilahmadmousavi.ir/services/registration-law",
   "https://vakilahmadmousavi.ir/services/administrative-law",
+  "https://vakilahmadmousavi.ir/mavis-offline/index.html",
 ];
 
 test("mobile Lighthouse config audits all critical Persian landing pages", () => {
@@ -30,6 +31,7 @@ test("desktop Lighthouse config audits the core conversion pages", () => {
     "https://vakilahmadmousavi.ir/",
     "https://vakilahmadmousavi.ir/services/property-law",
     "https://vakilahmadmousavi.ir/services/registration-law",
+    "https://vakilahmadmousavi.ir/mavis-offline/index.html",
   ]);
   assert.equal(desktop.ci.collect.numberOfRuns, 1);
   assert.equal(desktop.ci.collect.settings.preset, "desktop");
