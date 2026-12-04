@@ -86,8 +86,14 @@ export default function RequestForm({ services }) {
     field?.select();
   }, [manualCopyMessage]);
 
+  function clearManualCopy() {
+    setManualCopyMessage("");
+    setManualCopyChannel(null);
+  }
+
   function prepareRequest(event) {
     event.preventDefault();
+    clearManualCopy();
     const timestamp = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { dateStyle: "full", timeStyle: "short", timeZone: "Asia/Tehran" }).format(new Date());
     const message = ["درخواست بررسی اولیه", "زمان تهیه درخواست (به وقت ایران): " + timestamp, "موضوع: " + topic, "شهر: " + (city.trim() || "اعلام نشده"), "شرح کوتاه: " + (details.trim() || "در انتظار توضیحات")].join("\n");
     const channel = channels.find((item) => item.platform === selectedChannel);
@@ -143,23 +149,23 @@ export default function RequestForm({ services }) {
     <form className="request-form" onSubmit={prepareRequest}>
       <div className="form-heading"><span>فرم درخواست اولیه</span><small>حدود ۱ دقیقه</small></div>
       <label htmlFor="request-topic">موضوع درخواست</label>
-      <select id="request-topic" value={topic} onChange={(event) => setTopic(event.target.value)} required>
+      <select id="request-topic" value={topic} onChange={(event) => { setTopic(event.target.value); clearManualCopy(); }} required>
         <option value="موضوع پرونده را انتخاب کنید" disabled>موضوع پرونده را انتخاب کنید</option>
         {!services.some((service) => service.title === topic) && topic !== "موضوع پرونده را انتخاب کنید" && <option value={topic}>{topic}</option>}
         {services.map((service) => <option key={service.n} value={service.title}>{service.title}</option>)}
         <option value="سایر موضوعات حقوقی">سایر موضوعات حقوقی</option>
       </select>
       <label htmlFor="request-city">شهر محل سکونت یا رسیدگی</label>
-      <input id="request-city" value={city} onChange={(event) => setCity(event.target.value)} placeholder="مثلاً آبادان، دزفول، اهواز..." autoComplete="address-level2" />
+      <input id="request-city" value={city} onChange={(event) => { setCity(event.target.value); clearManualCopy(); }} placeholder="مثلاً آبادان، دزفول، اهواز..." autoComplete="address-level2" />
       <label htmlFor="request-details">شرح کوتاه مسئله <span className="optional">(اختیاری)</span></label>
-      <textarea id="request-details" value={details} onChange={(event) => setDetails(event.target.value)} rows="4" maxLength={1200} placeholder="در چند جمله بگویید چه اتفاقی افتاده و پرونده در چه مرحله‌ای است..." />
+      <textarea id="request-details" value={details} onChange={(event) => { setDetails(event.target.value); clearManualCopy(); }} rows="4" maxLength={1200} placeholder="در چند جمله بگویید چه اتفاقی افتاده و پرونده در چه مرحله‌ای است..." />
       {channels.length > 0 && (
         <fieldset className="request-channel-picker">
           <legend>روش ارسال درخواست را انتخاب کنید</legend>
           <div className="request-channel-options">
             {channels.map((channel) => (
               <label className={"request-channel-option" + (selectedChannel === channel.platform ? " is-selected" : "")} key={channel.platform}>
-                <input type="radio" name="request-channel" value={channel.platform} checked={selectedChannel === channel.platform} onChange={() => setSelectedChannel(channel.platform)} />
+                <input type="radio" name="request-channel" value={channel.platform} checked={selectedChannel === channel.platform} onChange={() => { setSelectedChannel(channel.platform); clearManualCopy(); }} />
                 <span className={"request-channel-mark request-channel-mark-" + channel.platform} aria-hidden="true"><ChannelIcon platform={channel.platform} /></span>
                 <span className="request-channel-copy"><strong>{CHANNEL_LABELS[channel.platform] || channel.label}</strong><small>{CHANNEL_DESCRIPTIONS[channel.platform]}</small></span>
                 <span className="request-channel-check" aria-hidden="true">✓</span>
