@@ -1,6 +1,7 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
 import { default as handler } from "./.open-next/worker.js";
 import { isCacheablePublicImage, isCacheablePublicPage } from "./src/lib/cache/public-route-policy.mjs";
+import { withPublicImageCacheHeaders } from "./src/lib/cache/optimized-image-headers.mjs";
 
 const CANONICAL_HOST = "vakilahmadmousavi.ir";
 const WWW_HOST = "www.vakilahmadmousavi.ir";
@@ -29,37 +30,6 @@ function rejectUnknownHost() {
   return new Response("Misdirected Request", {
     status: 421,
     headers: privateNoStoreHeaders({ "Content-Type": "text/plain; charset=utf-8" }),
-  });
-}
-
-function withPublicImageCacheHeaders(response) {
-  if (!response.ok) return response;
-  const contentType = response.headers.get("Content-Type") || "";
-  if (!contentType.toLowerCase().startsWith("image/")) return response;
-
-  const headers = new Headers(response.headers);
-  const varyValues = new Set(
-    (headers.get("Vary") || "")
-      .split(",")
-      .map((value) => value.trim())
-      .filter(Boolean),
-  );
-  if (varyValues.has("*")) return response;
-  varyValues.add("Accept");
-  headers.set("Vary", [...varyValues].join(", "));
-  headers.set(
-    "Cache-Control",
-    "public, max-age=3600, s-maxage=604800, stale-while-revalidate=86400",
-  );
-  headers.set(
-    "Cloudflare-CDN-Cache-Control",
-    "public, max-age=604800, stale-while-revalidate=86400",
-  );
-
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
   });
 }
 

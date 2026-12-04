@@ -106,6 +106,7 @@ test("routes public image variants through a long-lived, content-negotiated edge
   assert.ok(worker.includes("if (isCacheablePublicImage(request))"));
   assert.ok(worker.includes("s-maxage=604800"));
   assert.ok(worker.includes("withPublicImageCacheHeaders(response)"));
+  assert.ok(worker.includes("isCacheablePublicImage(request)"));
   assert.ok(worker.includes('headers.set("Vary", [...varyValues].join(", "))'));
   assert.ok(worker.includes('headers.set("Cache-Control"'));
   assert.ok(worker.includes('headers.set("Cloudflare-CDN-Cache-Control"'));
