@@ -397,3 +397,56 @@ test("publishes question-led best-lawyer selection guidance with professional an
     assert.doesNotMatch(faq.answer, /من بهترین وکیل|برترین وکیل اهواز هستم|تضمین برد/);
   }
 });
+
+
+test("adds practical legal route comparisons and cited references to core service pages", () => {
+  const expected = {
+    "family-law": {
+      guides: 3,
+      source: "قانون حمایت خانواده مصوب ۱۳۹۱",
+      phrases: ["حضانت و ملاقات", "دستور موقت", "تغییر محل اقامت کودک"]
+    },
+    "criminal-law": {
+      guides: 3,
+      source: "قانون آیین دادرسی کیفری",
+      phrases: ["شکایت کیفری و دفاع کیفری", "جعل سند و اختلاف درباره اصالت نوشته", "اعتراض به تصمیم قضایی"]
+    },
+    "contracts-and-obligations": {
+      guides: 3,
+      source: "قانون مدنی",
+      phrases: ["فسخ، اقاله و انفساخ", "الزام به اجرای تعهد", "تفسیر یک بند"]
+    },
+    "claims-and-enforcement": {
+      guides: 3,
+      source: "قانون صدور چک",
+      phrases: ["اجرائیه ماده ۲۳", "سفته و مطالبات قراردادی", "اجرای حکم قطعی"]
+    }
+  };
+
+  for (const [slug, config] of Object.entries(expected)) {
+    const area = practiceAreas.find((item) => item.slug === slug);
+    assert.ok(area, "Missing practice area: " + slug);
+    assert.equal(area.reviewSteps.length, 4, "Expected four review steps for " + slug);
+    assert.equal(area.legalGuides.length, config.guides, "Unexpected guide count for " + slug);
+    assert.ok(area.legalSources.length >= 1, "Missing legal sources for " + slug);
+
+    const visibleText = visiblePracticeAreaText(area);
+    for (const phrase of config.phrases) {
+      assert.ok(visibleText.includes(normalizePersianSearchText(phrase)), "Missing decision guidance for " + slug + ": " + phrase);
+    }
+    assert.ok(area.legalSources.some((source) => source.title.includes(config.source)), "Missing expected primary legal reference for " + slug);
+    for (const source of area.legalSources) {
+      assert.ok(source.title && source.summary && source.url);
+      assert.equal(new URL(source.url).protocol, "https:");
+    }
+    for (const guide of area.legalGuides) {
+      assert.ok(guide.title && guide.summary);
+      assert.ok(Array.isArray(guide.evidence) && guide.evidence.length >= 3);
+    }
+  }
+
+  const template = readFileSync(new URL("../../src/app/services/[slug]/page.js", import.meta.url), "utf8");
+  assert.ok(template.includes("area.reviewSteps"));
+  assert.ok(template.includes("area.legalGuides"));
+  assert.ok(template.includes("area.legalSources"));
+});
