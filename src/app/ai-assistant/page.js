@@ -57,7 +57,7 @@ export default function AiAssistantPage() {
     e.preventDefault();
     setFeedback("");
     const timestamp = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { dateStyle: "full", timeStyle: "short", timeZone: "Asia/Tehran" }).format(new Date());
-    const message = ["درخواست استفاده از دستیار هوشمند حقوقی", "زمان تهیه درخواست (به وقت ایران): " + timestamp, "نوع درخواست: " + kind, "پرسش: " + question, "لطفاً برای بررسی و راهنمایی اولیه تماس بگیرید."].join("\\n");
+    const message = ["درخواست استفاده از دستیار هوشمند حقوقی", "زمان تهیه درخواست (به وقت ایران): " + timestamp, "نوع درخواست: " + kind, "پرسش: " + question, "لطفاً برای بررسی و راهنمایی اولیه تماس بگیرید."].join("\n");
     const channel = channels[0];
 
     if (!channel) {
