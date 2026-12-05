@@ -548,7 +548,7 @@ test("adds inheritance-specific estate review steps and legal references", () =>
 
   const visibleText = visiblePracticeAreaText(area);
   for (const phrase of [
-    "ترتیب پرداخت حقوق و دیون متوفی",
+    "استقرار مالکیت وراث نسبت به ترکه",
     "تعیین دارایی و دیون است",
     "وصیت بیش از یک‌سوم ترکه",
     "اجازه هر وارث فقط نسبت به سهم خود او"
