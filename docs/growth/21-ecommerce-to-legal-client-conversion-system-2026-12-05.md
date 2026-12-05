@@ -203,3 +203,25 @@
 - Clikiti، The State of Law Firm Websites Q4 2026: https://clikiti.com/research/law/2026-q4
 - Constellate، CTA patterns across 303 law firm websites: https://www.constellate.com/research/cta-patterns-law-firms/
 - Google، PageSpeed Insights methodology and field/lab distinction: https://developers.google.com/speed/docs/insights/v5/about
+
+
+## ۱۱. تفکیک خزنده‌های جست‌وجو از خزنده‌های آموزش مدل
+ممیزی AI در ۶ دسامبر ۲۰۲۶ نشان داد OAI-SearchBot و PerplexityBot مجازند، اما GPTBot، ClaudeBot و Google-Extended مسدود شده‌اند. این وضعیت نباید با یک دستور کلی «همه ربات‌های AI را باز کن» تغییر کند؛ نقش هر عامل متفاوت است.
+
+| عامل | کارکرد رسمی | تصمیم فعلی/اقدام |
+|---|---|---|
+| OAI-SearchBot | نمایش صفحات در نتایج جست‌وجوی ChatGPT | مجاز بماند؛ برای دیده‌شدن در ChatGPT Search مهم است |
+| GPTBot | جمع‌آوری محتوا برای آموزش مدل‌های OpenAI | مسدود بماند مگر مالک صریحاً استفاده آموزشی را بپذیرد |
+| Claude-SearchBot | بهبود نتایج جست‌وجوی Claude | در robots.txt بررسی شود که به‌واسطه قانون عمومی مسدود نشده باشد |
+| Claude-User | دریافت صفحه در پاسخ به درخواست کاربر Claude | در صورت نبود دلیل امنیتی، بی‌جهت مسدود نشود |
+| ClaudeBot | خزنده آموزش مدل‌های Anthropic | مسدود بماند مگر مالک صریحاً اجازه دهد |
+| Googlebot | جست‌وجوی عمومی گوگل | مجاز بماند |
+| Google-Extended | کنترل آموزش و grounding در محصولات مولد غیرِ Search گوگل | مسدودبودنش به‌تنهایی مانع حضور در Google Search یا AI Overviews/AI Mode نیست؛ برای قابلیت‌های مولد Search، کنترل جداگانه Search Console ملاک است |
+
+**تصمیم:** فقط برای افزایش دیده‌شدن، خزنده‌های آموزش مدل را آزاد نمی‌کنیم. اولویت، مجازبودن خزنده‌های جست‌وجوی مستقل است. هر تغییر robots.txt باید پس از بازخوانی کامل فایل و تست دسترسی در PR جداگانه انجام شود.
+
+منابع رسمی:
+- OpenAI crawler policy: https://developers.openai.com/api/docs/bots
+- Anthropic crawler policy (updated 2026-11-04): https://privacy.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler
+- Google-Extended: https://developers.google.com/crawling/docs/google-extended
+- Google generative AI Search controls: https://developers.google.com/search/docs/fundamentals/gen-ai-controls
