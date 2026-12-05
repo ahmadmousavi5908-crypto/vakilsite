@@ -140,13 +140,14 @@ test("keeps keyword research separate from people-first service guidance", () =>
 test("adds a visible, bounded case-review workflow to the property service page", () => {
   const property = practiceAreas.find((area) => area.slug === "property-law");
   assert.ok(property);
-  assert.equal(property.reviewSteps.length, 4);
+  assert.equal(property.reviewSteps.length, 5);
   const visibleText = visiblePracticeAreaText(property);
   for (const phrase of [
     "تعیین موضوع اختلاف و خواسته واقعی",
     "بررسی سند، پلاک و سوابق ثبتی",
     "مقایسه قراردادها، پرداخت‌ها، مکاتبات",
-    "مرجع مرتبط و مهلت‌های قانونی"
+    "مرجع مرتبط و مهلت‌های قانونی",
+    "احراز وراث و بررسی گواهی انحصار وراثت"
   ]) {
     assert.ok(visibleText.includes(normalizePersianSearchText(phrase)), "Missing property review step: " + phrase);
   }
@@ -186,8 +187,8 @@ test("does not count the internal searchTerms array as public page content", () 
 test("provides substantive legal distinctions and cited primary references for property disputes", () => {
   const property = practiceAreas.find((area) => area.slug === "property-law");
   assert.ok(property);
-  assert.equal(property.legalGuides.length, 4);
-  assert.equal(property.legalSources.length, 7);
+  assert.equal(property.legalGuides.length, 5);
+  assert.equal(property.legalSources.length, 8);
 
   const visibleText = visiblePracticeAreaText(property);
   for (const phrase of [
@@ -200,6 +201,8 @@ test("provides substantive legal distinctions and cited primary references for p
     "۱۴۰۵/۰۳/۰۱",
     "ماده ۲۲ قانون ثبت اسناد و املاک",
     "ماده ۲۲ قانون ثبت: مالک رسمی چگونه شناسایی می‌شود؟",
+    "ملک موروثی و تقسیم ترکه: پیش از تقسیم، وراث و دیون را احراز کنید",
+    "مواد ۸۶۷ تا ۸۷۰ قانون مدنی",
     "۲۶ نوامبر ۲۰۲۶",
     "سید احمد موسوی",
     "تاریخ شمول سایر املاک"
