@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 
 const analyticsComponent = readFileSync(new URL("../../src/components/GoogleAnalytics.jsx", import.meta.url), "utf8");
 const requestForm = readFileSync(new URL("../../src/components/RequestForm.jsx", import.meta.url), "utf8");
+const aiAssistantPage = readFileSync(new URL("../../src/app/ai-assistant/page.js", import.meta.url), "utf8");
 const sharedSocialLinksClient = readFileSync(new URL("../../src/lib/public-social-links-client.mjs", import.meta.url), "utf8");
 
 test("accepts a valid GA4 measurement ID and trims whitespace", () => {
@@ -180,4 +181,18 @@ test("never queues contact events on localhost or staging hosts", () => {
     if (originalWindow === undefined) delete globalThis.window;
     else globalThis.window = originalWindow;
   }
+});
+
+
+test("AI assistant request handoff uses admin-managed messengers and tracks prepared requests", () => {
+  assert.match(aiAssistantPage, /loadPublicSocialLinks\(\)/);
+  assert.match(aiAssistantPage, /const channel = channels\[0\]/);
+  assert.match(aiAssistantPage, /const hosts = \{ whatsapp: "wa\.me", bale: "ble\.ir", rubika: "rubika\.ir" \}/);
+  assert.match(aiAssistantPage, /trackLeadContact\(channel\.platform, window\.location\.pathname, "request_form"\)/);
+  assert.match(aiAssistantPage, /trackRequestPrepared\(window\.location\.pathname, channel\.platform\)/);
+  assert.match(aiAssistantPage, /await navigator\.clipboard\.writeText\(message\)/);
+  assert.match(aiAssistantPage, /copyTextSynchronously\(message\)/);
+  assert.match(aiAssistantPage, /messengerTab\.location\.replace\(destination\.toString\(\)\)/);
+  assert.match(aiAssistantPage, /role="status" aria-live="polite"/);
+  assert.doesNotMatch(aiAssistantPage, /NEXT_PUBLIC_WHATSAPP_NUMBER|989169165902|window\.alert/);
 });

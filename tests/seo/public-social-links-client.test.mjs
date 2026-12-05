@@ -7,6 +7,7 @@ const componentPaths = [
   "../../src/components/RequestForm.jsx",
   "../../src/components/SocialContactDock.jsx",
   "../../src/components/SocialLinksPublic.jsx",
+  "../../src/app/ai-assistant/page.js",
 ];
 
 test("shares one in-flight public contact request across homepage components", async () => {
