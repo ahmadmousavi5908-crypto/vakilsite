@@ -945,7 +945,7 @@ export const practiceAreas = [
       {
         "title": "آیین‌نامه اجرایی ماده ۳۰ قانون بیمه اجباری شخص ثالث",
         "summary": "مدارک و ضوابط مراجعه مستقیم برای دریافت خسارت را بر حسب نوع مطالبه تشریح می‌کند؛ متن و اصلاحات آیین‌نامه باید با زمان حادثه و نوع خسارت تطبیق داده شوند.",
-        "url": "https://hoghogh.ai/laws/%D8%A2%DB%8C%DB%8C%D9%86-%D9%86%D8%A7%D9%85%D9%87-%D8%A7%D8%AC%D8%B1%D8%A7%DB%8C%DB%8C-%D9%85%D8%A7%D8%AF%D9%87-30-%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%A8%DB%8C%D9%85%D9%87-%D8%A7%D8%AC%D8%A8%D8%A7%D8%B1%DB%8C-%D8%AE%D8%B3%D8%A7%D8%B1%D8%A7%D8%AA-%D9%88%D8%A7%D8%B1%D8%AF-%D8%B4%D8%AF%D9%87-%D8%A8%D9%87-%D8%B4%D8%AE%D8%B5-%D8%AB%D8%A7%D9%84%D8%AB-%D8%AF%D8%B1-%D8%A7%D8%AB%D8%B1-%D8%AD%D9%88%D8%A7%D8%AF%D8%AB-%D9%86%D8%A7%D8%B4%DB%8C-%D8%A7%D8%B2-%D9%88%D8%B3%D8%A7%D9%8A%D9%84-%D9%86%D9%82%D9%84%D9%8A%D9%87/3"
+        "url": "https://hoghogh.ai/laws/%D8%A2%DB%8C%DB%8C%D9%86-%D9%86%D8%A7%D9%85%D9%87-%D8%A7%D8%AC%D8%B1%D8%A7%DB%8C%DB%8C-%D9%85%D8%A7%D8%AF%D9%87-30-%D9%82%D8%A7%D9%86%D9%88%D9%86-%D8%A8%DB%8C%D9%85%D9%87-%D8%A7%D8%AC%D8%A8%D8%A7%D8%B1%DB%8C-%D8%AE%D8%B3%D8%A7%D8%B1%D8%A7%D8%AA-%D9%88%D8%A7%D8%B1%D8%AF-%D8%B4%D8%AF%D9%87-%D8%A8%D9%87-%D8%B4%D8%AE%D8%B5-%D8%AB%D8%A7%D9%84%D8%AB-%D8%AF%D8%B1-%D8%A7%D8%AB%D8%B1-%D8%AD%D9%88%D8%A7%D8%AF%D8%AB-%D9%86%D8%A7%D8%B4%DB%8C-%D8%A7%D8%B2-%D9%88%D8%B3%D8%A7%DB%8C%D9%84-%D9%86%D9%82%D9%84%D9%8A%D9%87/3"
       }
     ],
     "faqs": [
