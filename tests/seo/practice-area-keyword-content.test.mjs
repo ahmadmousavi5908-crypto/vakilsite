@@ -496,3 +496,43 @@ test("adds practical legal route comparisons and cited references to core servic
   assert.ok(template.includes("area.legalGuides"));
   assert.ok(template.includes("area.legalSources"));
 });
+
+
+test("adds practical legal review workflows and cited references to commercial and administrative services", () => {
+  const expected = {
+    "commercial-law": {
+      reviewSteps: 5,
+      guides: 3,
+      source: "قانون تجارت",
+      phrases: ["اختیار و سمت را احراز کنید", "مطالبه طلب ناشی از قرارداد تجاری", "ماده ۲۱۹ قاعده عمومی همه مطالبات نیست"]
+    },
+    "administrative-law": {
+      reviewSteps: 5,
+      guides: 4,
+      source: "قانون تشکیلات و آیین دادرسی دیوان عدالت اداری",
+      phrases: ["هر اختلاف با اداره دولتی لزوماً در صلاحیت دیوان نیست", "شش ماه یا یک سال", "درخواست اولیه و رسید آن را نگه دارید", "فوریت و دشواری جبران خسارت"]
+    }
+  };
+
+  for (const [slug, config] of Object.entries(expected)) {
+    const area = practiceAreas.find((item) => item.slug === slug);
+    assert.ok(area, "Missing practice area: " + slug);
+    assert.equal(area.reviewSteps.length, config.reviewSteps);
+    assert.equal(area.legalGuides.length, config.guides);
+    assert.ok(area.legalSources.some((source) => source.title.includes(config.source)));
+
+    const visibleText = visiblePracticeAreaText(area);
+    for (const phrase of config.phrases) {
+      assert.ok(visibleText.includes(normalizePersianSearchText(phrase)), "Missing legal guidance for " + slug + ": " + phrase);
+    }
+
+    for (const source of area.legalSources) {
+      assert.ok(source.title && source.summary && source.url);
+      assert.equal(new URL(source.url).protocol, "https:");
+    }
+    for (const guide of area.legalGuides) {
+      assert.ok(guide.title && guide.summary);
+      assert.ok(Array.isArray(guide.evidence) && guide.evidence.length >= 3);
+    }
+  }
+});
