@@ -536,3 +536,32 @@ test("adds practical legal review workflows and cited references to commercial a
     }
   }
 });
+
+
+test("adds inheritance-specific estate review steps and legal references", () => {
+  const area = practiceAreas.find((item) => item.slug === "inheritance-estate");
+  assert.ok(area, "Missing inheritance service page");
+  assert.equal(area.reviewSteps.length, 5);
+  assert.equal(area.legalGuides.length, 3);
+  assert.ok(area.legalSources.some((source) => source.title.includes("قانون مدنی")));
+  assert.ok(area.legalSources.some((source) => source.title.includes("قانون امور حسبی")));
+
+  const visibleText = visiblePracticeAreaText(area);
+  for (const phrase of [
+    "استقرار مالکیت وراث نسبت به ترکه",
+    "تعیین دارایی و دیون است",
+    "وصیت بیش از یک‌سوم ترکه",
+    "اجازه هر وارث فقط نسبت به سهم خود او"
+  ]) {
+    assert.ok(visibleText.includes(normalizePersianSearchText(phrase)), "Missing inheritance guidance: " + phrase);
+  }
+
+  for (const source of area.legalSources) {
+    assert.ok(source.title && source.summary && source.url);
+    assert.equal(new URL(source.url).protocol, "https:");
+  }
+  for (const guide of area.legalGuides) {
+    assert.ok(guide.title && guide.summary);
+    assert.ok(Array.isArray(guide.evidence) && guide.evidence.length >= 3);
+  }
+});
