@@ -236,6 +236,49 @@ test("adds verifiable author, review date and question-led headings to the prope
 });
 
 
+test("adds practical legal review workflows and cited sources across registration, labor, tax, and insurance", () => {
+  const expected = {
+    "registration-law": {
+      reviewSteps: 5,
+      legalGuides: 3,
+      phrases: ["اعتراض به تقاضای ثبت و عملیات مقدماتی", "مهلت ماده ۱۶ را تعمیم ندهید", "حدود صلاحیت هیأت نظارت"]
+    },
+    "labor-social-security": {
+      reviewSteps: 5,
+      legalGuides: 3,
+      phrases: ["قرارداد کار را کتبی یا شفاهی", "ماده ۱۵۹ قانون کار", "مواد ۳۶ و ۳۹ قانون تأمین اجتماعی"]
+    },
+    "tax-law": {
+      reviewSteps: 5,
+      legalGuides: 3,
+      phrases: ["ماده ۲۳۸", "۳۰ روز از تاریخ ابلاغ", "هیأت حل اختلاف مالیاتی"]
+    },
+    "insurance-liability": {
+      reviewSteps: 5,
+      legalGuides: 3,
+      phrases: ["ماده ۳۰ قانون بیمه اجباری", "مراجعه مستقیم", "تعهد بیمه‌گر"]
+    }
+  };
+
+  for (const [slug, requirements] of Object.entries(expected)) {
+    const area = practiceAreas.find((item) => item.slug === slug);
+    assert.ok(area, `Missing service area: ${slug}`);
+    assert.equal(area.reviewSteps.length, requirements.reviewSteps, `Unexpected review-step count for ${slug}`);
+    assert.equal(area.legalGuides.length, requirements.legalGuides, `Unexpected legal-guide count for ${slug}`);
+    assert.ok(area.legalSources.length >= 1, `Missing legal sources for ${slug}`);
+
+    const visibleText = visiblePracticeAreaText(area);
+    for (const phrase of requirements.phrases) {
+      assert.ok(visibleText.includes(normalizePersianSearchText(phrase)), `Missing legal guidance for ${slug}: ${phrase}`);
+    }
+
+    for (const source of area.legalSources) {
+      assert.ok(source.title && source.summary, `Incomplete legal source for ${slug}`);
+      assert.equal(new URL(source.url).protocol, "https:");
+    }
+  }
+});
+
 test("keeps service titles neutral while preserving best-lawyer phrases in page keywords", () => {
   const expected = {
     "family-law": { title: "بهترین وکیل خانواده اهواز؟ معیار انتخاب", keyword: "بهترین وکیل خانواده اهواز" },
