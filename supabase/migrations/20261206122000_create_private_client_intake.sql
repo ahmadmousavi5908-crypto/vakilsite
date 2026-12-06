@@ -240,6 +240,6 @@ GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA cron TO postgres;
 
 SELECT cron.schedule(
   'mavis-client-intake-retention-90d',
-  '0 2 * * *',
+  '0 * * * *',
   'SELECT mavis_private.cleanup_expired_client_intake();'
 );
