@@ -10,6 +10,7 @@ test("public server data loaders use a stateless Supabase client", () => {
   const editorial = read("../../src/lib/mavis/published-editorial.js");
   const officeApi = read("../../src/app/api/office-location/route.js");
   const homepage = read("../../src/app/page.js");
+  const homepageOfficeData = read("../../src/components/HomepageOfficeData.jsx");
 
   assert.ok(client.includes('from "@supabase/supabase-js"'));
   assert.ok(client.includes("autoRefreshToken: false"));
@@ -31,10 +32,12 @@ test("public server data loaders use a stateless Supabase client", () => {
 
   assert.ok(officeApi.includes("getPublicOfficeLocation()"));
   assert.ok(!officeApi.includes("getOfficeLocationForStructuredData"));
-  assert.ok(homepage.includes("getOfficeLocationForStructuredData()"));
-  assert.ok(homepage.includes("initialLocation={officeLocationForDisplay}"));
-  assert.ok(homepage.includes("const officeLocationForDisplay = normalizedOfficeLocation"));
-  assert.ok(homepage.includes("is_location_public: normalizedOfficeLocation.is_location_public"));
+  assert.ok(!homepage.includes("getOfficeLocationForStructuredData()"));
+  assert.ok(homepage.includes("<Suspense fallback={null}><HomepageOfficeDetails /></Suspense>"));
+  assert.ok(homepageOfficeData.includes("cache(getOfficeLocationForStructuredData)"));
+  assert.ok(homepageOfficeData.includes("await getCachedOfficeLocation()"));
+  assert.ok(homepageOfficeData.includes("initialLocation={displayLocation}"));
+  assert.ok(homepageOfficeData.includes("is_location_public: normalizedLocation.is_location_public"));
 
   assert.ok(editorial.includes("createPublicClient()"));
   assert.ok(editorial.includes("get_mavis_published_articles"));

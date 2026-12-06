@@ -114,6 +114,7 @@ test("omits incomplete or invalid optional office fields", () => {
 
 test("keeps the homepage visible brand, WebSite, Service and root metadata on the canonical attorney name", () => {
   const homepage = readFileSync(new URL("../../src/app/page.js", import.meta.url), "utf8");
+  const homepageOfficeData = readFileSync(new URL("../../src/components/HomepageOfficeData.jsx", import.meta.url), "utf8");
   const layout = readFileSync(new URL("../../src/app/layout.js", import.meta.url), "utf8");
 
   assert.equal(homepage.split('<strong>وکیل سید احمد موسوی</strong>').length - 1, 2);
@@ -121,12 +122,13 @@ test("keeps the homepage visible brand, WebSite, Service and root metadata on th
   assert.ok(homepage.includes("sameAs: [ATTORNEY_OFFICIAL_SOCIAL_PROFILE_URL]"));
   assert.ok(homepage.includes('disambiguatingDescription: "وکیل پایه یک دادگستری در اهواز با شماره پروانه ۷۴۵۱۶، عضو مرکز وکلای قوه قضائیه و دارای کارشناسی ارشد حقوق جزا."'));
   assert.ok(homepage.includes('propertyID: "شماره پروانه وکالت صادره از مرکز وکلای قوه قضائیه"'));
-  assert.ok(homepage.includes("[normalizedOfficeLocation?.phone, ...PUBLIC_OFFICE_PHONE_FALLBACKS]"));
-  assert.ok(homepage.includes("telephone: officePhoneLabels,"));
-  assert.ok(homepage.includes('telephone: officePhoneLabels[0] || "+98 916 916 5902"'));
-  assert.ok(homepage.includes('className="contact-assurance contact-phone-links"'));
-  assert.ok(homepage.includes("officePhoneLinks.map"));
   assert.ok(homepage.includes("PUBLIC_OFFICE_PHONE_FALLBACKS"));
+  assert.ok(homepage.includes('<HomepageOfficePhoneLinks variant="hero" />'));
+  assert.ok(homepageOfficeData.includes("[location?.phone, ...PUBLIC_OFFICE_PHONE_FALLBACKS]"));
+  assert.ok(homepageOfficeData.includes("buildLegalServiceSchema("));
+  assert.ok(homepageOfficeData.includes("phone: getOfficePhoneLabels(normalizedLocation)[0] || null"));
+  assert.ok(homepageOfficeData.includes("cache(getOfficeLocationForStructuredData)"));
+  assert.equal(homepageOfficeData.match(/await getCachedOfficeLocation\(\)/gu)?.length, 2);
   const deploymentWorkflow = readFileSync(
     new URL("../../.github/workflows/deploy-cloudflare.yml", import.meta.url),
     "utf8",

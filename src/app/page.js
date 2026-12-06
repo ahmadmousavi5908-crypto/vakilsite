@@ -1,19 +1,19 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { preload } from "react-dom";
 
 /* eslint-disable @next/next/no-img-element -- Build-generated responsive assets avoid unsupported runtime image transforms. */
 import { DeferredRequestForm, DeferredServiceFinder } from "../components/DeferredHomepageWidgets";
 import { practiceAreas } from "../data/practice-areas";
 import { articles as staticArticles } from "../data/articles";
-import OfficeLocationPublic from "../components/OfficeLocationPublic";
+import { HomepageOfficeDetails, HomepageOfficePhoneLinks } from "../components/HomepageOfficeData";
 import JsonLd from "../components/JsonLd";
 import SocialLinksPublic from "../components/SocialLinksPublic";
 import LegalIcon from "../components/LegalIcon";
 import CitySelector from "../components/CitySelector";
 import MavisAvatarDock from "../components/mavis/MavisAvatarDock";
 import { getSiteUrl } from "../lib/site-url.mjs";
-import { ATTORNEY_OFFICIAL_SOCIAL_PROFILE_URL, buildFaqPageSchema, buildLegalServiceSchema, buildSchemaGraph, normalizePublicOfficeName } from "../lib/seo/structured-content-schema.mjs";
-import { getOfficeLocationForStructuredData } from "../lib/public-office-location";
+import { ATTORNEY_OFFICIAL_SOCIAL_PROFILE_URL, buildFaqPageSchema, buildSchemaGraph } from "../lib/seo/structured-content-schema.mjs";
 
 import { formatIranianPhoneLabel, PUBLIC_OFFICE_PHONE_FALLBACKS } from "../lib/public-phone-label.mjs";
 const HERO_IMAGE_SRC = "/images/lawyer.webp";
@@ -63,28 +63,12 @@ export default async function Home() {
   });
 
   const articles = staticArticles;
-  const officeLocation = await getOfficeLocationForStructuredData();
   const siteUrl = getSiteUrl();
-  const normalizedOfficeLocation = officeLocation
-    ? { ...officeLocation, office_name: normalizePublicOfficeName(officeLocation.office_name) }
-    : officeLocation;
-  const officePhoneLabels = [...new Set(
-    [normalizedOfficeLocation?.phone, ...PUBLIC_OFFICE_PHONE_FALLBACKS]
-      .map(formatIranianPhoneLabel)
-      .filter(Boolean),
-  )];
+  const officePhoneLabels = PUBLIC_OFFICE_PHONE_FALLBACKS.map(formatIranianPhoneLabel).filter(Boolean);
   const officePhoneLinks = officePhoneLabels.map((label) => ({
     label,
-    href: "tel:" + label.replace(/\s/g, ""),
+    href: "tel:" + label.split(" ").join(""),
   }));
-  const officeLocationForDisplay = normalizedOfficeLocation
-    ? {
-        office_name: normalizedOfficeLocation.office_name,
-        city: normalizedOfficeLocation.city,
-        province: normalizedOfficeLocation.province,
-        is_location_public: normalizedOfficeLocation.is_location_public,
-      }
-    : null;
   const faqSchema = siteUrl ? buildFaqPageSchema(siteUrl, faqs) : null;
   const structuredSite = siteUrl
     ? {
@@ -106,7 +90,6 @@ export default async function Home() {
             disambiguatingDescription: "وکیل پایه یک دادگستری در اهواز با شماره پروانه ۷۴۵۱۶، عضو مرکز وکلای قوه قضائیه و دارای کارشناسی ارشد حقوق جزا.",
             knowsAbout: ["حقوق جزا", "حقوق کیفری", "دعاوی کیفری"],
             sameAs: [ATTORNEY_OFFICIAL_SOCIAL_PROFILE_URL],
-            telephone: officePhoneLabels,
             ...(process.env.NEXT_PUBLIC_CONTACT_EMAIL ? { email: process.env.NEXT_PUBLIC_CONTACT_EMAIL } : {}),
             memberOf: { "@type": "Organization", name: "مرکز وکلای قوه قضائیه" },
             identifier: { "@type": "PropertyValue", propertyID: "شماره پروانه وکالت صادره از مرکز وکلای قوه قضائیه", value: "74516" },
@@ -119,7 +102,6 @@ export default async function Home() {
             serviceType: "خدمات حقوقی",
             url: siteUrl,
             provider: { "@id": siteUrl + "/#attorney" },
-            telephone: officePhoneLabels[0] || "+98 916 916 5902",
             ...(process.env.NEXT_PUBLIC_CONTACT_EMAIL ? { email: process.env.NEXT_PUBLIC_CONTACT_EMAIL } : {}),
             areaServed: [
               { "@type": "AdministrativeArea", name: "استان خوزستان" },
@@ -130,13 +112,7 @@ export default async function Home() {
         ],
       }
     : null;
-  const legalServiceOffice = buildLegalServiceSchema(
-    siteUrl,
-    normalizedOfficeLocation
-      ? { ...normalizedOfficeLocation, phone: officePhoneLabels[0] || null }
-      : null,
-  );
-  const structuredData = buildSchemaGraph(structuredSite, faqSchema, legalServiceOffice);
+  const structuredData = buildSchemaGraph(structuredSite, faqSchema);
 
   return (
     <main id="main-content" dir="rtl">
@@ -182,7 +158,7 @@ export default async function Home() {
             <p className="hero-lead">موضوع حقوقی خود را ساده و روشن مطرح کنید. درخواست شما بررسی می‌شود تا با شناخت بهتر شرایط، مسیرهای قانونی و قدم بعدی را آگاهانه انتخاب کنید.</p>
             <div className="hero-actions">
               <a className="btn btn-gold" href="#contact">ثبت درخواست بررسی <span>←</span></a>
-              <a className="text-link" href={officePhoneLinks[0].href}>تماس مستقیم با دفتر <span>←</span></a>
+              <Suspense fallback={<a className="text-link" href={officePhoneLinks[0].href}>تماس مستقیم با دفتر <span>←</span></a>}><HomepageOfficePhoneLinks variant="hero" /></Suspense>
             </div>
             <div className="hero-points">
               <span><b>✓</b> مسیر ارتباط ساده</span>
@@ -354,7 +330,7 @@ export default async function Home() {
 
       <section className="contact-section" id="contact">
         <div className="container contact-layout">
-          <div className="contact-copy"><span className="section-kicker">START HERE</span><h2>مسئله‌تان را<br/><em>از همین‌جا</em> مطرح کنید.</h2><p>چند مورد کوتاه را تکمیل کنید تا متن درخواست اولیه آماده شود. لطفاً در این مرحله اطلاعات محرمانه، کد ملی، شماره پرونده یا تصویر اسناد را وارد نکنید.</p><div className="contact-assurance"><span>✓</span> ثبت درخواست اولیه به معنی قبول وکالت یا تضمین نتیجه پرونده نیست.</div><div className="contact-assurance contact-phone-links">{officePhoneLinks.map((item, index) => <a className="contact-phone-link" href={item.href} key={item.href}>{index === 0 ? "تماس مستقیم با دفتر: " : "شماره تماس دوم: "}<b dir="ltr">{item.label}</b></a>)}</div></div>
+          <div className="contact-copy"><span className="section-kicker">START HERE</span><h2>مسئله‌تان را<br/><em>از همین‌جا</em> مطرح کنید.</h2><p>چند مورد کوتاه را تکمیل کنید تا متن درخواست اولیه آماده شود. لطفاً در این مرحله اطلاعات محرمانه، کد ملی، شماره پرونده یا تصویر اسناد را وارد نکنید.</p><div className="contact-assurance"><span>✓</span> ثبت درخواست اولیه به معنی قبول وکالت یا تضمین نتیجه پرونده نیست.</div><Suspense fallback={<div className="contact-assurance contact-phone-links">{officePhoneLinks.map((item, index) => <a className="contact-phone-link" href={item.href} key={item.href}>{index === 0 ? "تماس مستقیم با دفتر: " : "شماره تماس دوم: "}<b dir="ltr">{item.label}</b></a>)}</div>}><HomepageOfficePhoneLinks /></Suspense></div>
           <DeferredRequestForm services={requestServices} />
         </div>
       </section>
@@ -381,7 +357,7 @@ export default async function Home() {
           <section className="footer-contact-block" aria-label="راه‌های ارتباطی">
             <h2>ارتباط با دفتر</h2>
             <SocialLinksPublic compact />
-            <OfficeLocationPublic initialLocation={officeLocationForDisplay} />
+            <Suspense fallback={null}><HomepageOfficeDetails /></Suspense>
           </section>
           <nav className="footer-navigation" aria-label="پیوندهای اصلی">
             <h2>دسترسی سریع</h2>
