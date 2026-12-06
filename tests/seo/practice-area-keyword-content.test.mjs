@@ -568,3 +568,23 @@ test("adds inheritance-specific estate review steps and legal references", () =>
     assert.ok(Array.isArray(guide.evidence) && guide.evidence.length >= 3);
   }
 });
+
+test("provides unique, venue-aware Ahvaz and Khuzestan coverage across all service pages", () => {
+  assert.equal(practiceAreas.length, 13);
+  for (const area of practiceAreas) {
+    assert.ok(area.localCoverage?.length > 100, `Missing local coverage for ${area.slug}`);
+    assert.ok(area.localCoverage.includes("دفتر فعالیت در اهواز مستقر است"), `Missing Ahvaz office context for ${area.slug}`);
+    assert.ok(
+      area.localCoverage.includes("به معنی وجود شعبه مستقل") || area.localCoverage.includes("به معنی ایجاد شعبه"),
+      `Local coverage must not imply an unverified branch for ${area.slug}`,
+    );
+  }
+  const bySlug = new Map(practiceAreas.map((area) => [area.slug, area]));
+  assert.ok(bySlug.get("registration-law").localCoverage.includes("محل وقوع ملک"));
+  assert.ok(bySlug.get("labor-social-security").localCoverage.includes("محل کارگاه"));
+  assert.ok(bySlug.get("administrative-law").localCoverage.includes("دستگاه صادرکننده تصمیم"));
+  assert.ok(bySlug.get("tax-law").localCoverage.includes("پرونده مالیاتی"));
+  assert.ok(bySlug.get("insurance-liability").localCoverage.includes("محل وقوع حادثه"));
+  assert.ok(bySlug.get("commercial-law").localCoverage.includes("اقامتگاه ثبتی شرکت"));
+  assert.ok(bySlug.get("inheritance-estate").localCoverage.includes("آخرین اقامتگاه متوفی"));
+});
