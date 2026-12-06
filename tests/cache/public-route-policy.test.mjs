@@ -123,7 +123,8 @@ test("caches public image assets despite analytics cookies but bypasses credenti
 
 test("uses a bounded shared cache for public HTML while preserving the browser TTL", () => {
   const worker = readFileSync(new URL("../../custom-worker.js", import.meta.url), "utf8");
-  assert.ok(worker.includes('cacheControl: "public, max-age=60, s-maxage=300, stale-while-revalidate=300"'));
+  assert.ok(worker.includes('cacheControl: "public, max-age=300, stale-while-revalidate=300"'));
+  assert.ok(!worker.includes("s-maxage=300, stale-while-revalidate=300"));
 });
 
 test("routes public image variants through a long-lived, content-negotiated edge cache", () => {
