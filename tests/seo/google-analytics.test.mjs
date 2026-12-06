@@ -254,12 +254,12 @@ test("AI assistant request handoff uses admin-managed messengers and tracks prep
 
 
 test("offers a one-tap office call from the hero using the centrally managed phone setting", () => {
-  assert.match(homepage, /href=\\{officePhoneLinks\\[0\\]\\.href\\}/u);
+  assert.match(homepage, /href=\{officePhoneLinks\[0\]\.href\}/u);
   assert.match(homepage, /تماس مستقیم با دفتر/u);
-  assert.match(homepage, /getOfficeLocationForStructuredData\\(\\)/u);
+  assert.match(homepage, /getOfficeLocationForStructuredData\(\)/u);
 });
 
 test("keeps the homepage lightweight while linking visitors to the full legal article library", () => {
-  assert.match(homepage, /articles\\.slice\\(0, 4\\)\\.map/u);
-  assert.match(homepage, /Link href="\\/articles">ورود به کتابخانه راهنماهای حقوقی/u);
+  assert.match(homepage, /articles\.slice\(0, 4\)\.map/u);
+  assert.match(homepage, /Link href="\/articles">ورود به کتابخانه راهنماهای حقوقی/u);
 });
