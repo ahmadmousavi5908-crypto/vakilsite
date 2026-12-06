@@ -1,4 +1,4 @@
-import { validateClientIntake } from "../_shared/client-intake.mjs";
+import { validateClientIntake } from "./_shared/client-intake.mjs";
 
 const ALLOWED_ORIGIN = "https://vakilahmadmousavi.ir";
 const MAX_BODY_BYTES = 2048;
