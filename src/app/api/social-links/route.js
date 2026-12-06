@@ -1,15 +1,16 @@
 import { NextResponse } from "next/server";
-import { createClient } from "../../../lib/supabase/server";
+import { createPublicClient } from "../../../lib/supabase/public";
 import { buildPublicContactChannels } from "../../../lib/contact-channels.mjs";
 
 export const dynamic = "force-dynamic";
 
 const responseHeaders = {
-  "Cache-Control": "private, no-store",
+  "Cache-Control": "public, max-age=0, s-maxage=60, stale-while-revalidate=300",
 };
 
 async function loadPublicSocialLinks() {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
+  if (!supabase) throw new Error("Public Supabase configuration is missing.");
   const [linksResult, officeResult] = await Promise.all([
     supabase.from("social_links").select("id,platform,label,url,link_type,sort_order,is_active")
       .eq("is_active", true).order("link_type", { ascending: true }).order("sort_order", { ascending: true }),
@@ -27,8 +28,11 @@ export async function GET() {
     return NextResponse.json(links, { headers: responseHeaders });
   } catch {
     return NextResponse.json({ links: [], channels: [] }, {
-      status: 200,
-      headers: { "Cache-Control": "no-store" },
+      status: 503,
+      headers: {
+        "Cache-Control": "no-store",
+        "Cloudflare-CDN-Cache-Control": "no-store",
+      },
     });
   }
 }
