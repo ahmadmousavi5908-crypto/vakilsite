@@ -1,44 +1,69 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 
-const ServiceFinder = dynamic(() => import("./ServiceFinder"), { ssr: false });
-const RequestForm = dynamic(() => import("./RequestForm"), { ssr: false });
+const loadServiceFinder = () => import("./ServiceFinder");
+const loadRequestForm = () => import("./RequestForm");
 
-function DeferredWidget({ Component, componentProps = {}, rootMargin, minHeight }) {
+function DeferredWidget({ loadComponent, componentProps = {}, rootMargin, minHeight }) {
   const containerRef = useRef(null);
-  const [isReady, setIsReady] = useState(false);
+  const loadStartedRef = useRef(false);
+  const [Component, setComponent] = useState(null);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
+    let active = true;
     const container = containerRef.current;
-    if (!container) return undefined;
+    if (!container) return () => { active = false; };
+
+    const load = () => {
+      if (loadStartedRef.current) return;
+      loadStartedRef.current = true;
+
+      loadComponent()
+        .then((module) => {
+          if (typeof module?.default !== "function") {
+            throw new Error("Deferred component module has no default export.");
+          }
+          if (active) setComponent(() => module.default);
+        })
+        .catch(() => {
+          if (active) setLoadError(true);
+        });
+    };
 
     if (typeof IntersectionObserver === "undefined") {
-      const fallbackTimer = window.setTimeout(() => setIsReady(true), 0);
-      return () => window.clearTimeout(fallbackTimer);
+      load();
+      return () => { active = false; };
     }
 
     const observer = new IntersectionObserver((entries) => {
       if (entries.some((entry) => entry.isIntersecting)) {
-        setIsReady(true);
         observer.disconnect();
+        load();
       }
     }, { rootMargin });
 
     observer.observe(container);
-    return () => observer.disconnect();
-  }, [rootMargin]);
+    return () => {
+      active = false;
+      observer.disconnect();
+    };
+  }, [loadComponent, rootMargin]);
 
   return (
     <div
       ref={containerRef}
       className="homepage-deferred-widget"
       style={{ minHeight }}
-      aria-busy={!isReady}
+      aria-busy={!Component && !loadError}
     >
-      {isReady ? (
+      {Component ? (
         <Component {...componentProps} />
+      ) : loadError ? (
+        <p role="status" style={{ margin: 0, padding: 16, color: "#657487", fontSize: 12, textAlign: "center" }}>
+          بارگذاری این بخش انجام نشد. صفحه را تازه‌سازی کنید.
+        </p>
       ) : (
         <div className="homepage-deferred-widget__placeholder" aria-hidden="true" />
       )}
@@ -49,8 +74,8 @@ function DeferredWidget({ Component, componentProps = {}, rootMargin, minHeight 
 export function DeferredServiceFinder() {
   return (
     <DeferredWidget
-      Component={ServiceFinder}
-      rootMargin="350px 0px"
+      loadComponent={loadServiceFinder}
+      rootMargin="250px 0px"
       minHeight="520px"
     />
   );
@@ -59,9 +84,9 @@ export function DeferredServiceFinder() {
 export function DeferredRequestForm({ services }) {
   return (
     <DeferredWidget
-      Component={RequestForm}
+      loadComponent={loadRequestForm}
       componentProps={{ services }}
-      rootMargin="900px 0px"
+      rootMargin="400px 0px"
       minHeight="540px"
     />
   );
