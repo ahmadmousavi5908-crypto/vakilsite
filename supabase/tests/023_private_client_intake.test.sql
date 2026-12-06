@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(14);
+SELECT plan(15);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid = 'mavis_private.client_intake_requests'::regclass),
