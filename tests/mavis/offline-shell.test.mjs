@@ -22,7 +22,7 @@ test("offline service worker precaches every runtime dependency", () => {
   for (const asset of ["index.html", "app.js", "search.mjs", "answer.mjs", "knowledge.json", "intake.html", "intake.js", "intake-core.mjs", "mavis-welcome-hero-420.webp", "mavis-welcome-hero-780.webp"]) {
     assert.ok(worker.includes("/mavis-offline/" + asset), "missing precache asset: " + asset);
   }
-  assert.ok(worker.includes("mavis-offline-v1.3.9-20261204"));
+  assert.ok(worker.includes("mavis-offline-v1.3.10-20261206"));
   assert.match(worker, /cache\.addAll\(ASSETS\)/);
   assert.ok(!worker.includes("/mavis-offline/published-articles.json"), "optional article data must not delay offline shell installation");
   assert.match(worker, /self\.skipWaiting\(\)/);
