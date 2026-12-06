@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { trackLeadContact, trackRequestPrepared } from "../lib/google-analytics.mjs";
+import { trackLeadContact, trackRequestFormViewed, trackRequestPrepared } from "../lib/google-analytics.mjs";
 import { loadPublicSocialLinks } from "../lib/public-social-links-client.mjs";
 
 const CHANNEL_LABELS = { whatsapp: "واتساپ", bale: "بله", rubika: "روبیکا" };
@@ -82,6 +82,23 @@ export default function RequestForm({ services }) {
       window.removeEventListener("vakilsite:service-selected", handleServiceSelection);
       window.removeEventListener("vakilsite:city-selected", handleCitySelection);
     };
+  }, []);
+
+  useEffect(() => {
+    if (typeof window.IntersectionObserver !== "function") return undefined;
+    const form = document.querySelector(".request-form");
+    if (!form) return undefined;
+
+    let tracked = false;
+    const observer = new window.IntersectionObserver((entries) => {
+      if (tracked || !entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.35)) return;
+      tracked = true;
+      trackRequestFormViewed(window.location.pathname);
+      observer.disconnect();
+    }, { threshold: 0.35 });
+
+    observer.observe(form);
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
