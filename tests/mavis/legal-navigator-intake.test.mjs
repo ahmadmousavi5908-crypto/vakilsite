@@ -8,10 +8,16 @@ import {
 } from "../../supabase/functions/_shared/client-intake.mjs";
 
 import { legalNavigatorAreas } from "../../src/data/legal-navigator.mjs";
+import { practiceAreas } from "../../src/data/practice-areas.js";
 
 test("navigator covers all 13 current service routes", () => {
   assert.equal(legalNavigatorAreas.length, 13);
+  assert.equal(practiceAreas.length, 13);
   assert.equal(new Set(legalNavigatorAreas.map((area) => area.slug)).size, 13);
+  assert.deepEqual(
+    legalNavigatorAreas.map((area) => area.slug).sort(),
+    practiceAreas.map((area) => area.slug).sort(),
+  );
   assert.deepEqual(
     legalNavigatorAreas.map((area) => area.slug).sort(),
     [...CLIENT_INTAKE_AREAS].sort(),
