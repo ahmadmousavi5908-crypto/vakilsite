@@ -81,6 +81,8 @@ jobs:
         run: npm run test:mavis-offline
       - name: Run MAVIS offline intake tests
         run: node --test tests/mavis/offline-intake.test.mjs
+      - name: Run business legal readiness checklist tests
+        run: node --test tests/mavis/business-legal-readiness.test.mjs
       - name: Run MAVIS Search Console tests
         run: npm run test:mavis-search-console
       - name: Run Iranian legal source search tests
