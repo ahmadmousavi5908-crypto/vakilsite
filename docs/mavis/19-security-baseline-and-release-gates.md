@@ -119,3 +119,10 @@ No automated scanner or checklist can guarantee immunity from compromise. The ob
 - Database privilege hardening is applied and verified in Production.
 - The private intake schema, admin RPCs, hourly retention job, and Edge Function are deployed to Production; the public Navigator and admin UI changes remain on the review branch until CI and code review pass.
 - Do not claim the new public form is live until the site branch is merged and deployed.
+
+### SECURITY DEFINER warning review — 2026-12-06
+- The current Supabase advisor reports 24 SECURITY DEFINER functions executable by authenticated and 2 executable by anon. All 24 public SECURITY DEFINER functions pin an empty search_path.
+- Of the authenticated-callable set, 21 administrative RPCs explicitly check auth.uid() and public.is_site_admin(); the is_site_admin() predicate itself is tied to auth.uid() and profiles.role='admin'.
+- The two anon-callable functions are intentional read-only public Mavis endpoints. One returns only rows with status='published' and non-null published_content; the other returns source metadata only for published articles and approved public relation types.
+- New intake admin RPCs and the editorial-AI rate-limit wrapper were changed to SECURITY INVOKER. The intake table uses admin-only RLS policies instead of adding new SECURITY DEFINER entry points.
+- Added supabase/tests/024_security_definer_guardrails.test.sql to enforce these conditions. Treat the remaining advisor warnings as review items, not as evidence that all 26 functions are vulnerable.
