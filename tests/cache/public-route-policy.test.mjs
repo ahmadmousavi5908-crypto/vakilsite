@@ -12,6 +12,7 @@ const publicPaths = [
   "/legal-library",
   "/legal-library/catalog",
   "/locations/khuzestan",
+  "/legal-navigator",
   "/consultation",
   "/services",
   "/services/administrative-law",

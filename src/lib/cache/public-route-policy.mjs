@@ -7,6 +7,7 @@ const CACHEABLE_PUBLIC_PATHS = new Set([
   "/legal-library",
   "/legal-library/catalog",
   "/locations/khuzestan",
+  "/legal-navigator",
   "/consultation",
   "/services",
   "/services/administrative-law",
