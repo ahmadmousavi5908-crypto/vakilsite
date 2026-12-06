@@ -3,12 +3,13 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const root = new URL("../../public/mavis-offline/", import.meta.url);
-const [html, app, worker, dock, contactDock] = await Promise.all([
+const [html, app, worker, dock, contactDock, contactChannels] = await Promise.all([
   readFile(new URL("index.html", root), "utf8"),
   readFile(new URL("app.js", root), "utf8"),
   readFile(new URL("sw.js", root), "utf8"),
   readFile(new URL("../../src/components/mavis/MavisAvatarDock.jsx", import.meta.url), "utf8"),
   readFile(new URL("../../src/components/SocialContactDock.jsx", import.meta.url), "utf8"),
+  readFile(new URL("contact-channels.mjs", root), "utf8"),
 ]);
 
 test("includes MAVIS in mobile and desktop Lighthouse performance coverage", async () => {
@@ -19,10 +20,10 @@ test("includes MAVIS in mobile and desktop Lighthouse performance coverage", asy
 });
 
 test("offline service worker precaches every runtime dependency", () => {
-  for (const asset of ["index.html", "app.js", "search.mjs", "answer.mjs", "knowledge.json", "intake.html", "intake.js", "intake-core.mjs", "mavis-welcome-hero-420.webp", "mavis-welcome-hero-780.webp"]) {
+  for (const asset of ["index.html", "app.js", "search.mjs", "answer.mjs", "knowledge.json", "intake.html", "intake.js", "intake-core.mjs", "contact-channels.mjs", "mavis-welcome-hero-420.webp", "mavis-welcome-hero-780.webp"]) {
     assert.ok(worker.includes("/mavis-offline/" + asset), "missing precache asset: " + asset);
   }
-  assert.ok(worker.includes("mavis-offline-v1.3.10-20261206"));
+  assert.ok(worker.includes("mavis-offline-v1.3.11-20261206"));
   assert.match(worker, /cache\.addAll\(ASSETS\)/);
   assert.ok(!worker.includes("/mavis-offline/published-articles.json"), "optional article data must not delay offline shell installation");
   assert.match(worker, /self\.skipWaiting\(\)/);
@@ -107,7 +108,9 @@ test("MAVIS opens one local conversation with an embedded conditional intake", a
   assert.match(app, /پیام به واتساپ دفتر/);
   assert.match(html, /id="mavis-office-contact"[^>]*href="\/#contact"/);
   assert.doesNotMatch(html, /href="https:\/\/wa\.me\/989169165902"/);
-  assert.match(app, /fetch\("\/api\/social-links"/);
+  assert.match(app, /getPublicSocialChannels\(\)/);
+  assert.match(contactChannels, /cache: "no-store"/);
+  assert.match(contactChannels, /channelsRequest = null/);
   assert.ok(html.indexOf('class="welcome-portrait"') < html.indexOf('class="welcome-copy"'));
   assert.doesNotMatch(html, /class="statusbar"|id="bundle-status"/);
   assert.match(app, /const section=\$\("intake-section"\)/);
@@ -164,7 +167,7 @@ test("MAVIS welcome image uses responsive WebP variants and remains precached of
   assert.ok(html.includes('sizes="(max-width: 620px) min(88vw, 390px), 390px"'));
   assert.ok(worker.includes("mavis-welcome-hero-420.webp"));
   assert.ok(worker.includes("mavis-welcome-hero-780.webp"));
-  assert.ok(worker.includes("mavis-offline-v1.3.10-20261206"));
+  assert.ok(worker.includes("mavis-offline-v1.3.11-20261206"));
   assert.ok(!worker.includes('"/mavis-offline/mavis-welcome-hero.webp"'));
   assert.ok(optimizer.includes("sharp-cli@6.1.0"));
   assert.ok(optimizer.includes("mavis-welcome-hero-${variant.width}.webp"));
