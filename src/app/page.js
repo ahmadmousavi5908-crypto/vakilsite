@@ -90,7 +90,6 @@ export default async function Home() {
             disambiguatingDescription: "وکیل پایه یک دادگستری در اهواز با شماره پروانه ۷۴۵۱۶، عضو مرکز وکلای قوه قضائیه و دارای کارشناسی ارشد حقوق جزا.",
             knowsAbout: ["حقوق جزا", "حقوق کیفری", "دعاوی کیفری"],
             sameAs: [ATTORNEY_OFFICIAL_SOCIAL_PROFILE_URL],
-            telephone: officePhoneLabels,
             ...(process.env.NEXT_PUBLIC_CONTACT_EMAIL ? { email: process.env.NEXT_PUBLIC_CONTACT_EMAIL } : {}),
             memberOf: { "@type": "Organization", name: "مرکز وکلای قوه قضائیه" },
             identifier: { "@type": "PropertyValue", propertyID: "شماره پروانه وکالت صادره از مرکز وکلای قوه قضائیه", value: "74516" },
@@ -103,7 +102,6 @@ export default async function Home() {
             serviceType: "خدمات حقوقی",
             url: siteUrl,
             provider: { "@id": siteUrl + "/#attorney" },
-            telephone: officePhoneLabels[0] || "+98 916 916 5902",
             ...(process.env.NEXT_PUBLIC_CONTACT_EMAIL ? { email: process.env.NEXT_PUBLIC_CONTACT_EMAIL } : {}),
             areaServed: [
               { "@type": "AdministrativeArea", name: "استان خوزستان" },
