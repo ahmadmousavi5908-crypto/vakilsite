@@ -78,6 +78,10 @@ header.welcome-hero .welcome-disclaimer{margin-top:12px;padding-top:9px;border-t
 .welcome-whatsapp-link{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 17px;border:1px solid #d9c28d;border-radius:10px;background:#d9c28d;color:#172d40;text-decoration:none;font-size:14px;font-weight:700;transition:background .2s ease,transform .2s ease}
 .welcome-whatsapp-link:hover{background:#ead7a8;transform:translateY(-1px)}
 .welcome-whatsapp-link:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.welcome-whatsapp-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.welcome-whatsapp-actions .welcome-whatsapp-link{flex:1}
+.welcome-whatsapp-link.welcome-navigator-link{background:transparent;color:#f2dfb5}
+@media(max-width:620px){.welcome-whatsapp-actions{display:grid;grid-template-columns:1fr}}
 @media(max-width:620px){
  header.welcome-hero{padding:17px 14px 15px}
  .welcome-inner{width:100%}
@@ -150,7 +154,10 @@ header.welcome-hero .welcome-disclaimer{margin-top:12px;padding-top:9px;border-t
         <strong>ارتباط مستقیم با دفتر وکیل موسوی</strong>
         <p>برای پیگیری و هماهنگی، از طریق پیام‌رسان ثبت‌شده در پنل مدیریت دفتر ارتباط بگیرید.</p>
       </div>
-      <a id="mavis-office-contact" class="welcome-whatsapp-link" href="/#contact" target="_blank" rel="noopener noreferrer" aria-label="ارتباط با دفتر وکیل موسوی">ارتباط با دفتر <span aria-hidden="true">↗</span></a>
+      <div class="welcome-whatsapp-actions">
+        <a id="mavis-office-contact" class="welcome-whatsapp-link" href="/#contact" target="_blank" rel="noopener noreferrer" aria-label="ارتباط با دفتر وکیل موسوی">ارتباط با دفتر <span aria-hidden="true">↗</span></a>
+        <a class="welcome-whatsapp-link welcome-navigator-link" href="/legal-navigator" aria-label="شروع راهنمای هوشمند انتخاب مسیر حقوقی">راهنمای مسیر حقوقی <span aria-hidden="true">↗</span></a>
+      </div>
     </aside>
   </div>
 </header>
