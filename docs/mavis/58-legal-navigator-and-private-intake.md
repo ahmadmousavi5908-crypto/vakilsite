@@ -22,7 +22,7 @@
 - Consent text version is stored with a timestamp. The request has an expiry timestamp 90 days after creation.
 - Raw IP is not stored. A short-lived SHA-256 IP hash is held in a separate rate-limit table for up to 24 hours.
 - The Edge Function is public by design (verify_jwt=false) but accepts only the canonical website Origin, caps request bodies at 2 KB, rejects unknown fields, uses a honeypot, applies a 3 requests / 15 minutes limit per IP hash, and uses the server-only Supabase secret key to call the writer RPC.
-- The writer RPC is invoker-security and executable only by service_role; the underlying tables are in the private schema with RLS enabled and no anonymous read grants. Authenticated read/delete access is limited by admin-only RLS policies.
+- The narrow writer RPC is SECURITY DEFINER with an empty search_path and executable only by service_role. The service_role itself has no USAGE on mavis_private and no direct table privileges; the function owner performs the limited insert/update operations. The underlying tables are in the private schema with RLS enabled and no anonymous read grants. Authenticated read/delete access is limited by admin-only RLS policies.
 - Admin read/delete RPCs use SECURITY INVOKER. The authenticated role has only SELECT/DELETE on the request table, with RLS policies requiring public.is_site_admin(); the private schema is not exposed through the Supabase Data API. Direct anonymous access is denied.
 - Supabase Cron has an hourly retention-cleanup job configured to delete expired requests and expired rate-limit hashes. The cleanup function was transaction-tested; the scheduled job's first scheduled execution has not yet been observed.
 
@@ -34,7 +34,7 @@
 
 ## Verification
 - Database migration 20261206112703_create_private_client_intake applied successfully to Production.
-- Live SQL checks confirmed RLS enabled, no anon SELECT on private intake tables, authenticated SELECT/DELETE restricted by admin RLS policies, service-role-only writer execution, hourly Cron schedule, and no case-detail/document columns.
+- Live SQL checks confirmed RLS enabled, no anon SELECT on private intake tables, authenticated SELECT/DELETE restricted by admin RLS policies, no direct service_role schema/table access, service-role-only writer execution through the restricted definer RPC, hourly Cron schedule, and no case-detail/document columns.
 - A transaction-scoped smoke test executed the writer as service_role and returned accepted=true; the transaction was rolled back, so no QA request was retained.
 - Node tests cover all 13 route mappings, checklist presence, Persian-digit phone normalization, explicit consent, unknown-field rejection, and honeypot behavior.
 - The public website changes remain on the review branch until CI passes and the PR is merged/deployed.
