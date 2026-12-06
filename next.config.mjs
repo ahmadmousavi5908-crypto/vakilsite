@@ -39,6 +39,7 @@ const nextConfig = {
     return [
       { source: "/", headers: [publicPageCache] },
       { source: "/articles", headers: [publicPageCache] },
+      { source: "/legal-navigator", headers: [publicPageCache] },
       {
         source: "/:path*",
         has: [{ type: "host", value: "www.vakilahmadmousavi.ir" }],
