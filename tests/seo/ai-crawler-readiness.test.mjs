@@ -205,7 +205,7 @@ test("renders service and FAQ structured data on pages with visible matching con
   assert.ok(homepageOfficeData.includes("phone: getOfficePhoneLabels(normalizedLocation)[0] || null"));
   assert.match(home, /<Suspense fallback=\{null\}><HomepageOfficeDetails \/><\/Suspense>/);
   assert.match(homepageOfficeData, /<OfficeLocationPublic initialLocation=\{displayLocation\} \/>/);
-  assert.match(home, /buildSchemaGraph\(structuredSite, faqSchema, legalServiceOffice\)/);
+  assert.match(home, /buildSchemaGraph\(structuredSite, faqSchema\)/);
   assert.doesNotMatch(home, /getOfficeLocationForStructuredData\(\)/);
   assert.equal((home.match(/<JsonLd data=/g) || []).length, 1);
   assert.match(servicePage, /buildPracticeAreaServiceSchema\(siteUrl, area\)/);
