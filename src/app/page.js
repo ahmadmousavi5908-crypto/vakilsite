@@ -185,7 +185,7 @@ export default async function Home() {
             <p className="hero-lead">موضوع حقوقی خود را ساده و روشن مطرح کنید. درخواست شما بررسی می‌شود تا با شناخت بهتر شرایط، مسیرهای قانونی و قدم بعدی را آگاهانه انتخاب کنید.</p>
             <div className="hero-actions">
               <a className="btn btn-gold" href="#contact">ثبت درخواست بررسی <span>←</span></a>
-              <a className="text-link" href="#services">آشنایی با خدمات <span>↓</span></a>
+              <a className="text-link" href={officePhoneLinks[0].href}>تماس مستقیم با دفتر <span>←</span></a>
             </div>
             <div className="hero-points">
               <span><b>✓</b> مسیر ارتباط ساده</span>
@@ -310,7 +310,7 @@ export default async function Home() {
             <p>راهنماهای کوتاه و کاربردی بر پایه قوانین ایران؛ برای شناخت موضوع، آماده‌سازی مدارک و پرسیدن سؤال‌های درست.</p>
           </div>
           <div className="home-article-accordion-list">
-            {articles.map((article) => <details className="home-article-accordion" key={article.slug}>
+            {articles.slice(0, 4).map((article) => <details className="home-article-accordion" key={article.slug}>
               <summary>
                 <span className="home-article-accordion-title"><strong>{article.title}</strong><small>{article.readTime} مطالعه</small></span>
                 <b aria-hidden="true">+</b>
