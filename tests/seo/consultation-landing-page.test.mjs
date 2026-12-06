@@ -27,7 +27,7 @@ test("featured practice links resolve to existing service pages", () => {
   assert.equal(featuredSlugs.length, 6);
   for (const slug of featuredSlugs) {
     assert.ok(practiceAreas.some((area) => area.slug === slug), `Missing service area: ${slug}`);
-    assert.ok(page.includes(`"/services/" + area.slug`) || page.includes(`"${slug}"`));
+    assert.ok(page.includes(`"${slug}"`), `Landing page does not feature ${slug}`);
   }
 });
 
