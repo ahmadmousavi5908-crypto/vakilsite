@@ -78,6 +78,7 @@ export default function ServiceFinder() {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState({});
   const finderStartedRef = useRef(false);
+  const finderCompletedRef = useRef(false);
   const current = steps[step];
   const options = useMemo(() => {
     if (current.id !== "subject") return current.options;
@@ -107,7 +108,10 @@ export default function ServiceFinder() {
       trackServiceFinderStarted(window.location.pathname);
       finderStartedRef.current = true;
     }
-    trackServiceFinderCompleted(window.location.pathname);
+    if (!finderCompletedRef.current) {
+      trackServiceFinderCompleted(window.location.pathname);
+      finderCompletedRef.current = true;
+    }
     emitSelection(answers);
     document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
   }
@@ -146,7 +150,7 @@ export default function ServiceFinder() {
             <div className="finder-controls">
               <button type="button" className="finder-back" onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0}>مرحله قبل</button>
               {step === steps.length - 1 && <button type="button" className="finder-finish" onClick={finish}>تکمیل انتخاب و رفتن به فرم <span>←</span></button>}
-              {step > 0 && <button type="button" className="finder-reset" onClick={() => { setAnswers({}); setStep(0); finderStartedRef.current = false; }}>شروع دوباره</button>}
+              {step > 0 && <button type="button" className="finder-reset" onClick={() => { setAnswers({}); setStep(0); finderStartedRef.current = false; finderCompletedRef.current = false; }}>شروع دوباره</button>}
             </div>
           </div>
           <aside className="finder-summary">
