@@ -65,6 +65,11 @@ export default function ServicesPage() {
             <Link className="practice-card-link" href={"/services/" + area.slug}>مشاهده توضیحات و مدارک لازم ←</Link>
           </article>)}
         </div>
+        <section className="practice-library-note" aria-labelledby="business-readiness-title">
+          <h2 id="business-readiness-title">چک‌لیست آمادگی حقوقی کسب‌وکار</h2>
+          <p>اگر صاحب کسب‌وکار، کارفرما، پیمانکار یا مسئول قراردادها هستید، با یک چک‌لیست رایگان وضعیت عمومی قراردادها، مطالبات، کارکنان، مالیات و اسناد را مرور کنید؛ پاسخ‌ها در سایت ذخیره نمی‌شوند.</p>
+          <p><Link href="/business-legal-readiness">شروع چک‌لیست آمادگی حقوقی کسب‌وکار ←</Link></p>
+        </section>
         <section className="practice-library-note" aria-labelledby="civil-law-services-title">
           <h2 id="civil-law-services-title">وکیل حقوقی و دعاوی مدنی در اهواز</h2>
           <p>
