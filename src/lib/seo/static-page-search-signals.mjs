@@ -4,6 +4,7 @@ const ATTORNEY_IMAGE_PATH = "/images/lawyer.jpg";
 const STATIC_PAGE_LAST_MODIFIED = Object.freeze({
   "/": "2026-11-26",
   "/legal-navigator": "2026-12-06",
+  "/business-legal-readiness": "2026-12-06",
   "/about": "2026-11-27",
   "/locations/khuzestan": "2026-11-29",
   "/services": "2026-11-29",
