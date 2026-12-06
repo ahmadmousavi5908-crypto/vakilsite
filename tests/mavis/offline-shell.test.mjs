@@ -19,7 +19,7 @@ test("includes MAVIS in mobile and desktop Lighthouse performance coverage", asy
 });
 
 test("offline service worker precaches every runtime dependency", () => {
-  for (const asset of ["index.html", "app.js", "search.mjs", "answer.mjs", "knowledge.json", "intake.html", "intake.js", "intake-core.mjs", "mavis-welcome-hero.webp"]) {
+  for (const asset of ["index.html", "app.js", "search.mjs", "answer.mjs", "knowledge.json", "intake.html", "intake.js", "intake-core.mjs", "mavis-welcome-hero-420.webp", "mavis-welcome-hero-780.webp"]) {
     assert.ok(worker.includes("/mavis-offline/" + asset), "missing precache asset: " + asset);
   }
   assert.ok(worker.includes("mavis-offline-v1.3.9-20261204"));
@@ -94,7 +94,7 @@ test("MAVIS opens one local conversation with an embedded conditional intake", a
   assert.match(html, /id="intake-section" class="panel"/);
   assert.doesNotMatch(html, /id="intake-section"[^>]*hidden/);
   assert.match(html, /class="welcome-hero"/);
-  assert.match(html, /src="\/mavis-offline\/mavis-welcome-hero\.webp"/);
+  assert.match(html, /src="\/mavis-offline\/mavis-welcome-hero-780\.webp"/);
   assert.match(html, /width="780" height="1170"/);
   assert.match(html, /loading="eager" fetchpriority="high"/);
   assert.match(html, /width:100%;max-width:390px;height:auto;object-fit:contain/);
@@ -167,8 +167,9 @@ test("MAVIS welcome image uses responsive WebP variants and remains precached of
   assert.ok(worker.includes("mavis-offline-v1.3.10-20261206"));
   assert.ok(!worker.includes('"/mavis-offline/mavis-welcome-hero.webp"'));
   assert.ok(optimizer.includes("sharp-cli@6.1.0"));
-  assert.ok(optimizer.includes("mavis-welcome-hero-420.webp"));
-  assert.ok(optimizer.includes("mavis-welcome-hero-780.webp"));
+  assert.ok(optimizer.includes("mavis-welcome-hero-${variant.width}.webp"));
+  assert.ok(optimizer.includes("{ width: 420, height: 630, quality: 80 }"));
+  assert.ok(optimizer.includes("{ width: 780, height: 1170, quality: 72 }"));
 });
 
 test("all floating launchers use desktop-only safe insets", async () => {
