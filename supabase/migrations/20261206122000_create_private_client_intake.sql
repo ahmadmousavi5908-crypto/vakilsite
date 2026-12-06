@@ -114,14 +114,14 @@ BEGIN
     request_count = CASE
       WHEN current_counter.window_started_at <= v_now - interval '15 minutes'
       THEN 1
-      ELSE pg_catalog.least(current_counter.request_count + 1, 4)
+      ELSE LEAST(current_counter.request_count + 1, 4)
     END,
     expires_at = v_now + interval '1 day'
   RETURNING request_count, window_started_at
   INTO v_count, v_window_started_at;
 
   IF v_count > 3 THEN
-    v_retry_after := pg_catalog.greatest(
+    v_retry_after := GREATEST(
       1,
       pg_catalog.ceil(extract(epoch FROM (v_window_started_at + interval '15 minutes' - v_now)))::integer
     );
@@ -162,7 +162,7 @@ SECURITY DEFINER
 SET search_path = ''
 AS $function$
 DECLARE
-  v_limit integer := pg_catalog.least(pg_catalog.greatest(pg_catalog.coalesce(p_limit, 50), 1), 100);
+  v_limit integer := LEAST(GREATEST(COALESCE(p_limit, 50), 1), 100);
 BEGIN
   IF auth.uid() IS NULL OR NOT public.is_site_admin() THEN
     RAISE EXCEPTION 'Forbidden' USING ERRCODE = '42501';
