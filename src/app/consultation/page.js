@@ -75,6 +75,17 @@ export default function ConsultationLandingPage() {
         </div>
       </section>
 
+      <section className="section consultation-form-section" id="contact">
+        <div className="container">
+          <div className="center-heading">
+            <span className="section-kicker">REQUEST REVIEW</span>
+            <h2>درخواست بررسی <em>اولیه پرونده</em></h2>
+            <p>موضوع، شهر و شرح کوتاه مسئله را وارد کنید تا متن درخواست برای ارسال آماده شود.</p>
+          </div>
+          <DeferredRequestForm services={requestServices} />
+        </div>
+      </section>
+
       <section className="section consultation-areas-section">
         <div className="container">
           <div className="section-heading">
@@ -137,16 +148,7 @@ export default function ConsultationLandingPage() {
         </div>
       </section>
 
-      <section className="section consultation-form-section" id="contact">
-        <div className="container">
-          <div className="center-heading">
-            <span className="section-kicker">REQUEST REVIEW</span>
-            <h2>درخواست بررسی <em>اولیه پرونده</em></h2>
-            <p>موضوع، شهر و شرح کوتاه مسئله را وارد کنید تا متن درخواست برای ارسال آماده شود.</p>
-          </div>
-          <DeferredRequestForm services={requestServices} />
-        </div>
-      </section>
+
     </main>
   );
 }
