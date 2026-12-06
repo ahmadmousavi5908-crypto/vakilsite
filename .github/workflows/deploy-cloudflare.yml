@@ -518,6 +518,7 @@ jobs:
           verify_edge_hit "/services/inheritance-estate"
           verify_edge_hit "/services"
           verify_edge_hit "/services/administrative-law"
+          verify_edge_hit "/mavis-offline/contact-channels.mjs"
           verify_edge_hit "/mavis-offline/mavis-welcome-hero-420.webp"
           verify_edge_hit "/mavis-offline/mavis-welcome-hero-780.webp"
           verify_edge_hit "/locations/khuzestan"
