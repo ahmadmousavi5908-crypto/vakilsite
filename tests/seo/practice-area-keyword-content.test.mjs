@@ -545,7 +545,7 @@ test("adds inheritance-specific estate review steps and legal references", () =>
   assert.equal(area.legalGuides.length, 4);
   assert.ok(area.legalGuides.some((guide) => guide.title.includes("گواهی انحصار وراثت")));
   assert.ok(area.legalSources.some((source) => source.title.includes("برنامه هفتم")));
-  assert.ok(area.faqs.some((faq) => faq.question.includes("مهلت اعتراض")));
+  assert.ok(area.faqs.some((faq) => faq.answer.includes("ده روز") && faq.answer.includes("بیست روز")));
   assert.ok(area.legalSources.some((source) => source.title.includes("قانون مدنی")));
   assert.ok(area.legalSources.some((source) => source.title.includes("قانون امور حسبی")));
 
