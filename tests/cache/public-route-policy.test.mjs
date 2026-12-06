@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { isCacheableMavisAsset, isCacheablePublicImage, isCacheablePublicPage } from "../../src/lib/cache/public-route-policy.mjs";
+import { isCacheableMavisAsset, isCacheablePublicApi, isCacheablePublicImage, isCacheablePublicPage } from "../../src/lib/cache/public-route-policy.mjs";
 
 const publicPaths = [
   "/",
@@ -52,6 +52,17 @@ test("keeps dynamic, private, API and unknown routes out of the public cache", (
   ]) {
     assert.equal(isCacheablePublicPage(createRequest(path)), false, path);
   }
+});
+
+test("caches only the anonymous public contact settings API", () => {
+  assert.equal(isCacheablePublicApi(createRequest("/api/social-links")), true);
+  assert.equal(isCacheablePublicApi(createRequest("/api/social-links?debug=1")), false);
+  assert.equal(isCacheablePublicApi(createRequest("/api/mavis/ask")), false);
+  assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { method: "POST" })), false);
+  assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { Cookie: "session=private" } })), false);
+  assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { Authorization: "Bearer token" } })), false);
+  assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { RSC: "1" } })), false);
+  assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { "Next-Router-Prefetch": "1" } })), false);
 });
 
 test("bypasses non-GET requests and requests carrying credentials or session cookies", () => {
@@ -177,6 +188,12 @@ test("caches only the allowlisted public MAVIS offline assets at the edge", () =
   assert.equal(isCacheableMavisAsset(createRequest("/mavis-offline/index.html", { method: "POST" })), false);
   assert.equal(isCacheableMavisAsset(createRequest("/mavis-offline/index.html", { headers: { Authorization: "Bearer token" } })), false);
   assert.equal(isCacheableMavisAsset(createRequest("/mavis-offline/index.html", { headers: { RSC: "1" } })), false);
+});
+
+test("routes allowlisted public contact settings through a 60-second edge cache", () => {
+  const worker = readFileSync(new URL("../../custom-worker.js", import.meta.url), "utf8");
+  assert.ok(worker.includes("if (isCacheablePublicApi(request))"));
+  assert.ok(worker.includes('cacheControl: "public, max-age=0, s-maxage=60, stale-while-revalidate=300"'));
 });
 
 test("routes allowlisted MAVIS assets through a short edge cache without caching dynamic APIs", () => {
