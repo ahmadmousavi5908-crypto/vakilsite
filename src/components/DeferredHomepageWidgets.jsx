@@ -15,8 +15,8 @@ function DeferredWidget({ Component, componentProps = {}, rootMargin, minHeight 
     if (!container) return undefined;
 
     if (typeof IntersectionObserver === "undefined") {
-      setIsReady(true);
-      return undefined;
+      const fallbackTimer = window.setTimeout(() => setIsReady(true), 0);
+      return () => window.clearTimeout(fallbackTimer);
     }
 
     const observer = new IntersectionObserver((entries) => {
