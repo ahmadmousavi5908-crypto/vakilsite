@@ -13,6 +13,8 @@ test("social consultation landing is noindex, follows service links and reuses t
   assert.match(page, /requestServices = practiceAreas\.map/);
   assert.match(page, /id="contact"/);
   assert.match(page, /alternates:\s*\{\s*canonical:\s*"\/consultation"/);
+  assert.ok(page.indexOf('id="contact"') < page.indexOf('consultation-areas-section'), "The request form must appear before the service catalogue");
+  assert.ok(page.indexOf('id="contact"') < page.indexOf('consultation-process-section'), "The request form must appear before the process explanation");
 });
 
 test("featured practice links resolve to existing service pages", () => {
