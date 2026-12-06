@@ -12,11 +12,18 @@ on:
       - "src/components/RequestForm.jsx"
       - "src/components/ServiceFinder.jsx"
       - "src/components/mavis/MavisAvatarDock.jsx"
+      - "custom-worker.js"
+      - "src/lib/cache/public-route-policy.mjs"
+      - "public/mavis-offline/index.html"
+      - "public/mavis-offline/sw.js"
+      - "scripts/prepare-mavis-hero-image.mjs"
+      - "package.json"
   workflow_dispatch:
   schedule:
     - cron: "17 2 * * 1"
 
 permissions:
+  actions: read
   contents: read
 
 concurrency:
@@ -38,6 +45,29 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24
+
+      - name: Wait for this commit to be live on production
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          for attempt in $(seq 1 120); do
+            run_json="$(gh run list --workflow deploy-cloudflare.yml --branch main --commit "$COMMIT_SHA" --json status,conclusion --limit 1)"
+            status="$(printf '%s' "$run_json" | jq -r '.[0].status // empty')"
+            conclusion="$(printf '%s' "$run_json" | jq -r '.[0].conclusion // empty')"
+            if [[ "$status" == "completed" ]]; then
+              if [[ "$conclusion" != "success" ]]; then
+                echo "Production deploy failed: $conclusion"
+                exit 1
+              fi
+              echo "Production deployment for $COMMIT_SHA is complete."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Timed out waiting for production deployment for $COMMIT_SHA."
+          exit 1
 
       - name: Verify Chrome installation
         run: google-chrome --version

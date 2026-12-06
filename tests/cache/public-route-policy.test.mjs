@@ -8,6 +8,7 @@ const publicPaths = [
   "/about",
   "/lawyer-cooperation",
   "/articles",
+  "/articles/inheritance-certificate-and-estate-division-1405",
   "/legal-glossary",
   "/legal-library",
   "/legal-library/catalog",
@@ -40,7 +41,7 @@ test("allows only explicitly approved public HTML routes", () => {
 
 test("keeps dynamic, private, API and unknown routes out of the public cache", () => {
   for (const path of [
-    "/articles/a-new-article",
+    "/articles/a-new-article/extra",
     "/admin",
     "/api/social-links",
     "/api/mavis/ask",
@@ -67,6 +68,7 @@ test("bypasses Next.js RSC and prefetch requests", () => {
 
 test("preserves exact route matching while allowing query variants as separate cache keys", () => {
   assert.equal(isCacheablePublicPage(createRequest("/services/property-law?utm_source=test")), true);
+  assert.equal(isCacheablePublicPage(createRequest("/articles/a-new-article?utm_source=test")), true);
   assert.equal(isCacheablePublicPage(createRequest("/services/property-law-extra")), false);
   assert.equal(isCacheablePublicPage(createRequest("/services/property-law/")), false);
 });
@@ -99,6 +101,11 @@ test("caches public image assets despite analytics cookies but bypasses credenti
   assert.equal(isCacheablePublicImage(createRequest(path, { headers: { RSC: "1" } })), false);
   assert.equal(isCacheablePublicImage(createRequest(path, { headers: { "Next-Router-Prefetch": "1" } })), false);
   assert.equal(isCacheablePublicImage(createRequest(path, { method: "POST" })), false);
+});
+
+test("uses a bounded shared cache for public HTML while preserving the browser TTL", () => {
+  const worker = readFileSync(new URL("../../custom-worker.js", import.meta.url), "utf8");
+  assert.ok(worker.includes('cacheControl: "public, max-age=60, s-maxage=300, stale-while-revalidate=300"'));
 });
 
 test("routes public image variants through a long-lived, content-negotiated edge cache", () => {
@@ -141,7 +148,7 @@ test("keeps all public cache smoke invocations inside the deployment run block",
   assert.notEqual(start, -1, "cache smoke section must exist");
   assert.notEqual(end, -1, "www smoke checks must follow the public route checks");
   const calls = workflow.slice(start, end).split("\n").filter((line) => line.includes("verify_edge_hit "));
-  assert.equal(calls.length, 12);
+  assert.equal(calls.length, 26);
   for (const line of calls) {
     assert.match(line, /^ {10}verify_edge_hit /);
   }
@@ -160,6 +167,8 @@ test("caches only the allowlisted public MAVIS offline assets at the edge", () =
     "/mavis-offline/intake.js",
     "/mavis-offline/intake-core.mjs",
     "/mavis-offline/mavis-welcome-hero.webp",
+    "/mavis-offline/mavis-welcome-hero-420.webp",
+    "/mavis-offline/mavis-welcome-hero-780.webp",
   ]) assert.equal(isCacheableMavisAsset(createRequest(path)), true, path);
   for (const path of ["/mavis-offline/private.json", "/api/social-links", "/mavis-offline/"]) {
     assert.equal(isCacheableMavisAsset(createRequest(path)), false, path);
