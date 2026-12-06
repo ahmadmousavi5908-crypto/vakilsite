@@ -215,7 +215,18 @@
   }
 }
 
+ .business-readiness-print-header {
+  display: none;
+}
+
 @media print {
+  .business-readiness-print-header {
+    display: block;
+    width: min(100% - 2rem, 920px);
+    margin: 0 auto 1rem;
+    color: #111;
+  }
+
   .business-readiness-page {
     padding: 0;
     color: #111;
@@ -225,7 +236,6 @@
   .business-readiness-page .feature-hero,
   .business-readiness-intro,
   .business-readiness-report-actions,
-  .business-readiness-disclaimer,
   .feature-footer,
   .business-readiness-page .section-kicker {
     display: none !important;
