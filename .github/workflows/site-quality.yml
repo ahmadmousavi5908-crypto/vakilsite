@@ -41,6 +41,8 @@ jobs:
         run: npm run test:site-url
       - name: Test application and static asset security headers
         run: node --test tests/security/headers.test.mjs
+      - name: Test MAVIS legal navigator and minimal intake validation
+        run: node --test tests/mavis/legal-navigator-intake.test.mjs
       - name: Validate production Lighthouse monitoring configuration
         run: node --test tests/seo/lighthouse-config.test.mjs
       - name: Test static sitemap image and recrawl signals
