@@ -144,6 +144,7 @@ test("keeps non-homepage styles out of the homepage critical CSS bundle", () => 
     "src/app/lawyer-cooperation/layout.js",
     "src/app/about/page.js",
     "src/app/privacy/page.js",
+    "src/app/business-legal-readiness/page.js",
     "src/app/legal-glossary/page.js",
     "src/app/locations/khuzestan/page.js",
   ];
@@ -257,4 +258,13 @@ test("defers noncritical homepage widgets until the visitor approaches them", ()
   assert.match(deferredWidgets, /IntersectionObserver/u);
   assert.match(deferredWidgets, /rootMargin="350px 0px"/u);
   assert.match(deferredWidgets, /rootMargin="900px 0px"/u);
+});
+
+
+test("publishes canonical search metadata and sitemap entry for business legal readiness", () => {
+  assert.deepEqual(getStaticPageSearchSignals("/business-legal-readiness", origin), {
+    lastModified: "2026-12-06",
+  });
+  const sitemapSource = readFileSync(new URL("../../src/app/sitemap.js", import.meta.url), "utf8");
+  assert.match(sitemapSource, /path: "\/business-legal-readiness",\s*\.\.\.getStaticPageSearchSignals\("\/business-legal-readiness", siteUrl\)/);
 });
