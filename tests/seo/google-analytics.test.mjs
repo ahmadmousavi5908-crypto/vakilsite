@@ -177,8 +177,9 @@ test("gates the GA4 component to production and instruments the request form", (
   assert.match(requestForm, /function trackRequestHandoff\(method, pagePath\)/);
   assert.match(requestForm, /trackLeadContact\(method, pagePath, "request_form"\)/);
   assert.match(requestForm, /trackRequestPrepared\(pagePath, method\)/);
-  assert.match(analyticsComponent, /new window\.IntersectionObserver/);
-  assert.match(analyticsComponent, /trackRequestFormViewed\(window\.location\.pathname\)/);
+  assert.doesNotMatch(analyticsComponent, /new window\.IntersectionObserver/);
+  assert.match(requestForm, /new IntersectionObserver/);
+  assert.match(requestForm, /trackRequestFormViewed\(getRequestOriginPage\(window\.location\.search, window\.location\.pathname\)\)/);
   assert.match(serviceFinder, /trackServiceFinderStarted\(window\.location\.pathname\)/);
   assert.match(serviceFinder, /trackServiceFinderCompleted\(window\.location\.pathname\)/);
   assert.match(serviceFinder, /finderStartedRef/);
