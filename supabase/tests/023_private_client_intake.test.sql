@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(15);
+SELECT plan(16);
 
 SELECT ok(
   (SELECT relrowsecurity FROM pg_class WHERE oid = 'mavis_private.client_intake_requests'::regclass),
@@ -53,16 +53,22 @@ SELECT ok(
 );
 
 SELECT ok(
-  has_table_privilege('service_role', 'mavis_private.client_intake_requests', 'INSERT')
-    AND NOT has_table_privilege('service_role', 'mavis_private.client_intake_requests', 'SELECT'),
-  'Server role can insert intake requests but cannot read them directly'
+  NOT has_schema_privilege('service_role', 'mavis_private', 'USAGE'),
+  'Server role cannot use the private MAVIS schema directly'
 );
 
 SELECT ok(
-  has_table_privilege('service_role', 'mavis_private.client_intake_rate_limits', 'SELECT')
-    AND has_table_privilege('service_role', 'mavis_private.client_intake_rate_limits', 'INSERT')
-    AND has_table_privilege('service_role', 'mavis_private.client_intake_rate_limits', 'UPDATE'),
-  'Server role has the required rate-limit table capabilities'
+  NOT has_table_privilege('service_role', 'mavis_private.client_intake_requests', 'SELECT')
+    AND NOT has_table_privilege('service_role', 'mavis_private.client_intake_requests', 'INSERT')
+    AND NOT has_table_privilege('service_role', 'mavis_private.client_intake_requests', 'DELETE'),
+  'Server role has no direct access to the intake requests table'
+);
+
+SELECT ok(
+  NOT has_table_privilege('service_role', 'mavis_private.client_intake_rate_limits', 'SELECT')
+    AND NOT has_table_privilege('service_role', 'mavis_private.client_intake_rate_limits', 'INSERT')
+    AND NOT has_table_privilege('service_role', 'mavis_private.client_intake_rate_limits', 'UPDATE'),
+  'Server role has no direct access to the rate-limit table'
 );
 
 SELECT ok(
@@ -73,8 +79,9 @@ SELECT ok(
 );
 
 SELECT ok(
-  NOT (SELECT prosecdef FROM pg_proc WHERE oid = 'public.submit_public_client_intake(text,text,text,text,boolean,text,text)'::regprocedure),
-  'The intake writer runs as invoker'
+  (SELECT prosecdef FROM pg_proc WHERE oid = 'public.submit_public_client_intake(text,text,text,text,boolean,text,text)'::regprocedure)
+    AND COALESCE((SELECT proconfig FROM pg_proc WHERE oid = 'public.submit_public_client_intake(text,text,text,text,boolean,text,text)'::regprocedure), ARRAY[]::text[]) @> ARRAY['search_path=""'],
+  'The narrowly scoped writer is SECURITY DEFINER with a pinned empty search_path'
 );
 
 SELECT ok(
