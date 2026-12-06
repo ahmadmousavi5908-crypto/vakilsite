@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { trackLeadContact, trackRequestPrepared } from "../lib/google-analytics.mjs";
+import { trackLeadContact, trackRequestFormViewed, trackRequestPrepared } from "../lib/google-analytics.mjs";
+import { getRequestOriginPage } from "../lib/request-form-origin.mjs";
 import { loadPublicSocialLinks } from "../lib/public-social-links-client.mjs";
 
 const CHANNEL_LABELS = { whatsapp: "واتساپ", bale: "بله", rubika: "روبیکا" };
@@ -46,6 +47,7 @@ export default function RequestForm({ services }) {
   const [isPreparing, setIsPreparing] = useState(false);
   const submissionLockRef = useRef(false);
   const lastSubmissionAtRef = useRef(0);
+  const formRef = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -85,6 +87,29 @@ export default function RequestForm({ services }) {
   }, []);
 
   useEffect(() => {
+    const form = formRef.current;
+    if (!form) return undefined;
+    let tracked = false;
+    const trackVisibleForm = () => {
+      if (tracked) return;
+      tracked = true;
+      trackRequestFormViewed(getRequestOriginPage(window.location.search, window.location.pathname));
+    };
+    if (typeof IntersectionObserver !== "function") {
+      trackVisibleForm();
+      return undefined;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.35)) {
+        trackVisibleForm();
+        observer.disconnect();
+      }
+    }, { threshold: 0.35 });
+    observer.observe(form);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
     if (!manualCopyMessage) return;
     const field = document.getElementById("request-manual-copy");
     field?.focus();
@@ -114,8 +139,7 @@ export default function RequestForm({ services }) {
       const timestamp = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { dateStyle: "full", timeStyle: "short", timeZone: "Asia/Tehran" }).format(new Date());
       const message = ["درخواست بررسی اولیه", "زمان تهیه درخواست (به وقت ایران): " + timestamp, "موضوع: " + topic, "شهر: " + (city.trim() || "اعلام نشده"), "شرح کوتاه: " + (details.trim() || "در انتظار توضیحات")].join("\n");
       const channel = channels.find((item) => item.platform === selectedChannel);
-      const requestedFrom = new URLSearchParams(window.location.search).get("from");
-      const originPage = typeof requestedFrom === "string" && /^\/services\/[a-z0-9-]{1,100}$/.test(requestedFrom) ? requestedFrom : window.location.pathname;
+      const originPage = getRequestOriginPage(window.location.search, window.location.pathname);
 
       if (!channel) {
         if (copyTextSynchronously(message)) {
@@ -183,7 +207,7 @@ export default function RequestForm({ services }) {
   const channelLabel = selected ? CHANNEL_LABELS[selected.platform] : "پیام‌رسان انتخابی";
   const channelActionLabel = selected?.platform === "whatsapp" ? "بازکردن واتساپ با متن آماده" : selected ? "کپی متن و بازکردن " + channelLabel : "انتخاب پیام‌رسان";
   return (
-    <form className="request-form" onSubmit={prepareRequest} aria-busy={isPreparing}>
+    <form ref={formRef} className="request-form" onSubmit={prepareRequest} aria-busy={isPreparing}>
       <div className="form-heading"><span>فرم درخواست اولیه</span><small>حدود ۱ دقیقه</small></div>
       <label htmlFor="request-topic">موضوع درخواست</label>
       <select id="request-topic" value={topic} onChange={(event) => { setTopic(event.target.value); clearManualCopy(); }} required>
