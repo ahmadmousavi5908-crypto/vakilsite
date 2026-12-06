@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 
 const analyticsComponent = readFileSync(new URL("../../src/components/GoogleAnalytics.jsx", import.meta.url), "utf8");
 const requestForm = readFileSync(new URL("../../src/components/RequestForm.jsx", import.meta.url), "utf8");
+const requestOriginHelper = readFileSync(new URL("../../src/lib/request-form-origin.mjs", import.meta.url), "utf8");
 const serviceFinder = readFileSync(new URL("../../src/components/ServiceFinder.jsx", import.meta.url), "utf8");
 const aiAssistantPage = readFileSync(new URL("../../src/app/ai-assistant/page.js", import.meta.url), "utf8");
 const sharedSocialLinksClient = readFileSync(new URL("../../src/lib/public-social-links-client.mjs", import.meta.url), "utf8");
@@ -173,12 +174,13 @@ test("gates the GA4 component to production and instruments the request form", (
   assert.doesNotMatch(analyticsComponent, /from "next\/script"/);
   assert.doesNotMatch(analyticsComponent, /useState/);
   assert.match(requestForm, /params\.get\("service"\)/);
-  assert.match(requestForm, /new URLSearchParams\(window\.location\.search\)\.get\("from"\)/);
+  assert.match(requestForm, /getRequestOriginPage\(window\.location\.search, window\.location\.pathname\)/);
   assert.match(requestForm, /function trackRequestHandoff\(method, pagePath\)/);
   assert.match(requestForm, /trackLeadContact\(method, pagePath, "request_form"\)/);
   assert.match(requestForm, /trackRequestPrepared\(pagePath, method\)/);
-  assert.match(analyticsComponent, /new window\.IntersectionObserver/);
-  assert.match(analyticsComponent, /trackRequestFormViewed\(window\.location\.pathname\)/);
+  assert.doesNotMatch(analyticsComponent, /new window\.IntersectionObserver/);
+  assert.match(requestForm, /new IntersectionObserver/);
+  assert.match(requestForm, /trackRequestFormViewed\(getRequestOriginPage\(window\.location\.search, window\.location\.pathname\)\)/);
   assert.match(serviceFinder, /trackServiceFinderStarted\(window\.location\.pathname\)/);
   assert.match(serviceFinder, /trackServiceFinderCompleted\(window\.location\.pathname\)/);
   assert.match(serviceFinder, /finderStartedRef/);
@@ -204,7 +206,7 @@ test("gates the GA4 component to production and instruments the request form", (
   assert.match(requestForm, /متن را کپی کردم؛ بازکردن/);
   assert.match(requestForm, /request-channel-feedback/);
   assert.doesNotMatch(requestForm, /window\.alert/);
-  assert.ok(requestForm.includes('/^\\/services\\/[a-z0-9-]{1,100}$/'));
+  assert.ok(requestOriginHelper.includes('/^\\/services\\/[a-z0-9-]{1,100}$/'));
 });
 
 test("does not track a lead event until the production GA4 runtime is initialized", () => {
