@@ -76,21 +76,21 @@ export function trackRequestCtaClick(pagePath, location = "other") {
 export function trackRequestFormViewed(pagePath) {
   return trackFunnelEvent("request_form_view", {
     page_path: getSafePagePath(pagePath),
-    source: "request_form",
+    interaction_source: "request_form",
   });
 }
 
 export function trackServiceFinderStarted(pagePath) {
   return trackFunnelEvent("service_finder_started", {
     page_path: getSafePagePath(pagePath),
-    source: "service_finder",
+    interaction_source: "service_finder",
   });
 }
 
 export function trackServiceFinderCompleted(pagePath) {
   return trackFunnelEvent("service_finder_completed", {
     page_path: getSafePagePath(pagePath),
-    source: "service_finder",
+    interaction_source: "service_finder",
   });
 }
 
@@ -106,7 +106,7 @@ export function trackLeadContact(method, pagePath, source = "link") {
   window.gtag("event", "contact_click", {
     method,
     page_path: safePath,
-    source: safeSource,
+    interaction_source: safeSource,
   });
   return true;
 }
@@ -122,7 +122,7 @@ export function trackRequestPrepared(pagePath, method = "whatsapp") {
   window.gtag("event", "request_prepared", {
     method,
     page_path: safePath,
-    source: "request_form",
+    interaction_source: "request_form",
   });
   return true;
 }
