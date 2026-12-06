@@ -23,9 +23,22 @@ const CACHEABLE_PUBLIC_PATHS = new Set([
   "/services/tax-law",
 ]);
 
+const NON_PERSONAL_PUBLIC_COOKIE_NAME = /^(?:_ga(?:_[a-z0-9]+)?|_gid|_gat(?:_[a-z0-9]+)?|_gcl_(?:au|aw|dc|gb|gs)|__utm[a-z]+)$/i;
+
+function hasUnknownOrPrivateCookies(request) {
+  const cookieHeader = request.headers.get("Cookie");
+  if (!cookieHeader?.trim()) return false;
+
+  return cookieHeader.split(";").some((part) => {
+    const separator = part.indexOf("=");
+    const name = (separator < 0 ? part : part.slice(0, separator)).trim();
+    return !name || !NON_PERSONAL_PUBLIC_COOKIE_NAME.test(name);
+  });
+}
+
 export function isCacheablePublicPage(request) {
   if (!request || request.method !== "GET" || !request.headers) return false;
-  if (request.headers.has("Cookie") || request.headers.has("Authorization")) return false;
+  if (hasUnknownOrPrivateCookies(request) || request.headers.has("Authorization")) return false;
 
   if (
     request.headers.get("RSC") === "1" ||
