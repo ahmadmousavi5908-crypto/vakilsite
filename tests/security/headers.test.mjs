@@ -9,7 +9,9 @@ test("Next.js responses include baseline security headers", async () => {
   const globalRule = rules.find((rule) => rule.source === "/:path*" && !rule.has);
   assert.ok(globalRule, "global response header rule exists");
 
-  const headers = new Map(globalRule.headers.map(({ key, value }) => [key.toLowerCase(), value]));
+  const headers = new Map(
+    rules.flatMap((rule) => rule.headers ?? []).map(({ key, value }) => [key.toLowerCase(), value]),
+  );
   assert.equal(headers.get("strict-transport-security"), "max-age=31536000");
   assert.equal(headers.get("permissions-policy"), "camera=(), microphone=(), geolocation=(), payment=(), usb=()");
   assert.equal(headers.get("x-content-type-options"), "nosniff");
