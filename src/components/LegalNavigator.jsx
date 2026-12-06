@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { trackClientIntakeSubmitted } from "../lib/google-analytics.mjs";
 import {
   CLIENT_INTAKE_CONSENT_VERSION,
   legalNavigatorAreas,
@@ -78,6 +79,7 @@ export default function LegalNavigator() {
         return;
       }
 
+      if (payload.recorded === true) trackClientIntakeSubmitted();
       setFeedback("درخواست اولیه با موفقیت ثبت شد. دفتر برای پیگیری با شما تماس می‌گیرد؛ ثبت درخواست به معنی پذیرش وکالت یا تعیین وقت قطعی نیست.");
       setName("");
       setPhone("");
