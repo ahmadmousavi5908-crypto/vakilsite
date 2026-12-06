@@ -262,8 +262,7 @@ export const articles = [
       { label: "قانون اجرای احکام مدنی، مواد ۴۳ و ۴۴", url: "https://law-ir.ir/law/cat/105/" },
       { label: "رأی وحدت رویه شماره ۶۷۲ هیأت عمومی دیوان عالی کشور", url: "https://www.ekhtebar.ir/%D8%B1%D8%A7%DB%8C-%D9%88%D8%AD%D8%AF%D8%AA-%D8%B1%D9%88%DB%8C%D9%87-%D8%B4%D9%85%D8%A7%D8%B1%D9%87-%DB%B6%DB%B7%DB%B2-%DB%B1%DB%B3%DB%B8%DB%B3-%DB%B1%DB%B0-%DB%B1-%D9%87%DB%8C%D8%A6%D8%AA-%D8%B9/" }
     ]
-  }
-
+  },
   {
     slug: "inheritance-certificate-and-estate-division-1405",
     category: "حقوق مدنی و امور حسبی",
