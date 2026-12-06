@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createPublicSocialLinksLoader } from "../../src/lib/public-social-links-client.mjs";
 
+const socialLinksRoute = readFileSync(new URL("../../src/app/api/social-links/route.js", import.meta.url), "utf8");
+
 const componentPaths = [
   "../../src/components/RequestForm.jsx",
   "../../src/components/SocialContactDock.jsx",
@@ -16,7 +18,7 @@ test("shares one in-flight public contact request across homepage components", a
   const fetcher = (url, options) => {
     calls += 1;
     assert.equal(url, "/api/social-links");
-    assert.deepEqual(options, { cache: "no-store" });
+    assert.deepEqual(options, { cache: "no-store", credentials: "omit" });
     return new Promise((resolve) => { resolveResponse = resolve; });
   };
   const load = createPublicSocialLinksLoader(fetcher);
@@ -45,6 +47,15 @@ test("shares one in-flight public contact request across homepage components", a
   assert.notStrictEqual(next, first);
   await Promise.resolve();
   assert.equal(calls, 2);
+});
+
+test("loads contact settings through the public RLS client and exposes only public fields", () => {
+  assert.match(socialLinksRoute, /createPublicClient\(\)/);
+  assert.match(socialLinksRoute, /select\("phone"\)/);
+  assert.match(socialLinksRoute, /Cache-Control.*s-maxage=60/);
+  assert.match(socialLinksRoute, /status: 503/);
+  assert.doesNotMatch(socialLinksRoute, /lib\/supabase\/server/);
+  assert.doesNotMatch(socialLinksRoute, /select\([^)]*(?:address|postal_code|latitude|longitude|map_url)/);
 });
 
 test("clears a failed in-flight request so later calls can retry", async () => {
