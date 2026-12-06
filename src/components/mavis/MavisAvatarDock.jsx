@@ -6,7 +6,7 @@ export default function MavisAvatarDock() {
   return (
     <div className="mavis-avatar-dock-root" dir="rtl">
       <a
-        href="/mavis-offline/index.html"
+        href="/mavis-offline/"
         className="mavis-avatar-dock-link"
         aria-label="گفت‌وگو با ماویس، دستیار هوش مصنوعی حقوقی"
         title="ماویس، دستیار هوش مصنوعی حقوقی"

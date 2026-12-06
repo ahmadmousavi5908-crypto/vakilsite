@@ -7,32 +7,37 @@ const desktop = JSON.parse(readFileSync(new URL("../../.lighthouserc.desktop.jso
 const workflow = readFileSync(new URL("../../.github/workflows/lighthouse-production.yml", import.meta.url), "utf8");
 const deployWorkflow = readFileSync(new URL("../../.github/workflows/deploy-cloudflare.yml", import.meta.url), "utf8");
 
-const expectedMobileUrls = [
+const expectedUrls = [
   "https://vakilahmadmousavi.ir/",
   "https://vakilahmadmousavi.ir/services",
-  "https://vakilahmadmousavi.ir/services/property-law",
-  "https://vakilahmadmousavi.ir/services/criminal-law",
+  "https://vakilahmadmousavi.ir/about",
+  "https://vakilahmadmousavi.ir/locations/khuzestan",
   "https://vakilahmadmousavi.ir/services/family-law",
+  "https://vakilahmadmousavi.ir/services/criminal-law",
+  "https://vakilahmadmousavi.ir/services/property-law",
   "https://vakilahmadmousavi.ir/services/registration-law",
+  "https://vakilahmadmousavi.ir/services/contracts-and-obligations",
+  "https://vakilahmadmousavi.ir/services/claims-and-enforcement",
+  "https://vakilahmadmousavi.ir/services/legal-consultation",
+  "https://vakilahmadmousavi.ir/services/labor-social-security",
   "https://vakilahmadmousavi.ir/services/administrative-law",
-  "https://vakilahmadmousavi.ir/mavis-offline/index.html",
+  "https://vakilahmadmousavi.ir/services/tax-law",
+  "https://vakilahmadmousavi.ir/services/insurance-liability",
+  "https://vakilahmadmousavi.ir/services/commercial-law",
+  "https://vakilahmadmousavi.ir/services/inheritance-estate",
+  "https://vakilahmadmousavi.ir/mavis-offline/",
 ];
 
-test("mobile Lighthouse config audits all critical Persian landing pages", () => {
-  assert.deepEqual(mobile.ci.collect.url, expectedMobileUrls);
+test("mobile Lighthouse config audits every practice area and conversion landing page", () => {
+  assert.deepEqual(mobile.ci.collect.url, expectedUrls);
   assert.equal(mobile.ci.collect.numberOfRuns, 1);
   assert.equal(mobile.ci.collect.settings.formFactor, "mobile");
   assert.equal(mobile.ci.collect.settings.throttlingMethod, "simulate");
   assert.equal(mobile.ci.collect.settings.locale, "fa-IR");
 });
 
-test("desktop Lighthouse config audits the core conversion pages", () => {
-  assert.deepEqual(desktop.ci.collect.url, [
-    "https://vakilahmadmousavi.ir/",
-    "https://vakilahmadmousavi.ir/services/property-law",
-    "https://vakilahmadmousavi.ir/services/registration-law",
-    "https://vakilahmadmousavi.ir/mavis-offline/index.html",
-  ]);
+test("desktop Lighthouse config audits every practice area and conversion landing page", () => {
+  assert.deepEqual(desktop.ci.collect.url, expectedUrls);
   assert.equal(desktop.ci.collect.numberOfRuns, 1);
   assert.equal(desktop.ci.collect.settings.preset, "desktop");
 });

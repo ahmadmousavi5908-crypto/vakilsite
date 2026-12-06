@@ -3,9 +3,23 @@
     "collect": {
       "url": [
         "https://vakilahmadmousavi.ir/",
+        "https://vakilahmadmousavi.ir/services",
+        "https://vakilahmadmousavi.ir/about",
+        "https://vakilahmadmousavi.ir/locations/khuzestan",
+        "https://vakilahmadmousavi.ir/services/family-law",
+        "https://vakilahmadmousavi.ir/services/criminal-law",
         "https://vakilahmadmousavi.ir/services/property-law",
         "https://vakilahmadmousavi.ir/services/registration-law",
-        "https://vakilahmadmousavi.ir/mavis-offline/index.html"
+        "https://vakilahmadmousavi.ir/services/contracts-and-obligations",
+        "https://vakilahmadmousavi.ir/services/claims-and-enforcement",
+        "https://vakilahmadmousavi.ir/services/legal-consultation",
+        "https://vakilahmadmousavi.ir/services/labor-social-security",
+        "https://vakilahmadmousavi.ir/services/administrative-law",
+        "https://vakilahmadmousavi.ir/services/tax-law",
+        "https://vakilahmadmousavi.ir/services/insurance-liability",
+        "https://vakilahmadmousavi.ir/services/commercial-law",
+        "https://vakilahmadmousavi.ir/services/inheritance-estate",
+        "https://vakilahmadmousavi.ir/mavis-offline/"
       ],
       "numberOfRuns": 1,
       "settings": {
