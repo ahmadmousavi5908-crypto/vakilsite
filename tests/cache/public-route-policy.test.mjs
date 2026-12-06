@@ -54,6 +54,22 @@ test("keeps dynamic, private, API and unknown routes out of the public cache", (
   }
 });
 
+test("allows known analytics cookies but bypasses session and unknown cookies on public HTML", () => {
+  const path = "/services/property-law";
+  const analyticsCookies = "_ga=GA1.1.123; _ga_4W4H01THN5=GS1.1.123; _gid=GA1.1.456; _gcl_au=1.1.789";
+  assert.equal(isCacheablePublicPage(createRequest(path, { headers: { Cookie: analyticsCookies } })), true);
+
+  for (const cookie of [
+    "sb-jroflcmiczfwtmiaxmpd-auth-token=private-session",
+    "session=private-session",
+    "admin_session=private-session",
+    "unknown_cookie=value",
+    "cf_clearance=security-token",
+  ]) {
+    assert.equal(isCacheablePublicPage(createRequest(path, { headers: { Cookie: cookie } })), false, cookie);
+  }
+});
+
 test("bypasses non-GET requests and requests carrying credentials or session cookies", () => {
   assert.equal(isCacheablePublicPage(createRequest("/services/property-law", { method: "HEAD" })), false);
   assert.equal(isCacheablePublicPage(createRequest("/services/property-law", { method: "POST" })), false);

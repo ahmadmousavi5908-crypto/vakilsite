@@ -8,6 +8,7 @@ const requestForm = readFileSync(new URL("../../src/components/RequestForm.jsx",
 const serviceFinder = readFileSync(new URL("../../src/components/ServiceFinder.jsx", import.meta.url), "utf8");
 const aiAssistantPage = readFileSync(new URL("../../src/app/ai-assistant/page.js", import.meta.url), "utf8");
 const sharedSocialLinksClient = readFileSync(new URL("../../src/lib/public-social-links-client.mjs", import.meta.url), "utf8");
+const homepage = readFileSync(new URL("../../src/app/page.js", import.meta.url), "utf8");
 
 test("accepts a valid GA4 measurement ID and trims whitespace", () => {
   assert.equal(getGoogleAnalyticsMeasurementId(" G-4W4H01THN5 "), "G-4W4H01THN5");
@@ -249,4 +250,16 @@ test("AI assistant request handoff uses admin-managed messengers and tracks prep
   assert.match(aiAssistantPage, /messengerTab\.location\.replace\(destination\.toString\(\)\)/);
   assert.match(aiAssistantPage, /role="status" aria-live="polite"/);
   assert.doesNotMatch(aiAssistantPage, /NEXT_PUBLIC_WHATSAPP_NUMBER|989169165902|window\.alert/);
+});
+
+
+test("offers a one-tap office call from the hero using the centrally managed phone setting", () => {
+  assert.match(homepage, /href=\{officePhoneLinks\[0\]\.href\}/u);
+  assert.match(homepage, /تماس مستقیم با دفتر/u);
+  assert.match(homepage, /getOfficeLocationForStructuredData\(\)/u);
+});
+
+test("keeps the homepage lightweight while linking visitors to the full legal article library", () => {
+  assert.match(homepage, /articles\.slice\(0, 4\)\.map/u);
+  assert.match(homepage, /Link href="\/articles">ورود به کتابخانه راهنماهای حقوقی/u);
 });
