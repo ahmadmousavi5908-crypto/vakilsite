@@ -1,0 +1,40 @@
+# MAVIS Legal Navigator and private intake
+
+**Created:** 2026-12-06  
+**Scope:** Public legal-route guide, checklist generation, and minimal consent-based callback intake.
+
+## Public route
+- URL: /legal-navigator
+- The page is server-rendered for metadata and sitemap discovery, with client-side selection for the guide.
+- It covers all 13 service routes currently exposed by the site: criminal, family, property, contracts, claims/enforcement, registration, labor/social security, administrative, tax, insurance/liability, commercial, inheritance, and initial consultation.
+- Inputs are limited to legal area, role, procedural stage, and user-declared urgency. They are used only in page memory to generate a general checklist and are not sent to analytics or persisted.
+- The output links to the existing service page and can be printed or saved as PDF through the browser.
+
+## Safety boundaries
+- It does not request case narratives, case numbers, document uploads, third-party details, or evidence.
+- It does not calculate legal deadlines, estimate success probability, diagnose a case, or recommend a definitive legal strategy.
+- A nearby hearing/notice selection only triggers a reminder to verify the actual notice and date with counsel.
+- It is an informational guide, not a substitute for legal review or an acceptance of representation.
+
+## Minimal callback intake
+- User may voluntarily submit name, phone, legal-area slug, city, and explicit consent.
+- No role, stage, urgency, narrative, documents, case number, marketing preference, or third-party information is stored.
+- Consent text version is stored with a timestamp. The request has an expiry timestamp 90 days after creation.
+- Raw IP is not stored. A short-lived SHA-256 IP hash is held in a separate rate-limit table for up to 24 hours.
+- The Edge Function is public by design (verify_jwt=false) but accepts only the canonical website Origin, caps request bodies at 2 KB, rejects unknown fields, uses a honeypot, applies a 3 requests / 15 minutes limit per IP hash, and uses the server-only Supabase secret key to call the writer RPC.
+- The writer RPC is invoker-security and executable only by service_role; the underlying tables are in the private schema with RLS enabled and no public read grants.
+- Admin read/delete RPCs are SECURITY DEFINER only because they read the private schema; both require an authenticated site-admin check. Direct access to the private tables is not granted.
+- Supabase Cron runs hourly and deletes expired requests and expired rate-limit hashes.
+
+## Operations
+- Admin route: /admin/intake, protected by the existing requireAdmin() flow and marked noindex.
+- The admin view exposes only the approved contact fields and consent metadata. It supports early deletion.
+- Contact requests are not equivalent to qualified leads, booked consultations, or retained clients. Those stages must be measured separately if a later CRM workflow is approved.
+- Privacy policy was updated to disclose the form fields, local-only Navigator selections, 90-day retention, and short-lived IP hash.
+
+## Verification
+- Database migration 20261206112703_create_private_client_intake applied successfully to Production.
+- Live SQL checks confirmed RLS enabled, no anon/authenticated SELECT on private intake tables, service-role-only writer execution, hourly Cron schedule, and no case-detail/document columns.
+- A transaction-scoped smoke test executed the writer as service_role and returned accepted=true; the transaction was rolled back, so no QA request was retained.
+- Node tests cover all 13 route mappings, checklist presence, Persian-digit phone normalization, explicit consent, unknown-field rejection, and honeypot behavior.
+- The public website changes remain on the review branch until CI passes and the PR is merged/deployed.
