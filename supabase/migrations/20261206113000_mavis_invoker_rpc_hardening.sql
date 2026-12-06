@@ -94,15 +94,5 @@ AS $function$
   FROM mavis_private.consume_editorial_ai_limit() AS rate_limit;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.consume_mavis_source_discovery_limit()
-RETURNS jsonb
-LANGUAGE sql
-SECURITY INVOKER
-SET search_path = ''
-AS $function$
-  SELECT pg_catalog.jsonb_build_object(
-    'allowed', rate_limit.allowed,
-    'retry_after_seconds', rate_limit.retry_after_seconds
-  )
-  FROM mavis_private.consume_source_discovery_limit() AS rate_limit;
-$function$;
+-- The source-discovery wrapper is already invoker-security and retains its
+-- existing TABLE return type; only its private guarded function needs execute.
