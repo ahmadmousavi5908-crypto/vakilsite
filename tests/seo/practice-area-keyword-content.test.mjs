@@ -281,12 +281,12 @@ test("adds practical legal review workflows and cited sources across registratio
 
 test("keeps service titles neutral while preserving best-lawyer phrases in page keywords", () => {
   const expected = {
-    "family-law": { title: "بهترین وکیل خانواده اهواز؟ معیار انتخاب", keyword: "بهترین وکیل خانواده اهواز" },
-    "criminal-law": { title: "بهترین وکیل کیفری اهواز؟ معیار انتخاب", keyword: "بهترین وکیل کیفری اهواز" },
-    "property-law": { title: "بهترین وکیل ملکی اهواز؟ معیار انتخاب", keyword: "بهترین وکیل ملکی اهواز" },
-    "contracts-and-obligations": { title: "بهترین وکیل قرارداد اهواز؟ معیار انتخاب", keyword: "بهترین وکیل قرارداد اهواز" },
-    "claims-and-enforcement": { title: "بهترین وکیل چک اهواز؟ معیار انتخاب", keyword: "بهترین وکیل چک اهواز" },
-    "legal-consultation": { title: "بهترین وکیل حقوقی اهواز؟ معیار انتخاب", keyword: "بهترین وکیل حقوقی اهواز" }
+    "family-law": { title: "بهترین وکیل خانواده در اهواز؟ معیار انتخاب", keyword: "بهترین وکیل خانواده اهواز" },
+    "criminal-law": { title: "بهترین وکیل کیفری در اهواز؟ معیار انتخاب", keyword: "بهترین وکیل کیفری اهواز" },
+    "property-law": { title: "بهترین وکیل ملکی در اهواز؟ معیار انتخاب", keyword: "بهترین وکیل ملکی اهواز" },
+    "contracts-and-obligations": { title: "بهترین وکیل قرارداد در اهواز؟ معیار انتخاب", keyword: "بهترین وکیل قرارداد اهواز" },
+    "claims-and-enforcement": { title: "بهترین وکیل چک در اهواز؟ معیار انتخاب", keyword: "بهترین وکیل چک اهواز" },
+    "legal-consultation": { title: "بهترین وکیل حقوقی در اهواز؟ معیار انتخاب", keyword: "بهترین وکیل حقوقی اهواز" }
   };
 
   for (const [slug, { title, keyword }] of Object.entries(expected)) {
