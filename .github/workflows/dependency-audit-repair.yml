@@ -44,4 +44,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add package.json package-lock.json
           git commit -m "chore: resolve audited dependency advisories"
+          git pull --rebase origin security-growth/mavis-navigator-hardening-20261206
           git push origin HEAD:security-growth/mavis-navigator-hardening-20261206
