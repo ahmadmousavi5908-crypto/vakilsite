@@ -101,7 +101,7 @@ No automated scanner or checklist can guarantee immunity from compromise. The ob
 - No evidence of exploitation was observed. This was an excessive-permission finding, not a confirmed incident.
 
 ### New intake data boundary
-- Added private tables under mavis_private for contact requests and short-lived rate-limit hashes. RLS is enabled and no direct read grants are given to anon or authenticated.
+- Added private tables under mavis_private for contact requests and short-lived rate-limit hashes. RLS is enabled. anon has no table access; authenticated receives only SELECT/DELETE on the request table, gated by explicit RLS policies that call public.is_site_admin(). The private schema is not exposed through the Supabase Data API.
 - The approved intake schema stores only name, phone, legal-area slug, city, consent timestamp/version, and retention metadata. It has no case narrative, document, file URL, case number, or third-party-data columns.
 - The writer is executable only by service_role; the public Edge Function keeps the secret key server-side, validates the canonical origin and payload, enforces a 2 KB body limit and a 3-per-15-minute IP-hash rate limit, and does not log submitted personal data.
 - The raw IP is not stored. A SHA-256 hash is held separately for rate limiting and expires after 24 hours. Supabase Cron is enabled and a job runs hourly to delete expired rate-limit rows and requests whose 90-day retention has elapsed.
