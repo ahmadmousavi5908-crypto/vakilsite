@@ -23,8 +23,6 @@ const CACHEABLE_PUBLIC_PATHS = new Set([
   "/services/tax-law",
 ]);
 
-const CACHEABLE_PUBLIC_ARTICLE_PATH = /^\/articles\/[a-z0-9-]+$/;
-
 export function isCacheablePublicPage(request) {
   if (!request || request.method !== "GET" || !request.headers) return false;
   if (request.headers.has("Cookie") || request.headers.has("Authorization")) return false;
@@ -37,8 +35,7 @@ export function isCacheablePublicPage(request) {
     return false;
   }
 
-  const pathname = new URL(request.url).pathname;
-  return CACHEABLE_PUBLIC_PATHS.has(pathname) || CACHEABLE_PUBLIC_ARTICLE_PATH.test(pathname);
+  return CACHEABLE_PUBLIC_PATHS.has(new URL(request.url).pathname);
 }
 
 const PUBLIC_IMAGE_QUALITIES = new Set(["75", "82"]);
