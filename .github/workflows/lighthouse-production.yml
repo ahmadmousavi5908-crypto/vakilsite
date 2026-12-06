@@ -12,6 +12,12 @@ on:
       - "src/components/RequestForm.jsx"
       - "src/components/ServiceFinder.jsx"
       - "src/components/mavis/MavisAvatarDock.jsx"
+      - "custom-worker.js"
+      - "src/lib/cache/public-route-policy.mjs"
+      - "public/mavis-offline/index.html"
+      - "public/mavis-offline/sw.js"
+      - "scripts/prepare-mavis-hero-image.mjs"
+      - "package.json"
   workflow_dispatch:
   schedule:
     - cron: "17 2 * * 1"
