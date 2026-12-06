@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getContactClickSource, getGoogleAnalyticsMeasurementId, getLeadMethodFromHref, getRequestCtaLocation, isProductionAnalyticsHost, trackLeadContact, trackRequestCtaClick, trackRequestFormViewed, trackRequestPrepared, trackServiceFinderCompleted, trackServiceFinderStarted } from "../../src/lib/google-analytics.mjs";
+import { getContactClickSource, getGoogleAnalyticsMeasurementId, getLeadMethodFromHref, getRequestCtaLocation, isProductionAnalyticsHost, trackClientIntakeSubmitted, trackLeadContact, trackRequestCtaClick, trackRequestFormViewed, trackRequestPrepared, trackServiceFinderCompleted, trackServiceFinderStarted } from "../../src/lib/google-analytics.mjs";
 import { readFileSync } from "node:fs";
 
 const analyticsComponent = readFileSync(new URL("../../src/components/GoogleAnalytics.jsx", import.meta.url), "utf8");
@@ -111,12 +111,14 @@ test("tracks request funnel milestones without sending selected topics or person
     assert.equal(trackRequestFormViewed("/"), true);
     assert.equal(trackServiceFinderStarted("/"), true);
     assert.equal(trackServiceFinderCompleted("/services/family-law"), true);
+    assert.equal(trackClientIntakeSubmitted(), true);
     assert.equal(trackRequestCtaClick("/", "unapproved-location"), false);
     assert.deepEqual(calls, [
       ["event", "request_cta_click", { page_path: "/", location: "hero" }],
       ["event", "request_form_view", { page_path: "/", interaction_source: "request_form" }],
       ["event", "service_finder_started", { page_path: "/", interaction_source: "service_finder" }],
       ["event", "service_finder_completed", { page_path: "/services/family-law", interaction_source: "service_finder" }],
+      ["event", "client_intake_submitted", { form_id: "mavis_legal_navigator" }],
     ]);
   } finally {
     if (originalWindow === undefined) delete globalThis.window;
