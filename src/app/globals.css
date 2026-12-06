@@ -4148,3 +4148,29 @@ div.section-heading > div > h2 > em {
     }
   }
 }
+
+
+/* Make the complete practice-area directory discoverable from the homepage. */
+.services-all-link {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+.services-all-link a {
+  padding-bottom: 7px;
+  border-bottom: 1px solid #c8b38d;
+  color: #8d7041;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.services-all-link a span {
+  margin-right: 10px;
+}
+
+@media (max-width: 700px) {
+  .services-all-link {
+    margin-top: 18px;
+  }
+}
