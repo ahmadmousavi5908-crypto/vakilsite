@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { getContactClickSource, getGoogleAnalyticsMeasurementId, getLeadMethodFromHref, isProductionAnalyticsHost, trackLeadContact } from "../lib/google-analytics.mjs";
+import { getContactClickSource, getGoogleAnalyticsMeasurementId, getLeadMethodFromHref, getRequestCtaLocation, isProductionAnalyticsHost, trackLeadContact, trackRequestCtaClick } from "../lib/google-analytics.mjs";
 
 export default function GoogleAnalytics({ measurementId }) {
   const id = getGoogleAnalyticsMeasurementId(measurementId);
@@ -50,9 +50,21 @@ export default function GoogleAnalytics({ measurementId }) {
       if (!(event.target instanceof Element)) return;
       const anchor = event.target.closest("a[href]");
       if (!anchor) return;
-      const method = getLeadMethodFromHref(anchor.getAttribute("href"));
-      if (!method) return;
-      trackLeadContact(method, window.location.pathname, getContactClickSource(anchor));
+
+      const href = anchor.getAttribute("href");
+      if (typeof href === "string") {
+        try {
+          const target = new URL(href, window.location.href);
+          if (target.origin === window.location.origin && target.hash === "#contact") {
+            trackRequestCtaClick(window.location.pathname, getRequestCtaLocation(anchor));
+          }
+        } catch {}
+      }
+
+      const method = getLeadMethodFromHref(href);
+      if (method) {
+        trackLeadContact(method, window.location.pathname, getContactClickSource(anchor));
+      }
     }
 
     document.addEventListener("click", handleContactClick, true);
