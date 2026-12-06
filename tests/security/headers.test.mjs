@@ -1,0 +1,27 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+import nextConfig from "../../next.config.mjs";
+
+test("Next.js responses include baseline security headers", async () => {
+  const rules = await nextConfig.headers();
+  const globalRule = rules.find((rule) => rule.source === "/:path*");
+  assert.ok(globalRule, "global response header rule exists");
+
+  const headers = new Map(globalRule.headers.map(({ key, value }) => [key.toLowerCase(), value]));
+  assert.equal(headers.get("strict-transport-security"), "max-age=31536000");
+  assert.equal(headers.get("permissions-policy"), "camera=(), microphone=(), geolocation=(), payment=(), usb=()");
+  assert.equal(headers.get("x-content-type-options"), "nosniff");
+  assert.equal(headers.get("x-frame-options"), "SAMEORIGIN");
+  assert.equal(headers.get("referrer-policy"), "strict-origin-when-cross-origin");
+});
+
+test("static Cloudflare assets include the same security baseline", async () => {
+  const headersFile = await readFile(new URL("../../public/_headers", import.meta.url), "utf8");
+  const globalRule = headersFile.match(/^\/\*\n((?: {2,}.+\n)+)/m);
+  assert.ok(globalRule, "static asset global header rule exists");
+  assert.match(globalRule[1], /Strict-Transport-Security: max-age=31536000/);
+  assert.match(globalRule[1], /Permissions-Policy: camera=\(\), microphone=\(\), geolocation=\(\), payment=\(\), usb=\(\)/);
+  assert.match(globalRule[1], /X-Content-Type-Options: nosniff/);
+});
