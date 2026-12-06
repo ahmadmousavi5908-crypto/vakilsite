@@ -124,6 +124,7 @@ test("describes only public, canonical site resources in llms.txt", () => {
     "https://vakilahmadmousavi.ir/about",
     "https://vakilahmadmousavi.ir/services",
     "https://vakilahmadmousavi.ir/legal-navigator",
+    "https://vakilahmadmousavi.ir/business-legal-readiness",
     "https://vakilahmadmousavi.ir/services/administrative-law",
     "https://vakilahmadmousavi.ir/locations/khuzestan",
     "https://vakilahmadmousavi.ir/sitemap.xml",
