@@ -144,6 +144,7 @@ test("keeps non-homepage styles out of the homepage critical CSS bundle", () => 
     "src/app/lawyer-cooperation/layout.js",
     "src/app/about/page.js",
     "src/app/privacy/page.js",
+    "src/app/legal-navigator/page.js",
     "src/app/legal-glossary/page.js",
     "src/app/locations/khuzestan/page.js",
   ];
@@ -264,4 +265,6 @@ test("publishes canonical search metadata for the legal navigator", () => {
   assert.deepEqual(getStaticPageSearchSignals("/legal-navigator", origin), {
     lastModified: "2026-12-06",
   });
+  const sitemapSource = readFileSync(new URL("../../src/app/sitemap.js", import.meta.url), "utf8");
+  assert.match(sitemapSource, /path: "\/legal-navigator",\s*\.\.\.getStaticPageSearchSignals\("\/legal-navigator", siteUrl\)/);
 });
