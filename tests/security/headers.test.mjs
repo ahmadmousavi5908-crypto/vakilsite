@@ -6,7 +6,7 @@ import nextConfig from "../../next.config.mjs";
 
 test("Next.js responses include baseline security headers", async () => {
   const rules = await nextConfig.headers();
-  const globalRule = rules.find((rule) => rule.source === "/:path*");
+  const globalRule = rules.find((rule) => rule.source === "/:path*" && !rule.has);
   assert.ok(globalRule, "global response header rule exists");
 
   const headers = new Map(globalRule.headers.map(({ key, value }) => [key.toLowerCase(), value]));
