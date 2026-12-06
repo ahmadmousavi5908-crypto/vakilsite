@@ -16,6 +16,7 @@ export default function MavisAvatarDock() {
           <small>پرسش خود را مطرح کنید</small>
         </span>
         <span className="mavis-avatar-dock-frame">
+          {/* Decorative portrait; the parent link already provides the accessible name. */}
           <Image
             src={portrait}
             alt=""
