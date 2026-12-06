@@ -10,19 +10,19 @@ import {
 } from "../../src/lib/seo/practice-area-search-titles.mjs";
 
 const expectedTitles = {
-  "family-law": "بهترین وکیل خانواده اهواز؟ معیار انتخاب",
-  "criminal-law": "بهترین وکیل کیفری اهواز؟ معیار انتخاب",
-  "property-law": "بهترین وکیل ملکی اهواز؟ معیار انتخاب",
-  "registration-law": "بهترین وکیل ثبتی اهواز؟ معیار انتخاب",
-  "contracts-and-obligations": "بهترین وکیل قرارداد اهواز؟ معیار انتخاب",
-  "claims-and-enforcement": "بهترین وکیل چک اهواز؟ معیار انتخاب",
-  "legal-consultation": "بهترین وکیل حقوقی اهواز؟ معیار انتخاب",
-  "labor-social-security": "بهترین وکیل کار اهواز؟ معیار انتخاب",
-  "administrative-law": "بهترین وکیل اداری اهواز؟ معیار انتخاب",
-  "tax-law": "بهترین وکیل مالیاتی اهواز؟ معیار انتخاب",
-  "insurance-liability": "بهترین وکیل بیمه اهواز؟ معیار انتخاب",
-  "commercial-law": "بهترین وکیل تجاری اهواز؟ معیار انتخاب",
-  "inheritance-estate": "بهترین وکیل ارث اهواز؟ معیار انتخاب",
+  "family-law": "بهترین وکیل خانواده در اهواز؟ معیار انتخاب",
+  "criminal-law": "بهترین وکیل کیفری در اهواز؟ معیار انتخاب",
+  "property-law": "بهترین وکیل ملکی در اهواز؟ معیار انتخاب",
+  "registration-law": "بهترین وکیل ثبتی در اهواز؟ معیار انتخاب",
+  "contracts-and-obligations": "بهترین وکیل قرارداد در اهواز؟ معیار انتخاب",
+  "claims-and-enforcement": "بهترین وکیل چک در اهواز؟ معیار انتخاب",
+  "legal-consultation": "بهترین وکیل حقوقی در اهواز؟ معیار انتخاب",
+  "labor-social-security": "بهترین وکیل کار در اهواز؟ معیار انتخاب",
+  "administrative-law": "بهترین وکیل اداری در اهواز؟ معیار انتخاب",
+  "tax-law": "بهترین وکیل مالیاتی در اهواز؟ معیار انتخاب",
+  "insurance-liability": "بهترین وکیل بیمه در اهواز؟ معیار انتخاب",
+  "commercial-law": "بهترین وکیل تجاری در اهواز؟ معیار انتخاب",
+  "inheritance-estate": "بهترین وکیل ارث در اهواز؟ معیار انتخاب",
 };
 
 const expectedMetaTitles = Object.fromEntries(
