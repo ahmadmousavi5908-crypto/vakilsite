@@ -4174,3 +4174,90 @@ div.section-heading > div > h2 > em {
     margin-top: 18px;
   }
 }
+
+
+/* Social consultation landing: focused hierarchy and low-friction request path */
+.consultation-landing .consultation-landing-hero {
+  background: linear-gradient(125deg, #172b3b 0%, #23434b 58%, #315c5a 100%);
+  padding: clamp(56px, 8vw, 92px) 0;
+  color: #fff;
+}
+.consultation-landing .consultation-landing-hero h1 {
+  max-width: 760px;
+  margin: 14px 0;
+  color: #fff;
+  font-size: clamp(30px, 4.2vw, 48px);
+  line-height: 1.65;
+}
+.consultation-landing .consultation-landing-hero p {
+  max-width: 680px;
+  color: #e0e7e5;
+  font-size: 14px;
+  line-height: 2.2;
+}
+.consultation-landing .consultation-landing-hero .hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+  margin-top: 24px;
+}
+.consultation-landing .consultation-location-note {
+  margin-top: 25px;
+  font-size: 12px !important;
+  color: #c9d8d2 !important;
+}
+.consultation-landing .consultation-areas-section { padding-block: clamp(52px, 7vw, 84px); }
+.consultation-landing .consultation-service-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.consultation-landing .consultation-process-section {
+  background: #f4f1e9;
+  padding-block: clamp(52px, 7vw, 84px);
+}
+.consultation-landing .consultation-process-section .center-heading,
+.consultation-landing .consultation-form-section .center-heading {
+  max-width: 720px;
+  margin: 0 auto 34px;
+  text-align: center;
+}
+.consultation-landing .consultation-process-section .center-heading p,
+.consultation-landing .consultation-form-section .center-heading p {
+  color: #687783;
+  line-height: 2.2;
+}
+.consultation-landing .consultation-process-section .process-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.consultation-landing .consultation-disclaimer {
+  max-width: 820px;
+  margin: 28px auto 0;
+  padding: 14px 18px;
+  border-right: 3px solid #b89a65;
+  background: rgba(255,255,255,.72);
+  color: #65717a;
+  font-size: 11px;
+  line-height: 2.1;
+}
+.consultation-landing .consultation-form-section {
+  padding-block: clamp(52px, 7vw, 84px);
+  scroll-margin-top: 24px;
+}
+.consultation-landing .consultation-form-section .request-form {
+  max-width: 760px;
+  margin-inline: auto;
+}
+@media (max-width: 760px) {
+  .consultation-landing .consultation-service-grid,
+  .consultation-landing .consultation-process-section .process-grid {
+    grid-template-columns: 1fr;
+  }
+  .consultation-landing .section-heading { display: block; }
+  .consultation-landing .section-heading > p { margin-top: 12px; }
+  .consultation-landing .consultation-landing-hero .hero-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .consultation-landing .consultation-landing-hero .hero-actions > * { width: fit-content; }
+  .consultation-landing .process-step { padding-inline: 8px; }
+  .consultation-landing .step-line { display: none; }
+}
