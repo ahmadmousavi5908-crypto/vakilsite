@@ -4265,7 +4265,7 @@ div.section-heading > div > h2 > em {
 
 /* Compact only the mobile homepage hero so the preloaded portrait enters the viewport sooner. */
 @media (max-width: 700px) {
-  .hero-grid {
+  .hero .hero-grid {
     padding-top: 34px;
     padding-bottom: 40px;
   }
@@ -4273,15 +4273,15 @@ div.section-heading > div > h2 > em {
     font-size: 32px;
     line-height: 1.55;
   }
-  .hero-actions {
+  .hero .hero-actions {
     gap: 14px;
     margin-top: 18px;
   }
-  .hero-points {
+  .hero .hero-points {
     gap: 8px 14px;
     margin-top: 18px;
   }
-  .hero-visual {
+  .hero .hero-visual {
     margin-top: 0;
   }
 }
