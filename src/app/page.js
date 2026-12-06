@@ -101,9 +101,8 @@ export default async function Home() {
             "@type": "Person",
             "@id": siteUrl + "/#attorney",
             name: "سید احمد موسوی",
-            jobTitle: "وکیل پایه یک دادگستری",
-            description: "وکیل پایه یک دادگستری و عضو مرکز وکلای قوه قضائیه؛ دارای کارشناسی ارشد حقوق جزا و فعالیت تخصصی در حوزه حقوق کیفری. دفتر فعالیت در اهواز، استان خوزستان.",
-            disambiguatingDescription: "وکیل پایه یک دادگستری در اهواز با شماره پروانه ۷۴۵۱۶، عضو مرکز وکلای قوه قضائیه و دارای کارشناسی ارشد حقوق جزا.",
+            description: "عضو مرکز وکلای قوه قضائیه؛ دارای کارشناسی ارشد حقوق جزا و فعالیت تخصصی در حوزه حقوق کیفری. دفتر فعالیت در اهواز، استان خوزستان.",
+            disambiguatingDescription: "عضو مرکز وکلای قوه قضائیه در اهواز با شماره پروانه ۷۴۵۱۶ و دارای کارشناسی ارشد حقوق جزا.",
             knowsAbout: ["حقوق جزا", "حقوق کیفری", "دعاوی کیفری"],
             sameAs: [ATTORNEY_OFFICIAL_SOCIAL_PROFILE_URL],
             telephone: officePhoneLabels,
@@ -178,7 +177,7 @@ export default async function Home() {
         <div className="container hero-grid">
           <div className="hero-content">
             <div className="eyebrow"><span /> همراه حقوقی شما، از نخستین قدم</div>
-            <h1>وکیل سید احمد موسوی،<em> پایه یک دادگستری</em> در اهواز و خوزستان.</h1>
+            <h1>وکیل سید احمد موسوی در اهواز و خوزستان.</h1>
             <p className="hero-lead">موضوع حقوقی خود را ساده و روشن مطرح کنید. درخواست شما بررسی می‌شود تا با شناخت بهتر شرایط، مسیرهای قانونی و قدم بعدی را آگاهانه انتخاب کنید.</p>
             <div className="hero-actions">
               <a className="btn btn-gold" href="#contact">ثبت درخواست بررسی <span>←</span></a>
@@ -200,7 +199,7 @@ export default async function Home() {
                   src={HERO_IMAGE_SRC}
                   srcSet={HERO_IMAGE_SRCSET}
                   sizes={HERO_IMAGE_SIZES}
-                  alt="سید احمد موسوی، وکیل پایه یک دادگستری"
+                  alt="سید احمد موسوی در دفتر حقوقی"
                   width={720}
                   height={720}
                   fetchPriority="high"
@@ -215,18 +214,18 @@ export default async function Home() {
                   </g>
                 </svg>
               </div>
-              <div className="visual-bottom attorney-photo-caption"><strong>سید احمد موسوی</strong><span>وکیل پایه یک دادگستری</span><small>شماره پروانه وکالت: <b dir="ltr">74516</b></small></div>
+              <div className="visual-bottom attorney-photo-caption"><strong>سید احمد موسوی</strong><span>عضو مرکز وکلای قوه قضائیه</span><small>شماره پروانه وکالت: <b dir="ltr">74516</b></small></div>
             </div>
             <div className="attorney-credentials" aria-label="مشخصات حرفه‌ای وکیل">
               <div className="attorney-identity">
                 <div>
                   <span className="attorney-eyebrow">معرفی وکیل</span>
                   <strong>سید احمد موسوی</strong>
-                  <span className="attorney-role">وکیل پایه یک دادگستری</span>
+                  <span className="attorney-role">عضو مرکز وکلای قوه قضائیه</span>
                 </div>
               </div>
               <p className="attorney-summary">
-                سید احمد موسوی، وکیل پایه یک دادگستری و عضو مرکز وکلای قوه قضائیه، دارای کارشناسی ارشد حقوق جزا و نویسنده مقاله و کتاب است. در این مجموعه، درخواست‌های حقوقی پس از دریافت شرح اولیه، از نظر موضوع، مدارک، مرحله رسیدگی و مرجع صالح بررسی می‌شوند تا مسیرهای قانونی قابل بررسی برای متقاضی روشن شود. محل فعالیت دفتر در اهواز است و امکان ثبت درخواست اولیه از سراسر ایران فراهم شده است؛ پذیرش هر پرونده پس از بررسی جداگانه انجام می‌شود.
+                سید احمد موسوی، عضو مرکز وکلای قوه قضائیه و دارای کارشناسی ارشد حقوق جزا و نویسنده مقاله و کتاب است. در این مجموعه، درخواست‌های حقوقی پس از دریافت شرح اولیه، از نظر موضوع، مدارک، مرحله رسیدگی و مرجع صالح بررسی می‌شوند تا مسیرهای قانونی قابل بررسی برای متقاضی روشن شود. محل فعالیت دفتر در اهواز است و امکان ثبت درخواست اولیه از سراسر ایران فراهم شده است؛ پذیرش هر پرونده پس از بررسی جداگانه انجام می‌شود.
               </p>
               <div className="attorney-credential-grid">
                 <div><span>شماره پروانه وکالت</span><strong dir="ltr">74516</strong></div>
