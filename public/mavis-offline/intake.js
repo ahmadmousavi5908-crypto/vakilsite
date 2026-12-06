@@ -1,3 +1,4 @@
+import { getPublicSocialChannels } from "./contact-channels.mjs";
 import {
   buildIntakeMessage,
   getDocumentOptions,
@@ -152,21 +153,14 @@ function updateCopyOpenLabel() {
 }
 
 async function loadPublicContactChannels() {
-  try {
-    const response = await fetch("/api/social-links", { headers: { Accept: "application/json" } });
-    if (!response.ok) return;
-    const data = await response.json();
-    if (!Array.isArray(data.channels)) return;
-    const seen = new Set();
-    contactChannels = data.channels.map(validatePublicChannel).filter((channel) => {
-      if (!channel || seen.has(channel.platform)) return false;
-      seen.add(channel.platform);
-      return true;
-    });
-    renderContactChannels();
-  } catch {
-    // Offline mode keeps the copy-only path available.
-  }
+  const channels = await getPublicSocialChannels();
+  const seen = new Set();
+  contactChannels = channels.map(validatePublicChannel).filter((channel) => {
+    if (!channel || seen.has(channel.platform)) return false;
+    seen.add(channel.platform);
+    return true;
+  });
+  renderContactChannels();
 }
 
 function fillSelect(select, values, placeholder) {
