@@ -53,6 +53,10 @@ const RELATED_PRACTICE_AREAS = Object.freeze({
     href: "/services/property-law",
     label: "دعاوی ملکی و ثبتی در اهواز و خوزستان",
   },
+  "inheritance-certificate-and-estate-division-1405": {
+    href: "/services/inheritance-estate",
+    label: "دعاوی ارث و تقسیم ترکه در اهواز و خوزستان",
+  },
 });
 
 export function getRelatedPracticeAreaForArticle(slug) {
