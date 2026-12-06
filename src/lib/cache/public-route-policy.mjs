@@ -1,3 +1,19 @@
+const CACHEABLE_PUBLIC_API_PATHS = new Set(["/api/social-links"]);
+
+export function isCacheablePublicApi(request) {
+  if (!request || request.method !== "GET" || !request.headers) return false;
+  if (request.headers.has("Cookie") || request.headers.has("Authorization")) return false;
+  if (
+    request.headers.get("RSC") === "1" ||
+    request.headers.has("Next-Router-Prefetch") ||
+    request.headers.has("Next-Router-Segment-Prefetch")
+  ) return false;
+
+  const url = new URL(request.url);
+  if (url.search) return false;
+  return CACHEABLE_PUBLIC_API_PATHS.has(url.pathname);
+}
+
 const CACHEABLE_PUBLIC_PATHS = new Set([
   "/",
   "/about",
