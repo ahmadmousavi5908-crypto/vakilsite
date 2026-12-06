@@ -36,6 +36,7 @@ export default async function sitemap() {
       ...(latestPublishedAt ? { lastModified: latestPublishedAt } : {}),
     },
     { path: "/services", ...getStaticPageSearchSignals("/services", siteUrl), changeFrequency: "monthly", priority: 0.9 },
+  { path: "/business-legal-readiness", ...getStaticPageSearchSignals("/business-legal-readiness", siteUrl), changeFrequency: "monthly", priority: 0.85 },
     { path: "/about", ...getStaticPageSearchSignals("/about", siteUrl), changeFrequency: "monthly", priority: 0.8 },
     { path: "/locations/khuzestan", ...getStaticPageSearchSignals("/locations/khuzestan", siteUrl), changeFrequency: "monthly", priority: 0.8 },
     ...practiceAreas.map((area) => ({

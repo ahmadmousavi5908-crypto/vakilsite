@@ -1,0 +1,264 @@
+.business-readiness-page {
+  padding-bottom: 4rem;
+}
+
+.business-readiness-hero {
+  padding-bottom: 2rem;
+}
+
+.business-readiness-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.business-readiness-summary span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid rgba(202, 169, 96, 0.32);
+  border-radius: 999px;
+  background: rgba(202, 169, 96, 0.08);
+  color: var(--color-text, #1d2735);
+}
+
+.business-readiness-summary strong {
+  color: var(--color-primary, #18324a);
+  font-variant-numeric: tabular-nums;
+}
+
+.business-readiness-groups {
+  display: grid;
+  gap: 1rem;
+  margin: 0 auto;
+  width: min(100% - 2rem, 920px);
+}
+
+.business-readiness-group {
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid rgba(24, 50, 74, 0.13);
+  border-radius: 1.1rem;
+  background: var(--surface, #fff);
+  box-shadow: 0 12px 32px rgba(20, 35, 50, 0.045);
+}
+
+.business-readiness-group > header {
+  margin-bottom: 1.15rem;
+}
+
+.business-readiness-group > header h2 {
+  margin: 0.25rem 0 0.5rem;
+  color: var(--color-primary, #18324a);
+  font-size: clamp(1.05rem, 2.4vw, 1.3rem);
+}
+
+.business-readiness-group > header p,
+.business-readiness-question > p {
+  color: var(--muted, #667085);
+  line-height: 1.9;
+}
+
+.business-readiness-question {
+  min-width: 0;
+  margin: 0;
+  padding: 1rem 0;
+  border: 0;
+  border-top: 1px solid rgba(24, 50, 74, 0.1);
+}
+
+.business-readiness-question legend {
+  display: block;
+  width: 100%;
+  padding: 0;
+  color: var(--color-text, #1d2735);
+  font-weight: 700;
+  line-height: 1.9;
+}
+
+.business-readiness-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.8rem;
+}
+
+.business-readiness-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 42px;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid rgba(24, 50, 74, 0.16);
+  border-radius: 0.7rem;
+  background: rgba(24, 50, 74, 0.025);
+  color: var(--color-text, #1d2735);
+  cursor: pointer;
+}
+
+.business-readiness-options label.is-selected {
+  border-color: var(--color-accent, #b08a45);
+  background: rgba(176, 138, 69, 0.1);
+}
+
+.business-readiness-options input {
+  accent-color: var(--color-primary, #18324a);
+}
+
+.business-readiness-action {
+  margin: 0.8rem 0 0;
+  padding: 0.75rem 0.9rem;
+  border-right: 3px solid var(--color-accent, #b08a45);
+  border-radius: 0.5rem;
+  background: rgba(176, 138, 69, 0.07);
+  color: var(--color-text, #1d2735);
+  line-height: 1.9;
+}
+
+.business-readiness-report {
+  width: min(100% - 2rem, 920px);
+  margin: 2rem auto;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid rgba(24, 50, 74, 0.15);
+  border-radius: 1.1rem;
+  background: var(--surface, #fff);
+}
+
+.business-readiness-actions {
+  display: grid;
+  gap: 0.8rem;
+  padding-right: 1.25rem;
+}
+
+.business-readiness-actions li {
+  padding: 0.85rem 0;
+  border-bottom: 1px solid rgba(24, 50, 74, 0.1);
+}
+
+.business-readiness-actions strong {
+  display: block;
+  line-height: 1.9;
+}
+
+.business-readiness-actions p {
+  margin: 0.35rem 0;
+  color: var(--muted, #667085);
+  line-height: 1.9;
+}
+
+.business-readiness-actions a {
+  display: inline-block;
+  margin-top: 0.35rem;
+  color: var(--color-primary, #18324a);
+  font-weight: 700;
+}
+
+.business-readiness-empty {
+  padding: 1rem;
+  border-radius: 0.8rem;
+  background: rgba(24, 50, 74, 0.045);
+  line-height: 1.9;
+}
+
+.business-readiness-report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1.25rem;
+}
+
+.business-readiness-report-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.business-readiness-disclaimer {
+  width: min(100% - 2rem, 920px);
+  margin: 2rem auto;
+  padding: 1rem 1.2rem;
+  border-right: 3px solid var(--color-accent, #b08a45);
+  border-radius: 0.6rem;
+  background: rgba(176, 138, 69, 0.07);
+}
+
+.business-readiness-disclaimer h2 {
+  margin-top: 0;
+  color: var(--color-primary, #18324a);
+}
+
+.business-readiness-disclaimer p {
+  margin-bottom: 0;
+  line-height: 2;
+}
+
+@media (max-width: 640px) {
+  .business-readiness-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .business-readiness-options label {
+    justify-content: flex-start;
+    padding-inline: 0.6rem;
+    font-size: 0.9rem;
+  }
+
+  .business-readiness-report-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .business-readiness-report-actions > * {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+ .business-readiness-print-header {
+  display: none;
+}
+
+@media print {
+  .business-readiness-print-header {
+    display: block;
+    width: min(100% - 2rem, 920px);
+    margin: 0 auto 1rem;
+    color: #111;
+  }
+
+  .business-readiness-page {
+    padding: 0;
+    color: #111;
+    background: #fff;
+  }
+
+  .business-readiness-page .feature-hero,
+  .business-readiness-intro,
+  .business-readiness-report-actions,
+  .feature-footer,
+  .business-readiness-page .section-kicker {
+    display: none !important;
+  }
+
+  .business-readiness-groups,
+  .business-readiness-report {
+    width: 100%;
+    margin: 0;
+  }
+
+  .business-readiness-group,
+  .business-readiness-report {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+
+  .business-readiness-options label {
+    border-color: #999;
+    color: #111;
+  }
+
+  .business-readiness-options input {
+    accent-color: #111;
+  }
+}

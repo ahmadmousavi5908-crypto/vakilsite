@@ -6,6 +6,7 @@ const STATIC_PAGE_LAST_MODIFIED = Object.freeze({
   "/about": "2026-11-27",
   "/locations/khuzestan": "2026-11-29",
   "/services": "2026-11-29",
+  "/business-legal-readiness": "2026-12-06",
   "/services/family-law": "2026-11-27",
   "/services/criminal-law": "2026-11-27",
   "/services/property-law": "2026-12-05",
