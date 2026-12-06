@@ -5,7 +5,7 @@ import { preload } from "react-dom";
 import ServiceFinder from "../components/ServiceFinder";
 import RequestForm from "../components/RequestForm";
 import { practiceAreas } from "../data/practice-areas";
-import { getPublicArticleCatalog } from "../lib/mavis/published-editorial";
+import { articles as staticArticles } from "../data/articles";
 import OfficeLocationPublic from "../components/OfficeLocationPublic";
 import JsonLd from "../components/JsonLd";
 import SocialLinksPublic from "../components/SocialLinksPublic";
@@ -63,10 +63,8 @@ export default async function Home() {
     fetchPriority: "high",
   });
 
-  const [articles, officeLocation] = await Promise.all([
-    getPublicArticleCatalog(),
-    getOfficeLocationForStructuredData(),
-  ]);
+  const articles = staticArticles;
+  const officeLocation = await getOfficeLocationForStructuredData();
   const siteUrl = getSiteUrl();
   const normalizedOfficeLocation = officeLocation
     ? { ...officeLocation, office_name: normalizePublicOfficeName(officeLocation.office_name) }
