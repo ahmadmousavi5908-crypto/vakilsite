@@ -9,7 +9,7 @@ export function createPublicSocialLinksLoader(fetcher) {
     if (pendingRequest) return pendingRequest;
 
     const request = Promise.resolve()
-      .then(() => fetcher("/api/social-links", { cache: "no-store" }))
+      .then(() => fetcher("/api/social-links", { cache: "no-store", credentials: "omit" }))
       .then((response) => {
         if (!response?.ok) {
           throw new Error("Public contact settings could not be loaded.");
