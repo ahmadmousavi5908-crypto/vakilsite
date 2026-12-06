@@ -93,7 +93,7 @@ export default function BusinessLegalReadiness() {
         ))}
       </section>
 
-      <section className="feature-section business-readiness-report" aria-live="polite">
+      <section className="feature-section business-readiness-report">
         <div className="feature-heading">
           <span className="section-kicker">YOUR ACTION LIST</span>
           <h2>خلاصه موارد نیازمند پیگیری</h2>
