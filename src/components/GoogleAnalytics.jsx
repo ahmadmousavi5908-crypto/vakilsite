@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { getContactClickSource, getGoogleAnalyticsMeasurementId, getLeadMethodFromHref, getRequestCtaLocation, isProductionAnalyticsHost, trackLeadContact, trackRequestCtaClick, trackRequestFormViewed } from "../lib/google-analytics.mjs";
+import { getContactClickSource, getGoogleAnalyticsMeasurementId, getLeadMethodFromHref, getRequestCtaLocation, isProductionAnalyticsHost, trackLeadContact, trackRequestCtaClick } from "../lib/google-analytics.mjs";
 
 export default function GoogleAnalytics({ measurementId }) {
   const id = getGoogleAnalyticsMeasurementId(measurementId);
@@ -21,19 +21,6 @@ export default function GoogleAnalytics({ measurementId }) {
 
     const interactionEvents = ["pointerdown", "keydown", "touchstart"];
     let idleTimer;
-    let requestFormObserver;
-
-    const requestForm = document.querySelector(".request-form");
-    if (requestForm && typeof window.IntersectionObserver === "function") {
-      let formViewTracked = false;
-      requestFormObserver = new window.IntersectionObserver((entries) => {
-        if (formViewTracked || !entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.35)) return;
-        formViewTracked = true;
-        trackRequestFormViewed(window.location.pathname);
-        requestFormObserver.disconnect();
-      }, { threshold: 0.35 });
-      requestFormObserver.observe(requestForm);
-    }
 
     function loadGoogleAnalytics() {
       if (window.__vakilsiteGaScriptLoaded) return;
@@ -87,7 +74,6 @@ export default function GoogleAnalytics({ measurementId }) {
         window.removeEventListener(eventName, loadGoogleAnalytics);
       });
       document.removeEventListener("click", handleContactClick, true);
-      requestFormObserver?.disconnect();
     };
   }, [id, pathname]);
 
