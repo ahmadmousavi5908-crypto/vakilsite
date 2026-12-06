@@ -240,7 +240,8 @@ test("keeps the homepage render independent from the full MAVIS article-catalog 
   assert.doesNotMatch(homepage, /getPublicArticleCatalog/u);
   assert.match(homepage, /const articles = staticArticles;/u);
   assert.match(homepage, /articles\.slice\(0, 4\)\.map/u);
-  assert.match(homepage, /getOfficeLocationForStructuredData\(\)/u);
+  assert.doesNotMatch(homepage, /getOfficeLocationForStructuredData\(\)/u);
+  assert.match(homepage, /<Suspense fallback=\{null\}><HomepageOfficeDetails \/><\/Suspense>/u);
   assert.match(articlesPage, /getPublicArticleCatalog|getMavisPublishedArticles/u);
 });
 
