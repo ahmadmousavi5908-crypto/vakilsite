@@ -266,6 +266,9 @@ export default async function Home() {
               <h3>{s.title}</h3><p>{s.desc}</p><span className="card-more">مشاهده جزئیات این حوزه <b>←</b></span>
             </Link>)}
           </div>
+          <div className="services-all-link">
+            <Link href="/services">مشاهده همه ۱۳ حوزه حقوقی و تخصصی <span aria-hidden="true">←</span></Link>
+          </div>
         </div>
       </section>
 
