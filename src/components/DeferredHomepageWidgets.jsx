@@ -7,7 +7,7 @@ const loadRequestForm = () => import("./RequestForm");
 
 function DeferredWidget({ loadComponent, componentProps = {}, rootMargin, minHeight }) {
   const containerRef = useRef(null);
-  const loadStartedRef = useRef(false);
+  const loadPromiseRef = useRef(null);
   const [Component, setComponent] = useState(null);
   const [loadError, setLoadError] = useState(false);
 
@@ -17,10 +17,11 @@ function DeferredWidget({ loadComponent, componentProps = {}, rootMargin, minHei
     if (!container) return () => { active = false; };
 
     const load = () => {
-      if (loadStartedRef.current) return;
-      loadStartedRef.current = true;
+      if (!loadPromiseRef.current) {
+        loadPromiseRef.current = loadComponent();
+      }
 
-      loadComponent()
+      loadPromiseRef.current
         .then((module) => {
           if (typeof module?.default !== "function") {
             throw new Error("Deferred component module has no default export.");
