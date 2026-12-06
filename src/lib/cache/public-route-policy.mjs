@@ -91,6 +91,7 @@ const CACHEABLE_MAVIS_ASSETS = new Set([
   "/mavis-offline/intake.html",
   "/mavis-offline/intake.js",
   "/mavis-offline/intake-core.mjs",
+  "/mavis-offline/contact-channels.mjs",
   "/mavis-offline/mavis-welcome-hero.webp",
   "/mavis-offline/mavis-welcome-hero-420.webp",
   "/mavis-offline/mavis-welcome-hero-780.webp",
