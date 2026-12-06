@@ -7,6 +7,11 @@ on:
       - ".lighthouserc.mobile.json"
       - ".lighthouserc.desktop.json"
       - ".github/workflows/lighthouse-production.yml"
+      - "src/app/page.js"
+      - "src/app/globals.css"
+      - "src/components/RequestForm.jsx"
+      - "src/components/ServiceFinder.jsx"
+      - "src/components/mavis/MavisAvatarDock.jsx"
   workflow_dispatch:
   schedule:
     - cron: "17 2 * * 1"
@@ -20,7 +25,7 @@ concurrency:
 
 jobs:
   lighthouse:
-    # Run automatically when the monitoring config changes; keep scheduled runs opt-in to control cost.
+    # Run on monitoring-config and homepage-critical changes; keep scheduled runs opt-in to control cost.
     if: vars.ENABLE_GITHUB_LIGHTHOUSE == 'true' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     name: Lighthouse mobile and desktop
     runs-on: ubuntu-latest
