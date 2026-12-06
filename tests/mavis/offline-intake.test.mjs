@@ -120,7 +120,8 @@ test("does not persist or transmit intake data from the browser script", async (
   const { execFileSync } = await import("node:child_process");
   execFileSync(process.execPath, ["--check", "--input-type=module"], { input: script, encoding: "utf8" });
   assert.doesNotMatch(script, /localStorage|sessionStorage/);
-  assert.match(script, /fetch\("\/api\/social-links"/);
+  assert.match(script, /getPublicSocialChannels\(\)/);
+  assert.match(script, /contact-channels\.mjs/);
   assert.doesNotMatch(script, /fetch\([^)]*method:\s*["']POST|body:/s);
   assert.match(script, /document\.execCommand\("copy"\)/);
   assert.ok(script.includes('hosts = { whatsapp: "wa.me", bale: "ble.ir", rubika: "rubika.ir" }'));
@@ -146,4 +147,43 @@ test("does not persist or transmit intake data from the browser script", async (
   assert.match(script, /data-next-step/);
   assert.match(script, /form\.reportValidity\(\)/);
   assert.match(script, /mavis:topic-detected/);
+});
+
+test("shares one in-flight public social-links request and retries after a failed offline fetch", async () => {
+  const originalFetch = globalThis.fetch;
+  try {
+    let calls = 0;
+    let requestOptions;
+    globalThis.fetch = async (url, options) => {
+      calls += 1;
+      requestOptions = { url, ...options };
+      return {
+        ok: true,
+        json: async () => ({ channels: [{ platform: "bale", url: "https://ble.ir/example" }] }),
+      };
+    };
+    const shared = await import("../../public/mavis-offline/contact-channels.mjs?test=dedupe");
+    const [first, second] = await Promise.all([
+      shared.getPublicSocialChannels(),
+      shared.getPublicSocialChannels(),
+    ]);
+    assert.equal(calls, 1);
+    assert.equal(requestOptions.url, "/api/social-links");
+    assert.equal(requestOptions.cache, "no-store");
+    assert.deepEqual(first, second);
+    assert.equal(first[0].platform, "bale");
+
+    let retryCalls = 0;
+    globalThis.fetch = async () => {
+      retryCalls += 1;
+      if (retryCalls === 1) throw new Error("offline");
+      return { ok: true, json: async () => ({ channels: [] }) };
+    };
+    const retrying = await import("../../public/mavis-offline/contact-channels.mjs?test=retry");
+    assert.deepEqual(await retrying.getPublicSocialChannels(), []);
+    assert.deepEqual(await retrying.getPublicSocialChannels(), []);
+    assert.equal(retryCalls, 2);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
