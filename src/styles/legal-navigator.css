@@ -37,10 +37,12 @@
 @media print{
  .legal-navigator-page .feature-nav,
  .legal-navigator-page .feature-hero,
- .legal-navigator-page .navigator-form-section,
+ .legal-navigator-page .navigator-form-section > .feature-heading,
+ .legal-navigator-page .navigator-form,
  .legal-navigator-page .navigator-lead-section,
  .legal-navigator-page .navigator-faq,
  .legal-navigator-page .feature-footer{display:none!important}
+ .legal-navigator-page .navigator-form-section{padding:0!important}
  .legal-navigator-page .navigator-result{display:block!important;margin:0;padding:0;border:0;box-shadow:none}
  .legal-navigator-page .navigator-print-button,
  .legal-navigator-page .navigator-result-footer .feature-primary{display:none!important}
