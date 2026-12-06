@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile, stat } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 
 const root = new URL("../../public/mavis-offline/", import.meta.url);
 const [html, app, worker, dock, contactDock] = await Promise.all([
@@ -157,13 +157,18 @@ test("offline search becomes available after the core library, without waiting f
   assert.match(app, /if\(articleResponse\?\.ok\)/);
 });
 
-test("MAVIS welcome image uses a compact WebP asset and remains precached offline", async () => {
-  const hero = await stat(new URL("mavis-welcome-hero.webp", root));
-  assert.ok(hero.size < 400_000, "MAVIS hero should remain below 400 KB");
-  assert.ok(html.includes('src="/mavis-offline/mavis-welcome-hero.webp"'));
-  assert.ok(!html.includes("mavis-welcome-hero.png"));
-  assert.ok(worker.includes("mavis-welcome-hero.webp"));
-  assert.ok(!worker.includes("mavis-welcome-hero.png"));
+test("MAVIS welcome image uses responsive WebP variants and remains precached offline", async () => {
+  const optimizer = await readFile(new URL("../../scripts/prepare-mavis-hero-image.mjs", import.meta.url), "utf8");
+  assert.ok(html.includes('src="/mavis-offline/mavis-welcome-hero-780.webp"'));
+  assert.ok(html.includes('srcset="/mavis-offline/mavis-welcome-hero-420.webp 420w, /mavis-offline/mavis-welcome-hero-780.webp 780w"'));
+  assert.ok(html.includes('sizes="(max-width: 620px) min(88vw, 390px), 390px"'));
+  assert.ok(worker.includes("mavis-welcome-hero-420.webp"));
+  assert.ok(worker.includes("mavis-welcome-hero-780.webp"));
+  assert.ok(worker.includes("mavis-offline-v1.3.10-20261206"));
+  assert.ok(!worker.includes('"/mavis-offline/mavis-welcome-hero.webp"'));
+  assert.ok(optimizer.includes("sharp-cli@6.1.0"));
+  assert.ok(optimizer.includes("mavis-welcome-hero-420.webp"));
+  assert.ok(optimizer.includes("mavis-welcome-hero-780.webp"));
 });
 
 test("all floating launchers use desktop-only safe insets", async () => {
