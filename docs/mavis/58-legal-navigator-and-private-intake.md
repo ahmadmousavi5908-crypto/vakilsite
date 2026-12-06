@@ -23,7 +23,7 @@
 - Raw IP is not stored. A short-lived SHA-256 IP hash is held in a separate rate-limit table for up to 24 hours.
 - The Edge Function is public by design (verify_jwt=false) but accepts only the canonical website Origin, caps request bodies at 2 KB, rejects unknown fields, uses a honeypot, applies a 3 requests / 15 minutes limit per IP hash, and uses the server-only Supabase secret key to call the writer RPC.
 - The writer RPC is invoker-security and executable only by service_role; the underlying tables are in the private schema with RLS enabled and no public read grants.
-- Admin read/delete RPCs are SECURITY DEFINER only because they read the private schema; both require an authenticated site-admin check. Direct access to the private tables is not granted.
+- Admin read/delete RPCs use SECURITY INVOKER. The authenticated role has only SELECT/DELETE on the request table, with RLS policies requiring public.is_site_admin(); the private schema is not exposed through the Supabase Data API. Direct anonymous access is denied.
 - Supabase Cron runs hourly and deletes expired requests and expired rate-limit hashes.
 
 ## Operations
