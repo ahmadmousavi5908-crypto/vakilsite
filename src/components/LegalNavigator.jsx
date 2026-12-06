@@ -7,7 +7,6 @@ import {
   legalNavigatorAreas,
   legalNavigatorUrgencies,
 } from "../data/legal-navigator.mjs";
-import "./../styles/legal-navigator.css";
 
 export default function LegalNavigator() {
   const [areaSlug, setAreaSlug] = useState("legal-consultation");
