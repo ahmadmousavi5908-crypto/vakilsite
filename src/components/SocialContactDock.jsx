@@ -116,17 +116,24 @@ export default function SocialContactDock() {
   const [channels, setChannels] = useState([]);
   const rootRef = useRef(null);
 
+  const hasRequestedLinksRef = useRef(false);
+  const [linksLoading, setLinksLoading] = useState(false);
+
   useEffect(() => {
-    let active = true;
+    if (!open || hasRequestedLinksRef.current) return;
+
+    hasRequestedLinksRef.current = true;
+    setLinksLoading(true);
     loadPublicSocialLinks()
       .then((data) => {
-        if (!active) return;
         if (Array.isArray(data.links)) setLinks(data.links);
         if (Array.isArray(data.channels)) setChannels(data.channels);
       })
-      .catch(() => {});
-    return () => { active = false; };
-  }, []);
+      .catch(() => {
+        hasRequestedLinksRef.current = false;
+      })
+      .finally(() => setLinksLoading(false));
+  }, [open]);
 
   useEffect(() => {
     const onPointer = (event) => {
@@ -184,13 +191,17 @@ export default function SocialContactDock() {
           </div>
           <div style={{ display: "grid", gap: 8, paddingTop: 12 }}>
             <strong style={{ fontSize: 13 }}>راه‌های تماس</strong>
-            <div style={{ display: "grid", gap: 8 }}>{renderItems(contactItems)}</div>
+            {linksLoading
+              ? <p style={{ margin: 0, color: "#657487", fontSize: 12 }}>در حال دریافت راه‌های تماس…</p>
+              : <div style={{ display: "grid", gap: 8 }}>{renderItems(contactItems)}</div>}
           </div>
           <div style={{ display: "grid", gap: 8, paddingTop: 14 }}>
             <strong style={{ fontSize: 13 }}>شبکه‌های اجتماعی</strong>
-            {socialItems.length > 0
-              ? <div style={{ display: "grid", gap: 8 }}>{renderItems(socialItems)}</div>
-              : <p style={{ margin: 0, color: "#657487", fontSize: 12 }}>پیوند شبکه‌های اجتماعی هنوز در پنل مدیریت ثبت نشده است.</p>}
+            {linksLoading
+              ? <p style={{ margin: 0, color: "#657487", fontSize: 12 }}>در حال دریافت پیوندها…</p>
+              : socialItems.length > 0
+                ? <div style={{ display: "grid", gap: 8 }}>{renderItems(socialItems)}</div>
+                : <p style={{ margin: 0, color: "#657487", fontSize: 12 }}>پیوند شبکه‌های اجتماعی هنوز در پنل مدیریت ثبت نشده است.</p>}
           </div>
         </section>
       )}
