@@ -67,7 +67,7 @@ export default async function Home() {
   const officePhoneLabels = PUBLIC_OFFICE_PHONE_FALLBACKS.map(formatIranianPhoneLabel).filter(Boolean);
   const officePhoneLinks = officePhoneLabels.map((label) => ({
     label,
-    href: "tel:" + label.replace(/\\s/g, ""),
+    href: "tel:" + label.split(" ").join(""),
   }));
   const faqSchema = siteUrl ? buildFaqPageSchema(siteUrl, faqs) : null;
   const structuredSite = siteUrl
