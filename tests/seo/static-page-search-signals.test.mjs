@@ -258,3 +258,10 @@ test("defers noncritical homepage widgets until the visitor approaches them", ()
   assert.match(deferredWidgets, /rootMargin="350px 0px"/u);
   assert.match(deferredWidgets, /rootMargin="900px 0px"/u);
 });
+
+
+test("publishes canonical search metadata for the legal navigator", () => {
+  assert.deepEqual(getStaticPageSearchSignals("/legal-navigator", origin), {
+    lastModified: "2026-12-06",
+  });
+});
