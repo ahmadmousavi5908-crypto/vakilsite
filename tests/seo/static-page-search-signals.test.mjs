@@ -229,3 +229,16 @@ test("marks all eight service pages with their December 5 content update in the 
     assert.equal(getStaticPageSearchSignals(path, origin).lastModified, "2026-12-05");
   }
 });
+
+
+test("keeps the homepage render independent from the full MAVIS article-catalog RPC", () => {
+  const homepage = readFileSync(new URL("../../src/app/page.js", import.meta.url), "utf8");
+  const articlesPage = readFileSync(new URL("../../src/app/articles/page.js", import.meta.url), "utf8");
+
+  assert.match(homepage, /import \{ articles as staticArticles \} from "\.\.\/data\/articles"/u);
+  assert.doesNotMatch(homepage, /getPublicArticleCatalog/u);
+  assert.match(homepage, /const articles = staticArticles;/u);
+  assert.match(homepage, /articles\.slice\(0, 4\)\.map/u);
+  assert.match(homepage, /getOfficeLocationForStructuredData\(\)/u);
+  assert.match(articlesPage, /getPublicArticleCatalog|getMavisPublishedArticles/u);
+});
