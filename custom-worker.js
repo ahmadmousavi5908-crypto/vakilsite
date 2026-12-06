@@ -1,6 +1,6 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
 import { default as handler } from "./.open-next/worker.js";
-import { isCacheableMavisAsset, isCacheablePublicImage, isCacheablePublicPage } from "./src/lib/cache/public-route-policy.mjs";
+import { isCacheableMavisAsset, isCacheablePublicApi, isCacheablePublicImage, isCacheablePublicPage } from "./src/lib/cache/public-route-policy.mjs";
 import { withPublicImageCacheHeaders } from "./src/lib/cache/optimized-image-headers.mjs";
 
 const CANONICAL_HOST = "vakilahmadmousavi.ir";
@@ -79,6 +79,15 @@ export default {
       });
     }
 
+
+    if (isCacheablePublicApi(request)) {
+      // Only anonymous GET requests for public contact settings are shared at the edge.
+      return app.fetch(request, {
+        cf: {
+          cacheControl: "public, max-age=0, s-maxage=60, stale-while-revalidate=300",
+        },
+      });
+    }
 
     if (isCacheableMavisAsset(request)) {
       // Public offline-first MAVIS assets are safe to share at the edge; keep the CDN TTL short for prompt releases.
