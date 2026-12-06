@@ -263,7 +263,8 @@ test("offers a one-tap office call from the hero using the centrally managed pho
   assert.match(homepage, /href=\{officePhoneLinks\[0\]\.href\}/u);
   assert.match(homepage, /تماس مستقیم با دفتر/u);
   assert.match(homepage, /<HomepageOfficePhoneLinks variant="hero" \/>/u);
-  assert.match(homepageOfficeData, /getOfficeLocationForStructuredData\(\)/u);
+  assert.match(homepageOfficeData, /cache\(getOfficeLocationForStructuredData\)/u);
+  assert.equal((homepageOfficeData.match(/await getCachedOfficeLocation\(\)/gu) || []).length, 2);
   assert.match(homepageOfficeData, /<a className="text-link" href=\{href\}>/u);
 });
 
