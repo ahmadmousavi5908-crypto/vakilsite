@@ -117,7 +117,7 @@ export const businessLegalReadinessSections = Object.freeze([
         id: "official-notices",
         question: "ابلاغیه‌های قضایی، اداری و قراردادی به مسئول مشخص ارجاع می‌شوند و تاریخ دریافت آن‌ها ثبت می‌شود؟",
         action: "مسئول دریافت و ارجاع مکاتبات را تعیین کنید و تاریخ دریافت هر ابلاغ را ثبت کنید؛ مهلت قانونی را از روی این چک‌لیست حدس نزنید.",
-        servicePath: "/services/administrative-law",
+        servicePath: "/services/legal-consultation",
       },
     ],
   },
