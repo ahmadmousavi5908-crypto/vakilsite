@@ -10,9 +10,9 @@ test("keeps the mobile homepage hero compact without changing desktop layout", (
   assert.notEqual(start, -1, "Mobile hero optimization must remain explicit");
   const rules = css.slice(start);
   assert.match(rules, /@media \(max-width: 700px\)/);
-  assert.match(rules, /\.hero-grid\s*\{[^}]*padding-top:\s*34px;[^}]*padding-bottom:\s*40px;/s);
+  assert.match(rules, /\.hero \.hero-grid\s*\{[^}]*padding-top:\s*34px;[^}]*padding-bottom:\s*40px;/s);
   assert.match(rules, /\.hero h1\s*\{[^}]*font-size:\s*32px;[^}]*line-height:\s*1\.55;/s);
-  assert.match(rules, /\.hero-actions\s*\{[^}]*margin-top:\s*18px;/s);
-  assert.match(rules, /\.hero-points\s*\{[^}]*margin-top:\s*18px;/s);
-  assert.match(rules, /\.hero-visual\s*\{[^}]*margin-top:\s*0;/s);
+  assert.match(rules, /\.hero \.hero-actions\s*\{[^}]*margin-top:\s*18px;/s);
+  assert.match(rules, /\.hero \.hero-points\s*\{[^}]*margin-top:\s*18px;/s);
+  assert.match(rules, /\.hero \.hero-visual\s*\{[^}]*margin-top:\s*0;/s);
 });
