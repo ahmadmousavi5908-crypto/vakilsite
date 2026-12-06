@@ -14,6 +14,7 @@ const home = readFileSync(new URL("../../src/app/page.js", import.meta.url), "ut
 const servicePage = readFileSync(new URL("../../src/app/services/[slug]/page.js", import.meta.url), "utf8");
 const layout = readFileSync(new URL("../../src/app/layout.js", import.meta.url), "utf8");
 const officeLocation = readFileSync(new URL("../../src/components/OfficeLocationPublic.jsx", import.meta.url), "utf8");
+const homepageOfficeData = readFileSync(new URL("../../src/components/HomepageOfficeData.jsx", import.meta.url), "utf8");
 const officeLocationData = readFileSync(new URL("../../src/lib/public-office-location.js", import.meta.url), "utf8");
 const officeLocationApi = readFileSync(new URL("../../src/app/api/office-location/route.js", import.meta.url), "utf8");
 const loading = readFileSync(new URL("../../src/app/loading.js", import.meta.url), "utf8");
@@ -93,8 +94,9 @@ test("renders the public office identity as server HTML without a client fetch",
   assert.doesNotMatch(officeLocation, /^["']use client["'];/);
   assert.doesNotMatch(officeLocation, /useState|useEffect|fetch\(/);
   assert.match(officeLocation, /<strong>\{location\.office_name/);
-  assert.match(home, /<OfficeLocationPublic initialLocation=\{officeLocationForDisplay\} \/>/);
-  assert.match(home, /normalizePublicOfficeName\(officeLocation\.office_name\)/);
+  assert.match(home, /<Suspense fallback=\{null\}><HomepageOfficeDetails \/><\/Suspense>/);
+  assert.match(homepageOfficeData, /<OfficeLocationPublic initialLocation=\{displayLocation\} \/>/);
+  assert.match(homepageOfficeData, /normalizePublicOfficeName\(officeLocation\.office_name\)/);
 });
 
 test("keeps private street address, exact coordinates and map URLs out of every public location path", () => {
@@ -198,12 +200,13 @@ test("FAQPage schema mirrors visible array and object FAQs and rejects empty dat
 
 test("renders service and FAQ structured data on pages with visible matching content", () => {
   assert.match(home, /buildFaqPageSchema\(siteUrl, faqs\)/);
-  assert.match(home, /normalizePublicOfficeName\(officeLocation\.office_name\)/);
-  assert.match(home, /const legalServiceOffice = buildLegalServiceSchema\(/);
-  assert.ok(home.includes("phone: officePhoneLabels[0] || null"));
-  assert.match(home, /<OfficeLocationPublic initialLocation=\{officeLocationForDisplay\} \/>/);
+  assert.match(homepageOfficeData, /normalizePublicOfficeName\(officeLocation\.office_name\)/);
+  assert.match(homepageOfficeData, /const officeSchema = buildLegalServiceSchema\(/);
+  assert.ok(homepageOfficeData.includes("phone: getOfficePhoneLabels(normalizedLocation)[0] || null"));
+  assert.match(home, /<Suspense fallback=\{null\}><HomepageOfficeDetails \/><\/Suspense>/);
+  assert.match(homepageOfficeData, /<OfficeLocationPublic initialLocation=\{displayLocation\} \/>/);
   assert.match(home, /buildSchemaGraph\(structuredSite, faqSchema, legalServiceOffice\)/);
-  assert.match(home, /getOfficeLocationForStructuredData\(\)/);
+  assert.doesNotMatch(home, /getOfficeLocationForStructuredData\(\)/);
   assert.equal((home.match(/<JsonLd data=/g) || []).length, 1);
   assert.match(servicePage, /buildPracticeAreaServiceSchema\(siteUrl, area\)/);
   assert.match(servicePage, /buildFaqPageSchema\(pageUrl, area\.faqs\)/);
@@ -215,8 +218,9 @@ test("renders service and FAQ structured data on pages with visible matching con
 
 test("uses a public contact number that is visible in the initial HTML for LegalService", () => {
   assert.ok(home.includes("const officePhoneLinks = officePhoneLabels.map"));
-  assert.ok(home.includes('<b dir="ltr">{item.label}</b>'));
-  assert.ok(home.includes("phone: officePhoneLabels[0] || null"));
+  assert.ok(home.includes("<HomepageOfficePhoneLinks />"));
+  assert.ok(homepageOfficeData.includes("<b dir=\"ltr\">{label}</b>"));
+  assert.ok(homepageOfficeData.includes("phone: getOfficePhoneLabels(normalizedLocation)[0] || null"));
 });
 
 test("uses the canonical attorney brand consistently in root and Open Graph metadata", () => {
