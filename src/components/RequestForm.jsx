@@ -111,57 +111,57 @@ export default function RequestForm({ services }) {
     setIsPreparing(true);
     try {
       clearManualCopy();
-    const timestamp = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { dateStyle: "full", timeStyle: "short", timeZone: "Asia/Tehran" }).format(new Date());
-    const message = ["درخواست بررسی اولیه", "زمان تهیه درخواست (به وقت ایران): " + timestamp, "موضوع: " + topic, "شهر: " + (city.trim() || "اعلام نشده"), "شرح کوتاه: " + (details.trim() || "در انتظار توضیحات")].join("\n");
-    const channel = channels.find((item) => item.platform === selectedChannel);
-    const requestedFrom = new URLSearchParams(window.location.search).get("from");
-    const originPage = typeof requestedFrom === "string" && /^\/services\/[a-z0-9-]{1,100}$/.test(requestedFrom) ? requestedFrom : window.location.pathname;
+      const timestamp = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { dateStyle: "full", timeStyle: "short", timeZone: "Asia/Tehran" }).format(new Date());
+      const message = ["درخواست بررسی اولیه", "زمان تهیه درخواست (به وقت ایران): " + timestamp, "موضوع: " + topic, "شهر: " + (city.trim() || "اعلام نشده"), "شرح کوتاه: " + (details.trim() || "در انتظار توضیحات")].join("\n");
+      const channel = channels.find((item) => item.platform === selectedChannel);
+      const requestedFrom = new URLSearchParams(window.location.search).get("from");
+      const originPage = typeof requestedFrom === "string" && /^\/services\/[a-z0-9-]{1,100}$/.test(requestedFrom) ? requestedFrom : window.location.pathname;
 
-    if (!channel) {
-      if (copyTextSynchronously(message)) {
-        setFeedback("متن کامل درخواست کپی شد؛ راه پیام‌رسان در حال حاضر در دسترس نیست.");
-      } else {
-        setManualCopyMessage(message);
-        setManualCopyChannel(null);
-        setFeedback("کپی خودکار در این مرورگر پشتیبانی نشد؛ متن کامل را از کادر پایین کپی کنید.");
+      if (!channel) {
+        if (copyTextSynchronously(message)) {
+          setFeedback("متن کامل درخواست کپی شد؛ راه پیام‌رسان در حال حاضر در دسترس نیست.");
+        } else {
+          setManualCopyMessage(message);
+          setManualCopyChannel(null);
+          setFeedback("کپی خودکار در این مرورگر پشتیبانی نشد؛ متن کامل را از کادر پایین کپی کنید.");
+        }
+        return;
       }
-      return;
-    }
-    if (channel.platform === "whatsapp") {
-      const destination = new URL(channel.url);
-      destination.searchParams.set("text", message);
-      window.open(destination.toString(), "_blank", "noopener,noreferrer");
-      trackRequestHandoff(channel.platform, originPage);
-      setFeedback("گفت‌وگوی واتساپ باز شد؛ متن را بازبینی و ارسال کنید.");
-      return;
-    }
+      if (channel.platform === "whatsapp") {
+        const destination = new URL(channel.url);
+        destination.searchParams.set("text", message);
+        window.open(destination.toString(), "_blank", "noopener,noreferrer");
+        trackRequestHandoff(channel.platform, originPage);
+        setFeedback("گفت‌وگوی واتساپ باز شد؛ متن را بازبینی و ارسال کنید.");
+        return;
+      }
 
-    // Open a temporary tab during the user gesture, then await the clipboard write before navigating away.
-    const messengerTab = window.open("about:blank", "_blank");
-    let copied = false;
-    if (navigator.clipboard?.writeText) {
-      try {
-        await navigator.clipboard.writeText(message);
-        copied = true;
-      } catch {}
-    }
-    if (!copied) copied = copyTextSynchronously(message);
+      // Open a temporary tab during the user gesture, then await the clipboard write before navigating away.
+      const messengerTab = window.open("about:blank", "_blank");
+      let copied = false;
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(message);
+          copied = true;
+        } catch {}
+      }
+      if (!copied) copied = copyTextSynchronously(message);
 
-    if (copied) {
-      trackRequestHandoff(channel.platform, originPage);
-      if (messengerTab) messengerTab.location.replace(channel.url);
-      else window.location.assign(channel.url);
-      setManualCopyMessage("");
-      setManualCopyChannel(null);
-      setFeedback("متن کامل شامل موضوع، شهر و شرح مسئله کپی شد؛ صفحه " + CHANNEL_LABELS[channel.platform] + " باز شد. متن را جای‌گذاری و ارسال کنید.");
-      return;
-    }
+      if (copied) {
+        trackRequestHandoff(channel.platform, originPage);
+        if (messengerTab) messengerTab.location.replace(channel.url);
+        else window.location.assign(channel.url);
+        setManualCopyMessage("");
+        setManualCopyChannel(null);
+        setFeedback("متن کامل شامل موضوع، شهر و شرح مسئله کپی شد؛ صفحه " + CHANNEL_LABELS[channel.platform] + " باز شد. متن را جای‌گذاری و ارسال کنید.");
+        return;
+      }
 
-    messengerTab?.close();
-    setManualCopyMessage(message);
-    setManualCopyChannel(channel);
-    setManualCopyOriginPage(originPage);
-    setFeedback("کپی خودکار در این مرورگر ممکن نشد؛ متن کامل را از کادر پایین کپی کنید، سپس دکمه بازکردن پیام‌رسان را بزنید.");
+      messengerTab?.close();
+      setManualCopyMessage(message);
+      setManualCopyChannel(channel);
+      setManualCopyOriginPage(originPage);
+      setFeedback("کپی خودکار در این مرورگر ممکن نشد؛ متن کامل را از کادر پایین کپی کنید، سپس دکمه بازکردن پیام‌رسان را بزنید.");
     } catch {
       setFeedback("آماده‌سازی درخواست با مشکل مواجه شد؛ اطلاعات واردشده را نگه دارید و دوباره تلاش کنید.");
     } finally {
