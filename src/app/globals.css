@@ -4059,3 +4059,92 @@ div.section-heading > div > h2 > em {
 @media(prefers-reduced-motion:reduce){.request-channel-option{transition:none}.request-channel-option:hover{transform:none}}
 
 .request-channel-feedback{margin:9px 0 0;padding:9px 11px;border:1px solid #e4dcc8;border-right:3px solid #b79a5b;border-radius:9px;background:#fbf8f0;color:#455365;font-size:10px;line-height:1.9}
+
+
+/* Defer rendering work for long homepage sections below the initial viewport. */
+@supports (content-visibility: auto) {
+  .services-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 50rem;
+  }
+
+  .finder-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 56rem;
+  }
+
+  .city-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 34rem;
+  }
+
+  .process-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 32rem;
+  }
+
+  .home-articles-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 44rem;
+  }
+
+  .feature-entry-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 45rem;
+  }
+
+  .connection-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 24rem;
+  }
+
+  .contact-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 50rem;
+  }
+
+  .faq-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 44rem;
+  }
+}
+
+@media (max-width: 700px) {
+  @supports (content-visibility: auto) {
+    .services-section {
+      contain-intrinsic-size: auto none auto 62rem;
+    }
+
+    .finder-section {
+      contain-intrinsic-size: auto none auto 62rem;
+    }
+
+    .city-section {
+      contain-intrinsic-size: auto none auto 48rem;
+    }
+
+    .process-section {
+      contain-intrinsic-size: auto none auto 38rem;
+    }
+
+    .home-articles-section {
+      contain-intrinsic-size: auto none auto 56rem;
+    }
+
+    .feature-entry-section {
+      contain-intrinsic-size: auto none auto 55rem;
+    }
+
+    .connection-section {
+      contain-intrinsic-size: auto none auto 30rem;
+    }
+
+    .contact-section {
+      contain-intrinsic-size: auto none auto 64rem;
+    }
+
+    .faq-section {
+      contain-intrinsic-size: auto none auto 50rem;
+    }
+  }
+}
