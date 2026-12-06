@@ -51,3 +51,7 @@ next-env.d.ts
 
 # Generated optimized hero image (source remains public/images/lawyer.jpg)
 /public/images/lawyer.webp
+
+# Generated responsive MAVIS welcome images
+/public/mavis-offline/mavis-welcome-hero-420.webp
+/public/mavis-offline/mavis-welcome-hero-780.webp
