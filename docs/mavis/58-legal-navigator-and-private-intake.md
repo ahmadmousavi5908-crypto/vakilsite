@@ -24,12 +24,12 @@
 - The Edge Function is public by design (verify_jwt=false) but accepts only the canonical website Origin, caps request bodies at 2 KB, rejects unknown fields, uses a honeypot, applies a 3 requests / 15 minutes limit per IP hash, and uses the server-only Supabase secret key to call the writer RPC.
 - The writer RPC is invoker-security and executable only by service_role; the underlying tables are in the private schema with RLS enabled and no public read grants.
 - Admin read/delete RPCs use SECURITY INVOKER. The authenticated role has only SELECT/DELETE on the request table, with RLS policies requiring public.is_site_admin(); the private schema is not exposed through the Supabase Data API. Direct anonymous access is denied.
-- Supabase Cron runs hourly and deletes expired requests and expired rate-limit hashes.
+- Supabase Cron has an hourly retention-cleanup job configured to delete expired requests and expired rate-limit hashes. The cleanup function was transaction-tested; the scheduled job's first scheduled execution has not yet been observed.
 
 ## Operations
 - Admin route: /admin/intake, protected by the existing requireAdmin() flow and marked noindex.
 - The admin view exposes only the approved contact fields and consent metadata. It supports early deletion.
-- Contact requests are not equivalent to qualified leads, booked consultations, or retained clients. Those stages must be measured separately if a later CRM workflow is approved.
+- After the database confirms a real insert, the site emits the generic GA4 event client_intake_submitted with only form_id=mavis_legal_navigator. No name, phone, city, legal-area slug, role, stage, or urgency is sent to analytics. This event is a verified form submission, not a qualified lead, booked consultation, or retained client; GA4 key-event configuration remains a separate admin task.
 - Privacy policy was updated to disclose the form fields, local-only Navigator selections, 90-day retention, and short-lived IP hash.
 
 ## Verification
