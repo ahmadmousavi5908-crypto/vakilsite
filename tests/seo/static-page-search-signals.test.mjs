@@ -254,11 +254,13 @@ test("defers noncritical homepage widgets until the visitor approaches them", ()
   assert.match(homepage, /DeferredRequestForm/u);
   assert.doesNotMatch(homepage, /import ServiceFinder|import RequestForm/u);
   assert.match(deferredWidgets, /"use client"/u);
-  assert.match(deferredWidgets, /dynamic\(\(\) => import\("\.\/ServiceFinder"\), \{ ssr: false \}\)/u);
-  assert.match(deferredWidgets, /dynamic\(\(\) => import\("\.\/RequestForm"\), \{ ssr: false \}\)/u);
+  assert.match(deferredWidgets, /const loadServiceFinder = \(\) => import\("\.\/ServiceFinder"\)/u);
+  assert.match(deferredWidgets, /const loadRequestForm = \(\) => import\("\.\/RequestForm"\)/u);
+  assert.doesNotMatch(deferredWidgets, /next\/dynamic|dynamic\(/u);
+  assert.match(deferredWidgets, /loadComponent\(\)/u);
   assert.match(deferredWidgets, /IntersectionObserver/u);
-  assert.match(deferredWidgets, /rootMargin="350px 0px"/u);
-  assert.match(deferredWidgets, /rootMargin="900px 0px"/u);
+  assert.match(deferredWidgets, /rootMargin="250px 0px"/u);
+  assert.match(deferredWidgets, /rootMargin="400px 0px"/u);
 });
 
 
