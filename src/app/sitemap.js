@@ -21,6 +21,7 @@ export default async function sitemap() {
   const entries = [
     { path: "/", ...getStaticPageSearchSignals("/", siteUrl), changeFrequency: "weekly", priority: 1 },
     { path: "/ai-assistant", changeFrequency: "monthly", priority: 0.6 },
+    { path: "/legal-navigator", ...getStaticPageSearchSignals("/legal-navigator", siteUrl), changeFrequency: "monthly", priority: 0.9 },
     { path: "/lawyer-cooperation", changeFrequency: "monthly", priority: 0.6 },
     { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
     {

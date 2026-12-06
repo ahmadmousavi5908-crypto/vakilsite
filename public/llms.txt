@@ -28,6 +28,7 @@
 - [وکیل سید احمد موسوی؛ وکیل پایه یک دادگستری در اهواز و خوزستان](https://vakilahmadmousavi.ir/)
 - [معرفی سید احمد موسوی](https://vakilahmadmousavi.ir/about)
 - [حوزه‌های خدمات حقوقی](https://vakilahmadmousavi.ir/services)
+- [راهنمای هوشمند انتخاب مسیر حقوقی ماویس](https://vakilahmadmousavi.ir/legal-navigator) — دسته‌بندی عمومی موضوع و مرحله، همراه چک‌لیست؛ بدون تشخیص پرونده یا محاسبه مهلت.
 - [مناطق تحت پوشش در خوزستان](https://vakilahmadmousavi.ir/locations/khuzestan)
 - [مقالات حقوقی](https://vakilahmadmousavi.ir/articles)
 - [کتابخانه حقوقی ایران](https://vakilahmadmousavi.ir/legal-library)

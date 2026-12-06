@@ -1,0 +1,50 @@
+.legal-navigator-page .navigator-form-section{padding-bottom:54px}
+.legal-navigator-page .navigator-form{max-width:900px;margin:0 auto}
+.legal-navigator-page .navigator-field-hint{margin:7px 0 15px;color:#77838d;font-size:11px;line-height:2}
+.legal-navigator-page .navigator-result{margin-top:30px;padding:26px;background:#fff;border:1px solid #e8e2d8;box-shadow:0 12px 30px rgba(25,45,65,.045)}
+.legal-navigator-page .navigator-result-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.legal-navigator-page .navigator-result-heading h2{margin:7px 0;color:#172f47;font-size:24px}
+.legal-navigator-page .navigator-result-heading p{margin:0;color:#74808a;font-size:12px;line-height:2}
+.legal-navigator-page .navigator-print-button{border-color:#b99a60;color:#705b35;white-space:nowrap;background:#fff}
+.legal-navigator-page .navigator-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0}
+.legal-navigator-page .navigator-summary-grid article{display:grid;gap:6px;padding:13px;border:1px solid #e9e3d8;background:#fbfaf7}
+.legal-navigator-page .navigator-summary-grid span{font-size:10px;color:#77838d}
+.legal-navigator-page .navigator-summary-grid strong{font-size:12px;color:#1d354c}
+.legal-navigator-page .navigator-checklist-layout{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:22px}
+.legal-navigator-page .navigator-checklist-layout h3{font-size:15px;color:#1d354c;margin:0 0 10px}
+.legal-navigator-page .navigator-checklist-layout ul,.legal-navigator-page .navigator-checklist-layout ol{margin:0;padding-right:20px;color:#536273;font-size:12px;line-height:2.2}
+.legal-navigator-page .navigator-checklist-layout li{padding:3px 0}
+.legal-navigator-page .navigator-result-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:24px;padding-top:18px;border-top:1px solid #e9e3d8}
+.legal-navigator-page .navigator-result-footer p{margin:0;color:#77838d;font-size:11px;line-height:2}
+.legal-navigator-page .navigator-lead-section{padding:64px 0}
+.legal-navigator-page .navigator-lead-form{max-width:900px;margin:0 auto}
+.legal-navigator-page .navigator-lead-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 16px}
+.legal-navigator-page .navigator-consent{margin:18px 0 8px;padding:13px;border:1px solid #e8e2d8;background:#fbfaf7}
+.legal-navigator-page .navigator-consent label{display:flex;align-items:flex-start;gap:9px;line-height:2}
+.legal-navigator-page .navigator-consent input{width:auto;margin-top:5px;flex:0 0 auto;accent-color:#203d58}
+.legal-navigator-page .navigator-lead-form>.feature-primary{width:100%;margin-top:14px}
+.legal-navigator-page .navigator-lead-form>.feature-primary:disabled{opacity:.55;cursor:not-allowed}
+.legal-navigator-page .navigator-privacy-note{margin:12px 0 0;color:#77838d;font-size:10px;line-height:2}
+.legal-navigator-page .navigator-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
+.legal-navigator-page .navigator-faq{padding-top:55px}
+@media(max-width:800px){.legal-navigator-page .navigator-lead-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){
+ .legal-navigator-page .navigator-result{padding:18px 14px}
+ .legal-navigator-page .navigator-result-heading,.legal-navigator-page .navigator-result-footer{flex-direction:column;align-items:stretch}
+ .legal-navigator-page .navigator-summary-grid,.legal-navigator-page .navigator-checklist-layout,.legal-navigator-page .navigator-lead-grid{grid-template-columns:1fr}
+ .legal-navigator-page .navigator-print-button{width:100%}
+}
+@media print{
+ .legal-navigator-page .feature-nav,
+ .legal-navigator-page .feature-hero,
+ .legal-navigator-page .navigator-form-section > .feature-heading,
+ .legal-navigator-page .navigator-form,
+ .legal-navigator-page .navigator-lead-section,
+ .legal-navigator-page .navigator-faq,
+ .legal-navigator-page .feature-footer{display:none!important}
+ .legal-navigator-page .navigator-form-section{padding:0!important}
+ .legal-navigator-page .navigator-result{display:block!important;margin:0;padding:0;border:0;box-shadow:none}
+ .legal-navigator-page .navigator-print-button,
+ .legal-navigator-page .navigator-result-footer .feature-primary{display:none!important}
+ body{background:#fff!important}
+}

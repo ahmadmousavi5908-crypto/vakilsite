@@ -126,3 +126,10 @@ export function trackRequestPrepared(pagePath, method = "whatsapp") {
   });
   return true;
 }
+
+
+export function trackClientIntakeSubmitted() {
+  return trackFunnelEvent("client_intake_submitted", {
+    form_id: "mavis_legal_navigator",
+  });
+}

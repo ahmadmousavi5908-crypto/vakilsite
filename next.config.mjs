@@ -22,10 +22,24 @@ const nextConfig = {
       key: "Cache-Control",
       value: "private, no-store",
     };
+    const securityHeaders = [
+      { key: "Strict-Transport-Security", value: "max-age=31536000" },
+      {
+        key: "Permissions-Policy",
+        value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+      },
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "X-Frame-Options", value: "SAMEORIGIN" },
+      {
+        key: "Referrer-Policy",
+        value: "strict-origin-when-cross-origin",
+      },
+    ];
 
     return [
       { source: "/", headers: [publicPageCache] },
       { source: "/articles", headers: [publicPageCache] },
+      { source: "/legal-navigator", headers: [publicPageCache] },
       {
         source: "/:path*",
         has: [{ type: "host", value: "www.vakilahmadmousavi.ir" }],
@@ -36,14 +50,7 @@ const nextConfig = {
       { source: "/api/:path*", headers: [privateNoStore] },
       {
         source: "/:path*",
-        headers: [
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "X-Frame-Options", value: "SAMEORIGIN" },
-          {
-            key: "Referrer-Policy",
-            value: "strict-origin-when-cross-origin",
-          },
-        ],
+        headers: securityHeaders,
       },
     ];
   }

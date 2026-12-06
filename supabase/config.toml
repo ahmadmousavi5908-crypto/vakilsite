@@ -6,3 +6,6 @@ sql_paths = ["./seed.sql"]
 
 [studio]
 enabled = false
+
+[functions.client-intake]
+verify_jwt = false

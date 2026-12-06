@@ -46,6 +46,7 @@ export default async function AdminDashboard({ searchParams }) {
           <a href="#social-settings">راه‌های ارتباط و شبکه‌ها</a>
           <Link href="/admin/mavis">مرکز پژوهش و جست‌وجوی MAVIS</Link>
           <Link href="/admin/mavis/articles">مقالات</Link>
+          <Link href="/admin/intake">درخواست‌های اولیه</Link>
         </nav>
         <div className="admin-sidebar-foot">
           <span>دسترسی مدیر</span>

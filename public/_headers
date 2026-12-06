@@ -1,5 +1,15 @@
+/*
+  Strict-Transport-Security: max-age=31536000
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+
 /_next/static/*
   Cache-Control: public,max-age=31536000,immutable
 
 /images/lawyer.jpg
   Cache-Control: public,max-age=86400,s-maxage=604800,stale-while-revalidate=86400
+
+/legal-navigator
+  Cache-Control: public,max-age=0,s-maxage=60,stale-while-revalidate=300

@@ -92,3 +92,37 @@ A release is blocked if any of the following is true:
 A code review cannot verify hosting firewall rules, DNS, TLS certificates, CDN/WAF settings, production secrets, Supabase dashboard settings, account MFA, or backup execution unless access and evidence are provided. These are explicit external verification items, not assumed controls.
 
 No automated scanner or checklist can guarantee immunity from compromise. The objective is defense in depth, early detection, least privilege, tested recovery, and reducing the impact of inevitable mistakes.
+
+## Production review — 2026-12-06
+
+### Confirmed issue fixed
+- A live privilege audit found that PostgreSQL roles anon and authenticated had TRUNCATE, REFERENCES, TRIGGER, and MAINTAIN privileges on public-schema tables. RLS does not protect these table-level capabilities.
+- Applied migration 20261206112102_revoke_public_table_maintenance_privileges to Production. Live verification confirmed that both public API roles no longer hold those privileges on public tables. Default privileges for future tables created by postgres in public were also hardened.
+- No evidence of exploitation was observed. This was an excessive-permission finding, not a confirmed incident.
+
+### New intake data boundary
+- Added private tables under mavis_private for contact requests and short-lived rate-limit hashes. RLS is enabled. anon has no table access; authenticated receives only SELECT/DELETE on the request table, gated by explicit RLS policies that call public.is_site_admin(). The private schema is not exposed through the Supabase Data API.
+- The approved intake schema stores only name, phone, legal-area slug, city, consent timestamp/version, and retention metadata. It has no case narrative, document, file URL, case number, or third-party-data columns.
+- The narrow writer RPC is SECURITY DEFINER with an empty search_path and executable only by service_role; service_role has no direct USAGE on mavis_private and no direct table privileges. The public Edge Function keeps the secret key server-side, validates the canonical origin and payload, enforces a 2 KB body limit and a 3-per-15-minute IP-hash rate limit, and does not log submitted personal data.
+- The raw IP is not stored. A SHA-256 hash is held separately for rate limiting and expires after 24 hours. Supabase Cron is enabled and an hourly job is scheduled to delete expired rate-limit rows and requests whose 90-day retention has elapsed; the cleanup function was transaction-tested, while the first scheduled execution is still pending observation.
+- The admin read/delete RPCs are restricted to authenticated users and explicitly check public.is_site_admin(). The admin interface is noindex and uses the existing admin authentication path.
+
+### Response headers
+- Next.js responses and Cloudflare static assets now receive HSTS (one year, without includeSubDomains/preload), Permissions-Policy restrictions, X-Content-Type-Options, X-Frame-Options, and Referrer-Policy.
+- A restrictive enforcing CSP is not enabled yet. It remains a follow-up after the full production origin inventory and report-only observation; enforcing it before that inventory risks breaking analytics, storage, and legitimate embedded content.
+
+### Remaining item
+- Supabase's security advisor still reports leaked-password protection as disabled. The connected Supabase tool does not expose a safe Auth password-policy mutation. Enable the leaked-password/HIBP check in the Production Auth password-security settings, then re-run the advisor.
+- Security-definer findings must be assessed by function purpose and grants, not by warning count alone. Private mutation functions are not directly executable by public roles; admin RPCs check is_site_admin(); the public article/source RPCs are read-only and filter to published content. Keep this explicit review in the release checklist.
+
+### Release status
+- Database privilege hardening is applied and verified in Production.
+- The private intake schema, admin RPCs, hourly retention job, and Edge Function are deployed to Production; the public Navigator and admin UI changes remain on the review branch until CI and code review pass.
+- Do not claim the new public form is live until the site branch is merged and deployed.
+
+### SECURITY DEFINER warning review — 2026-12-06
+- The current Supabase advisor reports 24 SECURITY DEFINER functions executable by authenticated and 2 executable by anon. All 24 public SECURITY DEFINER functions pin an empty search_path.
+- Of the authenticated-callable set, 21 administrative RPCs explicitly check auth.uid() and public.is_site_admin(); the is_site_admin() predicate itself is tied to auth.uid() and profiles.role='admin'.
+- The two anon-callable functions are intentional read-only public Mavis endpoints. One returns only rows with status='published' and non-null published_content; the other returns source metadata only for published articles and approved public relation types.
+- New intake admin RPCs and the editorial-AI rate-limit wrapper were changed to SECURITY INVOKER. The intake table uses admin-only RLS policies instead of adding new SECURITY DEFINER entry points.
+- Added supabase/tests/024_security_definer_guardrails.test.sql to enforce these conditions. Treat the remaining advisor warnings as review items, not as evidence that all 26 functions are vulnerable.
