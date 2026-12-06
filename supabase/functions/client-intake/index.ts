@@ -144,7 +144,7 @@ Deno.serve(async (request) => {
     return jsonResponse({ error: "invalid_intake", code: validation.code }, 400, origin);
   }
   if (validation.honeypot) {
-    return jsonResponse({ accepted: true }, 202, origin);
+    return jsonResponse({ accepted: true, recorded: false }, 202, origin);
   }
 
   const clientIp = getClientIp(request);
@@ -179,7 +179,7 @@ Deno.serve(async (request) => {
       );
     }
 
-    return jsonResponse({ accepted: true }, 201, origin);
+    return jsonResponse({ accepted: true, recorded: true }, 201, origin);
   } catch {
     return jsonResponse({ error: "intake_temporarily_unavailable" }, 503, origin);
   }
