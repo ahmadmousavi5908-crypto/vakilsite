@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "../../../lib/supabase/admin";
 import { deleteClientIntakeRequest } from "./actions";
+import ConfirmSubmitButton from "../../../components/ConfirmSubmitButton";
 import "../../../styles/admin-intake.css";
 
 export const metadata = {
@@ -117,7 +118,7 @@ export default async function AdminIntakePage({ searchParams }) {
             ) : (
               <div className="admin-intake-table-wrap">
                 <table className="admin-intake-table">
-                  <thead><tr><th>نام</th><th>شماره تماس</th><th>حوزه</th><th>شهر</th><th>زمان ثبت</th><th>رضایت</th><th>عملیات</th></tr></thead>
+                  <thead><tr><th>نام</th><th>شماره تماس</th><th>حوزه</th><th>شهر</th><th>زمان رضایت</th><th>رضایت</th><th>عملیات</th></tr></thead>
                   <tbody>
                     {requests.map((request) => (
                       <tr key={request.id}>
@@ -125,12 +126,12 @@ export default async function AdminIntakePage({ searchParams }) {
                         <td><a href={"tel:" + request.phone} dir="ltr">{request.phone}</a></td>
                         <td>{AREA_LABELS[request.legal_area] || "سایر"}</td>
                         <td>{request.city}</td>
-                        <td>{formatIranDate(request.created_at)}</td>
+                        <td>{formatIranDate(request.consent_at)}</td>
                         <td>{request.consent_version === "2026-12-06" ? "ثبت شده" : "نیازمند بررسی"}</td>
                         <td>
                           <form action={deleteClientIntakeRequest}>
                             <input type="hidden" name="requestId" value={request.id} />
-                            <button type="submit" className="admin-intake-delete">حذف</button>
+                            <ConfirmSubmitButton className="admin-intake-delete" confirmMessage="این درخواست و اطلاعات تماس آن برای همیشه حذف می‌شود. ادامه می‌دهید؟">حذف</ConfirmSubmitButton>
                           </form>
                         </td>
                       </tr>
