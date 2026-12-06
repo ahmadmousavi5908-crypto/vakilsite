@@ -79,15 +79,16 @@ test("tracks direct contact and request-form WhatsApp intent with a clear source
     assert.equal(trackLeadContact("whatsapp", "/contact", "social_hub"), true);
     assert.equal(trackLeadContact("bale", "/contact", "floating_dock"), true);
     assert.equal(trackRequestPrepared("/contact", "bale"), true);
+    assert.ok(calls.every(([, , parameters]) => !Object.hasOwn(parameters, "source")));
     assert.deepEqual(calls, [
-      ["event", "contact_click", { method: "whatsapp", page_path: "/", source: "request_form" }],
-      ["event", "contact_click", { method: "phone", page_path: "/services/property-law", source: "link" }],
-      ["event", "contact_click", { method: "bale", page_path: "/contact", source: "request_form" }],
-      ["event", "contact_click", { method: "rubika", page_path: "/contact", source: "request_form" }],
-      ["event", "contact_click", { method: "phone", page_path: "/contact", source: "footer" }],
-      ["event", "contact_click", { method: "whatsapp", page_path: "/contact", source: "social_hub" }],
-      ["event", "contact_click", { method: "bale", page_path: "/contact", source: "floating_dock" }],
-      ["event", "request_prepared", { method: "bale", page_path: "/contact", source: "request_form" }],
+      ["event", "contact_click", { method: "whatsapp", page_path: "/", interaction_source: "request_form" }],
+      ["event", "contact_click", { method: "phone", page_path: "/services/property-law", interaction_source: "link" }],
+      ["event", "contact_click", { method: "bale", page_path: "/contact", interaction_source: "request_form" }],
+      ["event", "contact_click", { method: "rubika", page_path: "/contact", interaction_source: "request_form" }],
+      ["event", "contact_click", { method: "phone", page_path: "/contact", interaction_source: "footer" }],
+      ["event", "contact_click", { method: "whatsapp", page_path: "/contact", interaction_source: "social_hub" }],
+      ["event", "contact_click", { method: "bale", page_path: "/contact", interaction_source: "floating_dock" }],
+      ["event", "request_prepared", { method: "bale", page_path: "/contact", interaction_source: "request_form" }],
     ]);
     assert.equal(trackLeadContact("unknown", "/", "link"), false);
   } finally {
@@ -112,9 +113,9 @@ test("tracks request funnel milestones without sending selected topics or person
     assert.equal(trackRequestCtaClick("/", "unapproved-location"), false);
     assert.deepEqual(calls, [
       ["event", "request_cta_click", { page_path: "/", location: "hero" }],
-      ["event", "request_form_view", { page_path: "/", source: "request_form" }],
-      ["event", "service_finder_started", { page_path: "/", source: "service_finder" }],
-      ["event", "service_finder_completed", { page_path: "/services/family-law", source: "service_finder" }],
+      ["event", "request_form_view", { page_path: "/", interaction_source: "request_form" }],
+      ["event", "service_finder_started", { page_path: "/", interaction_source: "service_finder" }],
+      ["event", "service_finder_completed", { page_path: "/services/family-law", interaction_source: "service_finder" }],
     ]);
   } finally {
     if (originalWindow === undefined) delete globalThis.window;
