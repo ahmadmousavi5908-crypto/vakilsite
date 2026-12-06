@@ -30,6 +30,8 @@ jobs:
           cache: npm
       - name: Install dependencies and synchronize lockfile
         run: npm ci --no-audit --no-fund
+      - name: Audit dependency vulnerabilities
+        run: npm audit --audit-level=high
       - name: Install pinned Cloudflare runtime adapter for binding-aware build
         run: >-
           npm install --no-save --package-lock=false --no-audit --no-fund
@@ -37,6 +39,8 @@ jobs:
           wrangler@4.161.0
       - name: Test canonical site URL and sitemap invariants
         run: npm run test:site-url
+      - name: Test application and static asset security headers
+        run: node --test tests/security/headers.test.mjs
       - name: Validate production Lighthouse monitoring configuration
         run: node --test tests/seo/lighthouse-config.test.mjs
       - name: Test static sitemap image and recrawl signals
