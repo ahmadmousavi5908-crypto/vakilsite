@@ -1,5 +1,6 @@
-import LegalNavigator from "../../components/LegalNavigator";
 import "../../styles/non-home-pages.css";
+import "../../styles/legal-navigator.css";
+import LegalNavigator from "../../components/LegalNavigator";
 
 export const metadata = {
   title: "راهنمای هوشمند انتخاب مسیر حقوقی | ماویس",
