@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 
 const analyticsComponent = readFileSync(new URL("../../src/components/GoogleAnalytics.jsx", import.meta.url), "utf8");
 const requestForm = readFileSync(new URL("../../src/components/RequestForm.jsx", import.meta.url), "utf8");
+const requestOriginHelper = readFileSync(new URL("../../src/lib/request-form-origin.mjs", import.meta.url), "utf8");
 const serviceFinder = readFileSync(new URL("../../src/components/ServiceFinder.jsx", import.meta.url), "utf8");
 const aiAssistantPage = readFileSync(new URL("../../src/app/ai-assistant/page.js", import.meta.url), "utf8");
 const sharedSocialLinksClient = readFileSync(new URL("../../src/lib/public-social-links-client.mjs", import.meta.url), "utf8");
@@ -205,7 +206,7 @@ test("gates the GA4 component to production and instruments the request form", (
   assert.match(requestForm, /متن را کپی کردم؛ بازکردن/);
   assert.match(requestForm, /request-channel-feedback/);
   assert.doesNotMatch(requestForm, /window\.alert/);
-  assert.ok(requestForm.includes('/^\\/services\\/[a-z0-9-]{1,100}$/'));
+  assert.ok(requestOriginHelper.includes('/^\\/services\\/[a-z0-9-]{1,100}$/'));
 });
 
 test("does not track a lead event until the production GA4 runtime is initialized", () => {
