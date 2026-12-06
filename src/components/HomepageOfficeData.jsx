@@ -1,3 +1,4 @@
+import { cache } from "react";
 import OfficeLocationPublic from "./OfficeLocationPublic";
 import JsonLd from "./JsonLd";
 import {
@@ -11,6 +12,8 @@ import {
   PUBLIC_OFFICE_PHONE_FALLBACKS,
 } from "../lib/public-phone-label.mjs";
 
+const getCachedOfficeLocation = cache(getOfficeLocationForStructuredData);
+
 function getOfficePhoneLabels(location) {
   return [...new Set(
     [location?.phone, ...PUBLIC_OFFICE_PHONE_FALLBACKS]
@@ -20,7 +23,7 @@ function getOfficePhoneLabels(location) {
 }
 
 export async function HomepageOfficeDetails() {
-  const officeLocation = await getOfficeLocationForStructuredData();
+  const officeLocation = await getCachedOfficeLocation();
   const normalizedLocation = officeLocation
     ? {
         ...officeLocation,
@@ -56,7 +59,7 @@ export async function HomepageOfficeDetails() {
 }
 
 export async function HomepageOfficePhoneLinks({ variant = "contact" }) {
-  const officeLocation = await getOfficeLocationForStructuredData();
+  const officeLocation = await getCachedOfficeLocation();
   const phoneLabels = getOfficePhoneLabels(officeLocation);
 
   if (variant === "hero") {
