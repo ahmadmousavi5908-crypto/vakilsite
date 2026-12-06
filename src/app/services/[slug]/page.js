@@ -105,7 +105,7 @@ export default async function PracticeAreaPage({ params }) {
           <h2>{area.sectionHeadings?.intro || "درباره این حوزه"}</h2><p>{area.intro}</p>
           {area.localCoverage ? (
             <section className="practice-search-intent" aria-labelledby="practice-local-coverage-title">
-              <h2 id="practice-local-coverage-title">پرونده ملکی در محله‌های اهواز</h2>
+              <h2 id="practice-local-coverage-title">پوشش خدمات در اهواز و خوزستان</h2>
               <p>{area.localCoverage} <Link href="/locations/khuzestan">اطلاعات مناطق تحت پوشش اهواز و خوزستان</Link>.</p>
             </section>
           ) : null}
