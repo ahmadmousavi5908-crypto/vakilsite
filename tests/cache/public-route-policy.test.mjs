@@ -8,7 +8,6 @@ const publicPaths = [
   "/about",
   "/lawyer-cooperation",
   "/articles",
-  "/articles/inheritance-certificate-and-estate-division-1405",
   "/legal-glossary",
   "/legal-library",
   "/legal-library/catalog",
@@ -41,7 +40,9 @@ test("allows only explicitly approved public HTML routes", () => {
 
 test("keeps dynamic, private, API and unknown routes out of the public cache", () => {
   for (const path of [
+    "/articles/a-new-article",
     "/articles/a-new-article/extra",
+    "/articles/inheritance-certificate-and-estate-division-1405",
     "/admin",
     "/api/social-links",
     "/api/mavis/ask",
@@ -68,7 +69,7 @@ test("bypasses Next.js RSC and prefetch requests", () => {
 
 test("preserves exact route matching while allowing query variants as separate cache keys", () => {
   assert.equal(isCacheablePublicPage(createRequest("/services/property-law?utm_source=test")), true);
-  assert.equal(isCacheablePublicPage(createRequest("/articles/a-new-article?utm_source=test")), true);
+  assert.equal(isCacheablePublicPage(createRequest("/articles/a-new-article?utm_source=test")), false);
   assert.equal(isCacheablePublicPage(createRequest("/services/property-law-extra")), false);
   assert.equal(isCacheablePublicPage(createRequest("/services/property-law/")), false);
 });
@@ -148,7 +149,7 @@ test("keeps all public cache smoke invocations inside the deployment run block",
   assert.notEqual(start, -1, "cache smoke section must exist");
   assert.notEqual(end, -1, "www smoke checks must follow the public route checks");
   const calls = workflow.slice(start, end).split("\n").filter((line) => line.includes("verify_edge_hit "));
-  assert.equal(calls.length, 26);
+  assert.equal(calls.length, 25);
   for (const line of calls) {
     assert.match(line, /^ {10}verify_edge_hit /);
   }
