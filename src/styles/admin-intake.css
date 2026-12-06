@@ -1,0 +1,9 @@
+.admin-intake-table-wrap{width:100%;overflow-x:auto}
+.admin-intake-table{width:100%;border-collapse:collapse;min-width:780px;font-size:12px}
+.admin-intake-table th,.admin-intake-table td{padding:12px 10px;border-bottom:1px solid #e8e2d8;text-align:right;vertical-align:middle}
+.admin-intake-table th{background:#f7f4ed;color:#516173;font-weight:700;white-space:nowrap}
+.admin-intake-table td{color:#2b4054}
+.admin-intake-table td a{color:#315f81;text-decoration:underline;text-underline-offset:3px}
+.admin-intake-delete{border:1px solid #b45b50;background:#fff;color:#9b4036;padding:6px 12px;font:inherit;font-size:11px;cursor:pointer}
+.admin-intake-delete:hover{background:#fbefed}
+.admin-intake-empty{padding:28px 16px;text-align:center;color:#71808d;font-size:13px;background:#fbfaf7;border:1px dashed #ded6c8}
