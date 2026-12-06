@@ -104,7 +104,7 @@ export default {
       // cf.cacheControl is the documented per-call cache policy for ctx.exports.
       return app.fetch(request, {
         cf: {
-          cacheControl: "public, max-age=60, s-maxage=300, stale-while-revalidate=300",
+          cacheControl: "public, max-age=300, stale-while-revalidate=300",
         },
       });
     }
