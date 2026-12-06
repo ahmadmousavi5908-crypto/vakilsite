@@ -14,7 +14,7 @@ const [html, app, worker, dock, contactDock] = await Promise.all([
 test("includes MAVIS in mobile and desktop Lighthouse performance coverage", async () => {
   for (const filename of [".lighthouserc.mobile.json", ".lighthouserc.desktop.json"]) {
     const config = JSON.parse(await readFile(new URL("../../" + filename, import.meta.url), "utf8"));
-    assert.ok(config.ci.collect.url.includes("https://vakilahmadmousavi.ir/mavis-offline/index.html"), filename);
+    assert.ok(config.ci.collect.url.includes("https://vakilahmadmousavi.ir/mavis-offline/"), filename);
   }
 });
 
@@ -88,7 +88,7 @@ test("offline page clearly limits the guarantee to the cached route and download
 test("MAVIS opens one local conversation with an embedded conditional intake", async () => {
   const intake = await readFile(new URL("intake.html", root), "utf8");
   assert.match(dock, /href="\/mavis-offline\/index\.html"/);
-  assert.ok(dock.includes('<a\n        href="/mavis-offline/index.html"'));
+  assert.ok(dock.includes('<a\n        href="/mavis-offline/"'));
   assert.ok(!dock.includes('from "next/link"'));
   assert.ok(contactDock.includes("buildPublicDockContactItems({ links, channels })"));
   assert.match(html, /id="intake-section" class="panel"/);
