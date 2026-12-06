@@ -266,6 +266,9 @@ export default async function Home() {
           <div className="services-all-link">
             <Link href="/services">مشاهده همه ۱۳ حوزه حقوقی و تخصصی <span aria-hidden="true">←</span></Link>
           </div>
+          <div className="services-all-link">
+            <Link href="/business-legal-readiness">برای صاحبان کسب‌وکار: شروع چک‌لیست رایگان آمادگی حقوقی <span aria-hidden="true">←</span></Link>
+          </div>
         </div>
       </section>
 
