@@ -46,6 +46,11 @@ export default function BusinessLegalReadiness() {
         </div>
       </section>
 
+      <div className="business-readiness-print-header">
+        <h1>چک‌لیست آمادگی حقوقی کسب‌وکار</h1>
+        <p>گزارش عمومی بر اساس پاسخ‌های انتخابی شما؛ برای بررسی تخصصی، اسناد باید جداگانه ارزیابی شوند.</p>
+      </div>
+
       <section className="feature-section business-readiness-intro">
         <div className="feature-heading">
           <span className="section-kicker">HOW TO USE</span>
