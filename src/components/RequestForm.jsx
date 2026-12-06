@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { trackLeadContact, trackRequestPrepared } from "../lib/google-analytics.mjs";
 import { loadPublicSocialLinks } from "../lib/public-social-links-client.mjs";
 
@@ -43,6 +43,9 @@ export default function RequestForm({ services }) {
   const [manualCopyMessage, setManualCopyMessage] = useState("");
   const [manualCopyChannel, setManualCopyChannel] = useState(null);
   const [manualCopyOriginPage, setManualCopyOriginPage] = useState("/");
+  const [isPreparing, setIsPreparing] = useState(false);
+  const submissionLockRef = useRef(false);
+  const lastSubmissionAtRef = useRef(0);
 
   useEffect(() => {
     let active = true;
@@ -101,7 +104,13 @@ export default function RequestForm({ services }) {
 
   async function prepareRequest(event) {
     event.preventDefault();
-    clearManualCopy();
+    const now = Date.now();
+    if (submissionLockRef.current || now - lastSubmissionAtRef.current < 1200) return;
+    submissionLockRef.current = true;
+    lastSubmissionAtRef.current = now;
+    setIsPreparing(true);
+    try {
+      clearManualCopy();
     const timestamp = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { dateStyle: "full", timeStyle: "short", timeZone: "Asia/Tehran" }).format(new Date());
     const message = ["درخواست بررسی اولیه", "زمان تهیه درخواست (به وقت ایران): " + timestamp, "موضوع: " + topic, "شهر: " + (city.trim() || "اعلام نشده"), "شرح کوتاه: " + (details.trim() || "در انتظار توضیحات")].join("\n");
     const channel = channels.find((item) => item.platform === selectedChannel);
@@ -153,6 +162,12 @@ export default function RequestForm({ services }) {
     setManualCopyChannel(channel);
     setManualCopyOriginPage(originPage);
     setFeedback("کپی خودکار در این مرورگر ممکن نشد؛ متن کامل را از کادر پایین کپی کنید، سپس دکمه بازکردن پیام‌رسان را بزنید.");
+    } catch {
+      setFeedback("آماده‌سازی درخواست با مشکل مواجه شد؛ اطلاعات واردشده را نگه دارید و دوباره تلاش کنید.");
+    } finally {
+      submissionLockRef.current = false;
+      setIsPreparing(false);
+    }
   }
 
   function openMessengerAfterManualCopy() {
@@ -168,7 +183,7 @@ export default function RequestForm({ services }) {
   const channelLabel = selected ? CHANNEL_LABELS[selected.platform] : "پیام‌رسان انتخابی";
   const channelActionLabel = selected?.platform === "whatsapp" ? "بازکردن واتساپ با متن آماده" : selected ? "کپی متن و بازکردن " + channelLabel : "انتخاب پیام‌رسان";
   return (
-    <form className="request-form" onSubmit={prepareRequest}>
+    <form className="request-form" onSubmit={prepareRequest} aria-busy={isPreparing}>
       <div className="form-heading"><span>فرم درخواست اولیه</span><small>حدود ۱ دقیقه</small></div>
       <label htmlFor="request-topic">موضوع درخواست</label>
       <select id="request-topic" value={topic} onChange={(event) => { setTopic(event.target.value); clearManualCopy(); }} required>
@@ -197,7 +212,7 @@ export default function RequestForm({ services }) {
           <small className="request-channel-note">واتساپ متن را مستقیم آماده می‌کند؛ در بله و روبیکا متن کپی و لینک ثبت‌شده در پنل مدیریت باز می‌شود. متن را در گفت‌وگو جای‌گذاری کنید؛ ارسال نهایی با شماست.</small>
         </fieldset>
       )}
-      <button className="btn btn-submit" type="submit">{channelActionLabel} <span>←</span></button>
+      <button className="btn btn-submit" type="submit" disabled={isPreparing}>{isPreparing ? "در حال آماده‌سازی درخواست..." : channelActionLabel} <span>←</span></button>
       {feedback && <p className="request-channel-feedback" role="status" aria-live="polite">{feedback}</p>}
       {manualCopyMessage && <div className="request-manual-copy" role="group" aria-label="کپی دستی متن درخواست">
         <label htmlFor="request-manual-copy">متن کامل درخواست برای کپی دستی</label>
