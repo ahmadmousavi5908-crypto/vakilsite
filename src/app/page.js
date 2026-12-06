@@ -332,6 +332,9 @@ export default async function Home() {
             <Link className="feature-entry-card ai-entry" href="/ai-assistant"><span className="feature-entry-mark"><LegalIcon name="sparkles" size={24} /></span><span className="section-kicker">AI LEGAL ASSISTANT</span><h3>درگاه درخواست راهنمایی هوشمند</h3><p>این نسخه فعلاً پرسش شما را برای ارسال به دفتر آماده می‌کند و پاسخ خودکار هوش مصنوعی یا سامانه بارگذاری امن اسناد نیست.</p><b>ورود به مرکز هوشمند <span>←</span></b></Link>
             <Link className="feature-entry-card lawyer-entry" href="/lawyer-cooperation"><span className="feature-entry-mark"><LegalIcon name="scales" size={24} /></span><span className="section-kicker">LAWYER NETWORK</span><h3>درخواست همکاری حرفه‌ای وکلا</h3><p>فرم اولیه برای هماهنگی و بررسی امکان همکاری است؛ ثبت درخواست به معنی ایجاد شبکه ارجاع یا پذیرش قطعی پرونده نیست.</p><b>ثبت درخواست همکاری <span>←</span></b></Link>
           </div>
+          <div className="home-articles-more">
+            <Link href="/legal-navigator">برای پیدا کردن مسیر مناسب پرونده، راهنمای هوشمند حقوقی ماویس را ببینید <span>←</span></Link>
+          </div>
         </div>
       </section>
 
