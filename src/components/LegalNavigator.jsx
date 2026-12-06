@@ -3,12 +3,11 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
+  CLIENT_INTAKE_CONSENT_VERSION,
   legalNavigatorAreas,
   legalNavigatorUrgencies,
 } from "../data/legal-navigator.mjs";
 import "./../styles/legal-navigator.css";
-
-const CLIENT_INTAKE_CONSENT_VERSION = "2026-12-06";
 
 export default function LegalNavigator() {
   const [areaSlug, setAreaSlug] = useState("legal-consultation");
