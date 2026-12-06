@@ -23,7 +23,7 @@ const CACHEABLE_PUBLIC_PATHS = new Set([
   "/services/tax-law",
 ]);
 
-const CACHEABLE_PUBLIC_ARTICLE_PATH = /^\\/articles\\/[a-z0-9-]+$/;
+const CACHEABLE_PUBLIC_ARTICLE_PATH = /^\/articles\/[a-z0-9-]+$/;
 
 export function isCacheablePublicPage(request) {
   if (!request || request.method !== "GET" || !request.headers) return false;
