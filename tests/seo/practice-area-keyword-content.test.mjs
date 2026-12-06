@@ -588,3 +588,9 @@ test("provides unique, venue-aware Ahvaz and Khuzestan coverage across all servi
   assert.ok(bySlug.get("commercial-law").localCoverage.includes("اقامتگاه ثبتی شرکت"));
   assert.ok(bySlug.get("inheritance-estate").localCoverage.includes("آخرین اقامتگاه متوفی"));
 });
+
+test("uses a practice-neutral heading for local coverage on every service page", () => {
+  const template = readFileSync(new URL("../../src/app/services/[slug]/page.js", import.meta.url), "utf8");
+  assert.match(template, /<h2 id="practice-local-coverage-title">پوشش خدمات در اهواز و خوزستان<\/h2>/);
+  assert.doesNotMatch(template, /پرونده ملکی در محله‌های اهواز/);
+});
