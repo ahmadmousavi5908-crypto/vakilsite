@@ -8,7 +8,7 @@ import {
 } from "../data/legal-navigator.mjs";
 import "./../styles/legal-navigator.css";
 
-const CONSENT_VERSION = "2026-12-06";
+const CLIENT_INTAKE_CONSENT_VERSION = "2026-12-06";
 
 export default function LegalNavigator() {
   const [areaSlug, setAreaSlug] = useState("legal-consultation");
@@ -64,7 +64,7 @@ export default function LegalNavigator() {
             legalArea: area.slug,
             city,
             consent,
-            consentVersion: CONSENT_VERSION,
+            consentVersion: CLIENT_INTAKE_CONSENT_VERSION,
             website,
           }),
         },
