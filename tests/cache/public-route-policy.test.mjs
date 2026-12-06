@@ -165,7 +165,7 @@ test("keeps all public cache smoke invocations inside the deployment run block",
   assert.notEqual(start, -1, "cache smoke section must exist");
   assert.notEqual(end, -1, "www smoke checks must follow the public route checks");
   const calls = workflow.slice(start, end).split("\n").filter((line) => line.includes("verify_edge_hit "));
-  assert.equal(calls.length, 25);
+  assert.equal(calls.length, 26);
   for (const line of calls) {
     assert.match(line, /^ {10}verify_edge_hit /);
   }
@@ -183,6 +183,7 @@ test("caches only the allowlisted public MAVIS offline assets at the edge", () =
     "/mavis-offline/intake.html",
     "/mavis-offline/intake.js",
     "/mavis-offline/intake-core.mjs",
+    "/mavis-offline/contact-channels.mjs",
     "/mavis-offline/mavis-welcome-hero.webp",
     "/mavis-offline/mavis-welcome-hero-420.webp",
     "/mavis-offline/mavis-welcome-hero-780.webp",
