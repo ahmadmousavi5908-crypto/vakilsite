@@ -1,10 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getContactClickSource, getGoogleAnalyticsMeasurementId, getLeadMethodFromHref, isProductionAnalyticsHost, trackLeadContact, trackRequestPrepared } from "../../src/lib/google-analytics.mjs";
+import { getContactClickSource, getGoogleAnalyticsMeasurementId, getLeadMethodFromHref, getRequestCtaLocation, isProductionAnalyticsHost, trackLeadContact, trackRequestCtaClick, trackRequestFormViewed, trackRequestPrepared, trackServiceFinderCompleted, trackServiceFinderStarted } from "../../src/lib/google-analytics.mjs";
 import { readFileSync } from "node:fs";
 
 const analyticsComponent = readFileSync(new URL("../../src/components/GoogleAnalytics.jsx", import.meta.url), "utf8");
 const requestForm = readFileSync(new URL("../../src/components/RequestForm.jsx", import.meta.url), "utf8");
+const serviceFinder = readFileSync(new URL("../../src/components/ServiceFinder.jsx", import.meta.url), "utf8");
 const aiAssistantPage = readFileSync(new URL("../../src/app/ai-assistant/page.js", import.meta.url), "utf8");
 const sharedSocialLinksClient = readFileSync(new URL("../../src/lib/public-social-links-client.mjs", import.meta.url), "utf8");
 
@@ -94,6 +95,52 @@ test("tracks direct contact and request-form WhatsApp intent with a clear source
   }
 });
 
+test("tracks request funnel milestones without sending selected topics or personal details", () => {
+  const originalWindow = globalThis.window;
+  const calls = [];
+  globalThis.window = {
+    location: { hostname: "vakilahmadmousavi.ir" },
+    gtag: (...args) => calls.push(args),
+  };
+
+  try {
+    assert.equal(trackRequestCtaClick("/", "hero"), true);
+    assert.equal(trackRequestFormViewed("/"), true);
+    assert.equal(trackServiceFinderStarted("/"), true);
+    assert.equal(trackServiceFinderCompleted("/services/family-law"), true);
+    assert.equal(trackRequestCtaClick("/", "unapproved-location"), false);
+    assert.deepEqual(calls, [
+      ["event", "request_cta_click", { page_path: "/", location: "hero" }],
+      ["event", "request_form_view", { page_path: "/", source: "request_form" }],
+      ["event", "service_finder_started", { page_path: "/", source: "service_finder" }],
+      ["event", "service_finder_completed", { page_path: "/services/family-law", source: "service_finder" }],
+    ]);
+  } finally {
+    if (originalWindow === undefined) delete globalThis.window;
+    else globalThis.window = originalWindow;
+  }
+});
+
+test("classifies request CTA placement using a fixed allowlist", () => {
+  const cases = [
+    [".hero-actions", "hero"],
+    [".nav-cta", "header"],
+    [".connection-actions", "connection"],
+    [".article-header-cta", "service_header"],
+    [".practice-detail-aside", "service_aside"],
+    [".city-section", "city"],
+    ["footer", "footer"],
+  ];
+
+  for (const [selector, expected] of cases) {
+    const anchor = { closest: (candidate) => candidate === selector ? {} : null };
+    assert.equal(getRequestCtaLocation(anchor), expected);
+  }
+
+  assert.equal(getRequestCtaLocation({ closest: () => null }), "other");
+  assert.equal(getRequestCtaLocation(null), "other");
+});
+
 test("does not track when the GA4 runtime is unavailable", () => {
   const originalWindow = globalThis.window;
   try {
@@ -109,6 +156,8 @@ test("tracks phone, email, and WhatsApp actions from the global contact dock", (
   assert.doesNotMatch(contactDock, /getLeadMethodFromHref, trackLeadContact/);
   assert.doesNotMatch(contactDock, /trackLeadContact|getLeadMethodFromHref/);
   assert.match(analyticsComponent, /trackLeadContact\(method, window\.location\.pathname, getContactClickSource\(anchor\)\)/);
+  assert.match(analyticsComponent, /trackRequestCtaClick\(window\.location\.pathname, getRequestCtaLocation\(anchor\)\)/);
+  assert.match(analyticsComponent, /target\.hash === "#contact"/);
 });
 
 test("gates the GA4 component to production and instruments the request form", () => {
@@ -126,6 +175,11 @@ test("gates the GA4 component to production and instruments the request form", (
   assert.match(requestForm, /function trackRequestHandoff\(method, pagePath\)/);
   assert.match(requestForm, /trackLeadContact\(method, pagePath, "request_form"\)/);
   assert.match(requestForm, /trackRequestPrepared\(pagePath, method\)/);
+  assert.match(analyticsComponent, /new window\.IntersectionObserver/);
+  assert.match(analyticsComponent, /trackRequestFormViewed\(window\.location\.pathname\)/);
+  assert.match(serviceFinder, /trackServiceFinderStarted\(window\.location\.pathname\)/);
+  assert.match(serviceFinder, /trackServiceFinderCompleted\(window\.location\.pathname\)/);
+  assert.match(serviceFinder, /finderStartedRef/);
   const whatsappOpen = requestForm.indexOf("window.open(destination.toString()");
   const whatsappTrack = requestForm.indexOf("trackRequestHandoff(channel.platform, originPage)", whatsappOpen);
   const messengerTab = requestForm.indexOf("const messengerTab = window.open");

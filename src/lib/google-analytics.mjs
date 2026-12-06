@@ -38,15 +38,69 @@ export function isProductionAnalyticsHost(value) {
   return typeof value === "string" && PRODUCTION_ANALYTICS_HOSTS.includes(value.trim().toLowerCase());
 }
 
+const REQUEST_CTA_LOCATIONS = new Set(["hero", "header", "connection", "service_header", "service_aside", "city", "footer", "other"]);
+
+function getSafePagePath(pagePath) {
+  return typeof pagePath === "string" && pagePath.startsWith("/")
+    ? pagePath.slice(0, 2048)
+    : "/";
+}
+
+function trackFunnelEvent(eventName, parameters) {
+  if (typeof window === "undefined" || !isProductionAnalyticsHost(window.location?.hostname)) return false;
+  if (typeof window.gtag !== "function") return false;
+  window.gtag("event", eventName, parameters);
+  return true;
+}
+
+export function getRequestCtaLocation(anchor) {
+  if (!anchor || typeof anchor.closest !== "function") return "other";
+  if (anchor.closest(".hero-actions")) return "hero";
+  if (anchor.closest(".nav-cta")) return "header";
+  if (anchor.closest(".connection-actions")) return "connection";
+  if (anchor.closest(".article-header-cta")) return "service_header";
+  if (anchor.closest(".practice-detail-aside")) return "service_aside";
+  if (anchor.closest(".city-section")) return "city";
+  if (anchor.closest("footer")) return "footer";
+  return "other";
+}
+
+export function trackRequestCtaClick(pagePath, location = "other") {
+  if (!REQUEST_CTA_LOCATIONS.has(location)) return false;
+  return trackFunnelEvent("request_cta_click", {
+    page_path: getSafePagePath(pagePath),
+    location,
+  });
+}
+
+export function trackRequestFormViewed(pagePath) {
+  return trackFunnelEvent("request_form_view", {
+    page_path: getSafePagePath(pagePath),
+    source: "request_form",
+  });
+}
+
+export function trackServiceFinderStarted(pagePath) {
+  return trackFunnelEvent("service_finder_started", {
+    page_path: getSafePagePath(pagePath),
+    source: "service_finder",
+  });
+}
+
+export function trackServiceFinderCompleted(pagePath) {
+  return trackFunnelEvent("service_finder_completed", {
+    page_path: getSafePagePath(pagePath),
+    source: "service_finder",
+  });
+}
+
 export function trackLeadContact(method, pagePath, source = "link") {
   if (!CONTACT_METHODS.has(method)) return false;
   if (typeof window === "undefined" || !isProductionAnalyticsHost(window.location?.hostname)) return false;
 
   if (typeof window.gtag !== "function") return false;
 
-  const safePath = typeof pagePath === "string" && pagePath.startsWith("/")
-    ? pagePath.slice(0, 2048)
-    : "/";
+  const safePath = getSafePagePath(pagePath);
   const safeSource = CONTACT_SOURCES.has(source) ? source : "link";
 
   window.gtag("event", "contact_click", {
@@ -63,9 +117,7 @@ export function trackRequestPrepared(pagePath, method = "whatsapp") {
 
   if (!["whatsapp", "bale", "rubika"].includes(method)) return false;
 
-  const safePath = typeof pagePath === "string" && pagePath.startsWith("/")
-    ? pagePath.slice(0, 2048)
-    : "/";
+  const safePath = getSafePagePath(pagePath);
 
   window.gtag("event", "request_prepared", {
     method,
