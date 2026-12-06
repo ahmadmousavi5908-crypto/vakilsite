@@ -101,6 +101,7 @@ export default function BusinessLegalReadiness() {
               <li key={item.id}>
                 <div>
                   <strong>{item.question}</strong>
+                  <p>{item.sectionTitle}</p>
                   <p>{answers[item.id] === "no" ? "پاسخ: خیر" : "پاسخ: مطمئن نیستم"}</p>
                   <p>{item.action}</p>
                 </div>
