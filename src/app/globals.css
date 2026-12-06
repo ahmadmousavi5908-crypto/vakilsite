@@ -4261,3 +4261,27 @@ div.section-heading > div > h2 > em {
   .consultation-landing .process-step { padding-inline: 8px; }
   .consultation-landing .step-line { display: none; }
 }
+
+
+/* Compact only the mobile homepage hero so the preloaded portrait enters the viewport sooner. */
+@media (max-width: 700px) {
+  .hero .hero-grid {
+    padding-top: 34px;
+    padding-bottom: 40px;
+  }
+  .hero h1 {
+    font-size: 32px;
+    line-height: 1.55;
+  }
+  .hero .hero-actions {
+    gap: 14px;
+    margin-top: 18px;
+  }
+  .hero .hero-points {
+    gap: 8px 14px;
+    margin-top: 18px;
+  }
+  .hero .hero-visual {
+    margin-top: 0;
+  }
+}
