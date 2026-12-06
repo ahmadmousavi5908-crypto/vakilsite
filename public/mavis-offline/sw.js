@@ -1,6 +1,6 @@
 "use strict";
-const CACHE_NAME="mavis-offline-v1.3.10-20261206";
-const ASSETS=["/mavis-offline/index.html","/mavis-offline/app.js","/mavis-offline/search.mjs","/mavis-offline/answer.mjs","/mavis-offline/knowledge.json","/mavis-offline/intake.html","/mavis-offline/intake.js","/mavis-offline/intake-core.mjs","/mavis-offline/mavis-welcome-hero-420.webp","/mavis-offline/mavis-welcome-hero-780.webp"];
+const CACHE_NAME="mavis-offline-v1.3.11-20261206";
+const ASSETS=["/mavis-offline/index.html","/mavis-offline/app.js","/mavis-offline/search.mjs","/mavis-offline/answer.mjs","/mavis-offline/knowledge.json","/mavis-offline/intake.html","/mavis-offline/intake.js","/mavis-offline/intake-core.mjs","/mavis-offline/contact-channels.mjs","/mavis-offline/mavis-welcome-hero-420.webp","/mavis-offline/mavis-welcome-hero-780.webp"];
 self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith("mavis-offline-")&&key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));});
 self.addEventListener("fetch",event=>{const request=event.request;const url=new URL(request.url);if(request.method!=="GET"||url.origin!==self.location.origin||!url.pathname.startsWith(new URL("./",self.location.href).pathname))return;
