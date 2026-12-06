@@ -2,8 +2,7 @@ import Link from "next/link";
 import { preload } from "react-dom";
 
 /* eslint-disable @next/next/no-img-element -- Build-generated responsive assets avoid unsupported runtime image transforms. */
-import ServiceFinder from "../components/ServiceFinder";
-import RequestForm from "../components/RequestForm";
+import { DeferredRequestForm, DeferredServiceFinder } from "../components/DeferredHomepageWidgets";
 import { practiceAreas } from "../data/practice-areas";
 import { articles as staticArticles } from "../data/articles";
 import OfficeLocationPublic from "../components/OfficeLocationPublic";
@@ -270,7 +269,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <ServiceFinder />
+      <DeferredServiceFinder />
 
       <section className="city-section" id="cities">
         <div className="container city-layout">
@@ -353,7 +352,7 @@ export default async function Home() {
       <section className="contact-section" id="contact">
         <div className="container contact-layout">
           <div className="contact-copy"><span className="section-kicker">START HERE</span><h2>مسئله‌تان را<br/><em>از همین‌جا</em> مطرح کنید.</h2><p>چند مورد کوتاه را تکمیل کنید تا متن درخواست اولیه آماده شود. لطفاً در این مرحله اطلاعات محرمانه، کد ملی، شماره پرونده یا تصویر اسناد را وارد نکنید.</p><div className="contact-assurance"><span>✓</span> ثبت درخواست اولیه به معنی قبول وکالت یا تضمین نتیجه پرونده نیست.</div><div className="contact-assurance contact-phone-links">{officePhoneLinks.map((item, index) => <a className="contact-phone-link" href={item.href} key={item.href}>{index === 0 ? "تماس مستقیم با دفتر: " : "شماره تماس دوم: "}<b dir="ltr">{item.label}</b></a>)}</div></div>
-          <RequestForm services={requestServices} />
+          <DeferredRequestForm services={requestServices} />
         </div>
       </section>
 

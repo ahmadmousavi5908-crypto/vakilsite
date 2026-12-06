@@ -242,3 +242,19 @@ test("keeps the homepage render independent from the full MAVIS article-catalog 
   assert.match(homepage, /getOfficeLocationForStructuredData\(\)/u);
   assert.match(articlesPage, /getPublicArticleCatalog|getMavisPublishedArticles/u);
 });
+
+
+test("defers noncritical homepage widgets until the visitor approaches them", () => {
+  const homepage = readFileSync(new URL("../../src/app/page.js", import.meta.url), "utf8");
+  const deferredWidgets = readFileSync(new URL("../../src/components/DeferredHomepageWidgets.jsx", import.meta.url), "utf8");
+
+  assert.match(homepage, /DeferredServiceFinder/u);
+  assert.match(homepage, /DeferredRequestForm/u);
+  assert.doesNotMatch(homepage, /import ServiceFinder|import RequestForm/u);
+  assert.match(deferredWidgets, /"use client"/u);
+  assert.match(deferredWidgets, /dynamic\(\(\) => import\("\.\/ServiceFinder"\), \{ ssr: false \}\)/u);
+  assert.match(deferredWidgets, /dynamic\(\(\) => import\("\.\/RequestForm"\), \{ ssr: false \}\)/u);
+  assert.match(deferredWidgets, /IntersectionObserver/u);
+  assert.match(deferredWidgets, /rootMargin="350px 0px"/u);
+  assert.match(deferredWidgets, /rootMargin="900px 0px"/u);
+});
