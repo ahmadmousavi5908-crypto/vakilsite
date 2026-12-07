@@ -180,7 +180,7 @@ export default async function Home() {
                   width={720}
                   height={720}
                   fetchPriority="high"
-                  decoding="sync"
+                  decoding="async"
                   className="lawyer-photo-image"
                   style={{ objectFit: "cover", objectPosition: "center 25%" }}
                 />
