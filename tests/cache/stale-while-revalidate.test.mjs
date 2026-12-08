@@ -32,6 +32,7 @@ test("serves stale data immediately while refreshing in the background", async (
   assert.equal(await getValue(), "old");
   currentTime = 101;
   assert.equal(await getValue(), "old");
+  await Promise.resolve();
   assert.equal(calls, 2);
 
   resolveRefresh("new");
