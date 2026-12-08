@@ -49,6 +49,10 @@ const nextConfig = {
       { source: "/admin/:path*", headers: [privateNoStore] },
       { source: "/api/:path*", headers: [privateNoStore] },
       {
+        source: "/api/social-links",
+        headers: [{ key: "Cache-Control", value: "public, max-age=30, stale-while-revalidate=300" }],
+      },
+      {
         source: "/:path*",
         headers: securityHeaders,
       },
