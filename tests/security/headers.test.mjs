@@ -21,6 +21,8 @@ test("Next.js responses include baseline security headers", async () => {
   const navigatorRule = rules.find((rule) => rule.source === "/legal-navigator");
   assert.equal(adminRule?.headers.find((header) => header.key === "Cache-Control")?.value, "private, no-store");
   assert.equal(apiRule?.headers.find((header) => header.key === "Cache-Control")?.value, "private, no-store");
+  const publicSocialRule = rules.find((rule) => rule.source === "/api/social-links");
+  assert.equal(publicSocialRule?.headers.find((header) => header.key === "Cache-Control")?.value, "public, max-age=30, stale-while-revalidate=300");
   assert.equal(navigatorRule?.headers.find((header) => header.key === "Cache-Control")?.value, "public, max-age=0, stale-while-revalidate=300");
 });
 
@@ -31,5 +33,6 @@ test("static Cloudflare assets include the same security baseline", async () => 
   assert.match(globalRule[1], /Strict-Transport-Security: max-age=31536000/);
   assert.match(globalRule[1], /Permissions-Policy: camera=\(\), microphone=\(\), geolocation=\(\), payment=\(\), usb=\(\)/);
   assert.match(globalRule[1], /X-Content-Type-Options: nosniff/);
-  assert.match(headersFile, /\/legal-navigator\n  Cache-Control: public,max-age=0,s-maxage=60,stale-while-revalidate=300/);
+  assert.match(headersFile, /\/legal-navigator\n  Cache-Control: public,max-age=0,stale-while-revalidate=300/);
+  assert.match(headersFile, /\/images\/lawyer\.jpg\n  Cache-Control: public,max-age=86400,stale-while-revalidate=86400/);
 });
