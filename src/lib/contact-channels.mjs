@@ -1,3 +1,5 @@
+import { formatIranianPhoneLabel, PUBLIC_OFFICE_PHONE_FALLBACKS } from "./public-phone-label.mjs";
+
 const DIGIT_MAP = Object.freeze({ "۰":"0", "۱":"1", "۲":"2", "۳":"3", "۴":"4", "۵":"5", "۶":"6", "۷":"7", "۸":"8", "۹":"9", "٠":"0", "١":"1", "٢":"2", "٣":"3", "٤":"4", "٥":"5", "٦":"6", "٧":"7", "٨":"8", "٩":"9" });
 
 export function normalizeIranianWhatsAppNumber(value) {
@@ -33,6 +35,45 @@ function safeProfileUrl(platform, value) {
     if (url.protocol !== "https:" || url.hostname.toLowerCase() !== host || url.username || url.password || url.search || url.hash || !/^\/[A-Za-z0-9._-]{3,64}\/?$/.test(url.pathname)) return null;
     return url.toString();
   } catch { return null; }
+}
+
+export function buildFallbackPublicContactChannels() {
+  const phones = PUBLIC_OFFICE_PHONE_FALLBACKS
+    .map((phone, index) => {
+      const url = normalizeIranianPhoneLink(phone);
+      if (!url) return null;
+      const label = formatIranianPhoneLabel(phone);
+      return {
+        platform: "phone",
+        label: (index === 0 ? "تماس با دفتر: " : "شماره تماس دوم: ") + (label || "تماس با دفتر"),
+        url,
+      };
+    })
+    .filter(Boolean);
+  const whatsappNumber = normalizeIranianWhatsAppNumber(PUBLIC_OFFICE_PHONE_FALLBACKS[0]);
+  if (whatsappNumber) {
+    phones.push({ platform: "whatsapp", label: "واتساپ دفتر", url: "https://wa.me/" + whatsappNumber });
+  }
+  return phones;
+}
+
+export function mergePublicContactChannels(channels = [], links = []) {
+  const current = Array.isArray(channels) ? channels : [];
+  const managedLinks = Array.isArray(links) ? links : [];
+  const currentPlatforms = new Set(current.map((item) => item?.platform).filter(Boolean));
+  const hasManagedPhone = currentPlatforms.has("phone") || managedLinks.some((item) =>
+    item?.platform === "phone"
+    && item?.link_type !== "social"
+    && normalizeIranianPhoneLink(item?.url),
+  );
+  const fallbacks = buildFallbackPublicContactChannels()
+    .filter((item) => {
+      if (item.platform === "phone" || item.platform === "whatsapp") {
+        return !hasManagedPhone && !currentPlatforms.has(item.platform);
+      }
+      return !currentPlatforms.has(item.platform);
+    });
+  return [...current, ...fallbacks];
 }
 
 export function buildPublicContactChannels({ phone, links = [] } = {}) {

@@ -241,7 +241,8 @@ test("keeps the homepage render independent from the full MAVIS article-catalog 
   assert.match(homepage, /const articles = staticArticles;/u);
   assert.match(homepage, /articles\.slice\(0, 4\)\.map/u);
   assert.doesNotMatch(homepage, /getOfficeLocationForStructuredData\(\)/u);
-  assert.match(homepage, /<Suspense fallback=\{null\}><HomepageOfficeDetails \/><\/Suspense>/u);
+  assert.match(homepage, /<Suspense fallback=\{<OfficeLocationPublic initialLocation=/u);
+  assert.match(homepage, /city: "اهواز", province: "خوزستان"/u);
   assert.match(articlesPage, /getPublicArticleCatalog|getMavisPublishedArticles/u);
 });
 
@@ -260,7 +261,7 @@ test("defers noncritical homepage widgets until the visitor approaches them", ()
   assert.match(deferredWidgets, /loadComponent\(\)/u);
   assert.match(deferredWidgets, /IntersectionObserver/u);
   assert.match(deferredWidgets, /rootMargin="250px 0px"/u);
-  assert.match(deferredWidgets, /rootMargin="400px 0px"/u);
+  assert.match(deferredWidgets, /rootMargin="1200px 0px"/u);
 });
 
 

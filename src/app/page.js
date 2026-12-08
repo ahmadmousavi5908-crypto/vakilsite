@@ -12,6 +12,7 @@ import SocialLinksPublic from "../components/SocialLinksPublic";
 import LegalIcon from "../components/LegalIcon";
 import CitySelector from "../components/CitySelector";
 import MavisAvatarDock from "../components/mavis/MavisAvatarDock";
+import OfficeLocationPublic from "../components/OfficeLocationPublic";
 import { getSiteUrl } from "../lib/site-url.mjs";
 import { ATTORNEY_OFFICIAL_SOCIAL_PROFILE_URL, buildFaqPageSchema, buildSchemaGraph } from "../lib/seo/structured-content-schema.mjs";
 
@@ -180,7 +181,7 @@ export default async function Home() {
                   width={720}
                   height={720}
                   fetchPriority="high"
-                  decoding="sync"
+                  decoding="async"
                   className="lawyer-photo-image"
                   style={{ objectFit: "cover", objectPosition: "center 25%" }}
                 />
@@ -357,7 +358,7 @@ export default async function Home() {
           <section className="footer-contact-block" aria-label="راه‌های ارتباطی">
             <h2>ارتباط با دفتر</h2>
             <SocialLinksPublic compact />
-            <Suspense fallback={null}><HomepageOfficeDetails /></Suspense>
+            <Suspense fallback={<OfficeLocationPublic initialLocation={{ city: "اهواز", province: "خوزستان" }} />}><HomepageOfficeDetails /></Suspense>
           </section>
           <nav className="footer-navigation" aria-label="پیوندهای اصلی">
             <h2>دسترسی سریع</h2>

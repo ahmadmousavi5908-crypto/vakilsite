@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { buildPublicDockContactItems } from "../lib/contact-channels.mjs";
+import { buildPublicDockContactItems, buildFallbackPublicContactChannels, mergePublicContactChannels } from "../lib/contact-channels.mjs";
 import { loadPublicSocialLinks } from "../lib/public-social-links-client.mjs";
 
 const initials = {
@@ -113,27 +113,25 @@ const panelStyle = {
 export default function SocialContactDock() {
   const [open, setOpen] = useState(false);
   const [links, setLinks] = useState([]);
-  const [channels, setChannels] = useState([]);
+  const [channels, setChannels] = useState(buildFallbackPublicContactChannels);
   const rootRef = useRef(null);
 
-  const hasRequestedLinksRef = useRef(false);
-  const [linksLoading, setLinksLoading] = useState(false);
+  const [linksLoading, setLinksLoading] = useState(true);
 
   useEffect(() => {
-    if (!open || hasRequestedLinksRef.current) return;
-
-    hasRequestedLinksRef.current = true;
-    setLinksLoading(true);
+    let active = true;
     loadPublicSocialLinks()
       .then((data) => {
-        if (Array.isArray(data.links)) setLinks(data.links);
-        if (Array.isArray(data.channels)) setChannels(data.channels);
+        if (!active) return;
+        setLinks(Array.isArray(data.links) ? data.links : []);
+        setChannels(mergePublicContactChannels(data.channels, data.links));
       })
-      .catch(() => {
-        hasRequestedLinksRef.current = false;
-      })
-      .finally(() => setLinksLoading(false));
-  }, [open]);
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLinksLoading(false);
+      });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     const onPointer = (event) => {
@@ -191,9 +189,7 @@ export default function SocialContactDock() {
           </div>
           <div style={{ display: "grid", gap: 8, paddingTop: 12 }}>
             <strong style={{ fontSize: 13 }}>راه‌های تماس</strong>
-            {linksLoading
-              ? <p style={{ margin: 0, color: "#657487", fontSize: 12 }}>در حال دریافت راه‌های تماس…</p>
-              : <div style={{ display: "grid", gap: 8 }}>{renderItems(contactItems)}</div>}
+            <div style={{ display: "grid", gap: 8 }}>{renderItems(contactItems)}</div>
           </div>
           <div style={{ display: "grid", gap: 8, paddingTop: 14 }}>
             <strong style={{ fontSize: 13 }}>شبکه‌های اجتماعی</strong>

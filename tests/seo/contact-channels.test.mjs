@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildPublicContactChannels, buildPublicDockContactItems, normalizeIranianWhatsAppNumber } from "../../src/lib/contact-channels.mjs";
+import { buildPublicContactChannels, buildPublicDockContactItems, buildFallbackPublicContactChannels, mergePublicContactChannels, normalizeIranianWhatsAppNumber } from "../../src/lib/contact-channels.mjs";
 
 test("normalizes the office phone number from admin settings for WhatsApp click-to-chat", () => {
   assert.equal(normalizeIranianWhatsAppNumber("0916 916 5902"), "989169165902");
@@ -88,6 +88,39 @@ test("keeps multiple configured office phone numbers while deduplicating the pri
   ]);
 });
 
+
+
+test("provides immediate fallback phone and WhatsApp links before public settings load", () => {
+  const channels = buildFallbackPublicContactChannels();
+  assert.deepEqual(channels.map((item) => item.platform), ["phone", "phone", "whatsapp"]);
+  assert.equal(channels[0].url, "tel:+989169165902");
+  assert.equal(channels[1].url, "tel:+989388322230");
+  assert.equal(channels[2].url, "https://wa.me/989169165902");
+});
+
+test("prefers admin-managed phone and messenger settings over fallback links", () => {
+  const configured = buildPublicContactChannels({
+    phone: "09388322230",
+    links: [{ platform: "bale", link_type: "contact", is_active: true, label: "بله دفتر", url: "https://ble.ir/vakilahmadmousavi" }],
+  });
+  const merged = mergePublicContactChannels(configured);
+  assert.deepEqual(merged.map((item) => item.platform), ["phone", "whatsapp", "bale"]);
+  assert.equal(merged[0].url, "tel:+989388322230");
+  assert.equal(merged[1].url, "https://wa.me/989388322230");
+  assert.equal(merged[2].url, "https://ble.ir/vakilahmadmousavi");
+});
+
+test("does not show stale fallback numbers when the admin phone is stored as a contact link", () => {
+  const merged = mergePublicContactChannels([], [
+    { platform: "phone", link_type: "contact", url: "tel:09388322230", label: "تماس دفتر" },
+  ]);
+  assert.deepEqual(merged, []);
+  const items = buildPublicDockContactItems({
+    links: [{ platform: "phone", link_type: "contact", url: "tel:09388322230", label: "تماس دفتر" }],
+    channels: merged,
+  });
+  assert.deepEqual(items.map((item) => item.url), ["tel:+989388322230"]);
+});
 
 test("normalizes raw Persian and Latin phone numbers entered in the admin contact manager", async () => {
   const { normalizeIranianPhoneLink } = await import("../../src/lib/contact-channels.mjs");

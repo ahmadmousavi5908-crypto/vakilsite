@@ -87,7 +87,7 @@ export function DeferredRequestForm({ services }) {
     <DeferredWidget
       loadComponent={loadRequestForm}
       componentProps={{ services }}
-      rootMargin="400px 0px"
+      rootMargin="1200px 0px"
       minHeight="540px"
     />
   );
