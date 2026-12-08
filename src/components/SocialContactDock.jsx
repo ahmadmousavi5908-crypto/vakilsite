@@ -123,7 +123,6 @@ export default function SocialContactDock() {
     if (!open || loadedLinksRef.current) return undefined;
 
     let active = true;
-    setLinksLoading(true);
     loadPublicSocialLinks()
       .then((data) => {
         if (!active) return;
@@ -155,7 +154,10 @@ export default function SocialContactDock() {
   }, []);
 
   function toggleOpen() {
-    if (!open) window.dispatchEvent(new CustomEvent("vakilsite:dock-open", { detail: "contact" }));
+    if (!open) {
+      window.dispatchEvent(new CustomEvent("vakilsite:dock-open", { detail: "contact" }));
+      if (!loadedLinksRef.current) setLinksLoading(true);
+    }
     setOpen(!open);
   }
 
