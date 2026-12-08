@@ -115,6 +115,11 @@ test("does not show stale fallback numbers when the admin phone is stored as a c
     { platform: "phone", link_type: "contact", url: "tel:09388322230", label: "تماس دفتر" },
   ]);
   assert.deepEqual(merged, []);
+  const items = buildPublicDockContactItems({
+    links: [{ platform: "phone", link_type: "contact", url: "tel:09388322230", label: "تماس دفتر" }],
+    channels: merged,
+  });
+  assert.deepEqual(items.map((item) => item.url), ["tel:+989388322230"]);
 });
 
 test("normalizes raw Persian and Latin phone numbers entered in the admin contact manager", async () => {
