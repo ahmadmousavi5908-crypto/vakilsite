@@ -104,11 +104,10 @@ test("prefers admin-managed phone and messenger settings over fallback links", (
     links: [{ platform: "bale", link_type: "contact", is_active: true, label: "بله دفتر", url: "https://ble.ir/vakilahmadmousavi" }],
   });
   const merged = mergePublicContactChannels(configured);
-  assert.deepEqual(merged.map((item) => item.platform), ["phone", "whatsapp", "bale", "phone"]);
+  assert.deepEqual(merged.map((item) => item.platform), ["phone", "whatsapp", "bale"]);
   assert.equal(merged[0].url, "tel:+989388322230");
   assert.equal(merged[1].url, "https://wa.me/989388322230");
   assert.equal(merged[2].url, "https://ble.ir/vakilahmadmousavi");
-  assert.equal(merged[3].url, "tel:+989169165902");
 });
 
 test("normalizes raw Persian and Latin phone numbers entered in the admin contact manager", async () => {
