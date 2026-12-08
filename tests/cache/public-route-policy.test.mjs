@@ -190,6 +190,7 @@ test("warms the Cloudflare cache over one persistent curl connection", () => {
   assert.notEqual(smokeEnd, -1, "edge cache smoke function must end before www checks");
   const cacheFunction = workflow.slice(smokeStart, smokeEnd);
   assert.ok(cacheFunction.includes('--dump-header "$headers_file"'));
+  assert.ok(cacheFunction.includes("--retry 2 --retry-connrefused --retry-delay 2 --retry-max-time 75"));
   assert.equal(cacheFunction.split('"$base$path"').length - 1, 3);
   assert.ok(cacheFunction.includes("mapfile -t metrics"));
   assert.ok(cacheFunction.includes("END { print value }"));
