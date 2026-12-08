@@ -461,6 +461,16 @@ jobs:
                 return 1
               fi
             fi
+            if [[ "$path" == /fonts/* ]]; then
+              if [[ "$content_type" != "font/woff2" && "$content_type" != "application/font-woff2" ]]; then
+                echo "Vazirmatn asset must be served as WOFF2: content-type=${content_type:-missing}"
+                return 1
+              fi
+              if [[ "$cache_control" != *"max-age=86400"* || "$cache_control" != *"s-maxage=604800"* ]]; then
+                echo "Vazirmatn browser/edge cache policy mismatch: cache-control=${cache_control:-missing}"
+                return 1
+              fi
+            fi
 
             echo "Edge cache request $path cold_ttfb_seconds=${metrics[0]#* } warm_ttfb_seconds=${metrics[2]#* } status=$status cache=${cache_status:-missing} colo=${colo:-unknown} cf_ray=${ray:-missing} vary=${vary:-none} set_cookie=$has_set_cookie"
             if [[ "$cache_status" != "hit" && "$cache_status" != "updating" && "$cache_status" != "revalidated" ]]; then
@@ -527,6 +537,7 @@ jobs:
           verify_edge_hit "/legal-library/catalog"
           verify_edge_hit "/_next/image?url=%2Fimages%2Flawyer.jpg&w=640&q=75"
           verify_edge_hit "/api/social-links"
+          verify_edge_hit "/fonts/Vazirmatn-variable.woff2"
 
           verify_www_no_store "/?utm_source=gateway-cache-smoke" "https://vakilahmadmousavi.ir/?utm_source=gateway-cache-smoke"
           verify_www_no_store "/articles?utm_source=gateway-cache-smoke" "https://vakilahmadmousavi.ir/articles?utm_source=gateway-cache-smoke"
