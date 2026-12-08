@@ -115,6 +115,7 @@ export default function SocialContactDock() {
   const [links, setLinks] = useState([]);
   const [channels, setChannels] = useState(buildFallbackPublicContactChannels);
   const rootRef = useRef(null);
+  const loadedLinksRef = useRef(false);
 
   const [linksLoading, setLinksLoading] = useState(true);
 
