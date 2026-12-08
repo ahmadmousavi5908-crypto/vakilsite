@@ -119,19 +119,23 @@ export default function SocialContactDock() {
   const [linksLoading, setLinksLoading] = useState(true);
 
   useEffect(() => {
+    if (!open || loadedLinksRef.current) return undefined;
+
     let active = true;
+    setLinksLoading(true);
     loadPublicSocialLinks()
       .then((data) => {
         if (!active) return;
         setLinks(Array.isArray(data.links) ? data.links : []);
         setChannels(mergePublicContactChannels(data.channels, data.links));
+        loadedLinksRef.current = true;
       })
       .catch(() => {})
       .finally(() => {
         if (active) setLinksLoading(false);
       });
     return () => { active = false; };
-  }, []);
+  }, [open]);
 
   useEffect(() => {
     const onPointer = (event) => {
