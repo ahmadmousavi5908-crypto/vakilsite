@@ -27,7 +27,14 @@ export default function AttorneyProfileDockController({ children }) {
         syncLabel();
       }
     };
-    const closeAfterNavigation = (event) => {\n      if (!(event.target instanceof Element)) return;\n      if (event.target.closest("#attorney-profile-dock-root a")) {\n        root.removeAttribute("open");\n        syncLabel();\n      }\n    };\n    const closeOnEscape = (event) => {
+    const closeAfterNavigation = (event) => {
+      if (!(event.target instanceof Element)) return;
+      if (event.target.closest("#attorney-profile-dock-root a")) {
+        root.removeAttribute("open");
+        syncLabel();
+      }
+    };
+    const closeOnEscape = (event) => {
       if (event.key === "Escape") {
         root.removeAttribute("open");
         syncLabel();
@@ -42,14 +49,16 @@ export default function AttorneyProfileDockController({ children }) {
 
     root.addEventListener("toggle", handleToggle);
     document.addEventListener("pointerdown", closeOnOutside);
-    document.addEventListener("keydown", closeOnEscape);\n    document.addEventListener("click", closeAfterNavigation);
+    document.addEventListener("keydown", closeOnEscape);
+    document.addEventListener("click", closeAfterNavigation);
     window.addEventListener("vakilsite:dock-open", closeOnOtherDock);
     syncLabel();
 
     return () => {
       root.removeEventListener("toggle", handleToggle);
       document.removeEventListener("pointerdown", closeOnOutside);
-      document.removeEventListener("keydown", closeOnEscape);\n      document.removeEventListener("click", closeAfterNavigation);
+      document.removeEventListener("keydown", closeOnEscape);
+      document.removeEventListener("click", closeAfterNavigation);
       window.removeEventListener("vakilsite:dock-open", closeOnOtherDock);
     };
   }, []);
