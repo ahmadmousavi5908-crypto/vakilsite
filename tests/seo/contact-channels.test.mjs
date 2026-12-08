@@ -110,6 +110,13 @@ test("prefers admin-managed phone and messenger settings over fallback links", (
   assert.equal(merged[2].url, "https://ble.ir/vakilahmadmousavi");
 });
 
+test("does not show stale fallback numbers when the admin phone is stored as a contact link", () => {
+  const merged = mergePublicContactChannels([], [
+    { platform: "phone", link_type: "contact", url: "tel:09388322230", label: "تماس دفتر" },
+  ]);
+  assert.deepEqual(merged, []);
+});
+
 test("normalizes raw Persian and Latin phone numbers entered in the admin contact manager", async () => {
   const { normalizeIranianPhoneLink } = await import("../../src/lib/contact-channels.mjs");
   assert.equal(normalizeIranianPhoneLink("09169165902"), "tel:+989169165902");
