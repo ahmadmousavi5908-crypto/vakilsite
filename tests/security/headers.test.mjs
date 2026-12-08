@@ -21,7 +21,7 @@ test("Next.js responses include baseline security headers", async () => {
   const navigatorRule = rules.find((rule) => rule.source === "/legal-navigator");
   assert.equal(adminRule?.headers.find((header) => header.key === "Cache-Control")?.value, "private, no-store");
   assert.equal(apiRule?.headers.find((header) => header.key === "Cache-Control")?.value, "private, no-store");
-  assert.equal(navigatorRule?.headers.find((header) => header.key === "Cache-Control")?.value, "public, max-age=0, s-maxage=300, stale-while-revalidate=300");
+  assert.equal(navigatorRule?.headers.find((header) => header.key === "Cache-Control")?.value, "public, max-age=0, stale-while-revalidate=300");
 });
 
 test("static Cloudflare assets include the same security baseline", async () => {
