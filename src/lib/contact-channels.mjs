@@ -61,7 +61,8 @@ export function mergePublicContactChannels(channels = []) {
   const current = Array.isArray(channels) ? channels : [];
   const currentPlatforms = new Set(current.map((item) => item?.platform).filter(Boolean));
   const fallbacks = buildFallbackPublicContactChannels()
-    .filter((item) => !currentPlatforms.has(item.platform));
+    .filter((item) => !currentPlatforms.has(item.platform)
+      && !(item.platform === "whatsapp" && currentPlatforms.has("phone")));
   return [...current, ...fallbacks];
 }
 
