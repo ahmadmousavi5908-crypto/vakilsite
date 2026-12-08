@@ -124,7 +124,7 @@ export default function SocialContactDock() {
       .then((data) => {
         if (!active) return;
         setLinks(Array.isArray(data.links) ? data.links : []);
-        setChannels(mergePublicContactChannels(data.channels));
+        setChannels(mergePublicContactChannels(data.channels, data.links));
       })
       .catch(() => {})
       .finally(() => {
