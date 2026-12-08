@@ -11,6 +11,8 @@ test("public server data loaders use a stateless Supabase client", () => {
   const officeApi = read("../../src/app/api/office-location/route.js");
   const homepage = read("../../src/app/page.js");
   const homepageOfficeData = read("../../src/components/HomepageOfficeData.jsx");
+  const socialLinksApi = read("../../src/app/api/social-links/route.js");
+  const socialLinksClient = read("../../src/lib/public-social-links-client.mjs");
 
   assert.ok(client.includes('from "@supabase/supabase-js"'));
   assert.ok(client.includes("autoRefreshToken: false"));
@@ -39,6 +41,12 @@ test("public server data loaders use a stateless Supabase client", () => {
   assert.ok(homepageOfficeData.includes("await getCachedOfficeLocation()"));
   assert.ok(homepageOfficeData.includes("initialLocation={displayLocation}"));
   assert.ok(homepageOfficeData.includes("is_location_public: normalizedLocation.is_location_public"));
+
+  assert.ok(socialLinksApi.includes("createPublicClient()"));
+  assert.ok(socialLinksApi.includes("createStaleWhileRevalidateLoader"));
+  assert.ok(!socialLinksApi.includes("supabase/server"));
+  assert.ok(socialLinksClient.includes('fetcher("/api/social-links")'));
+  assert.ok(!socialLinksClient.includes('cache: "no-store"'));
 
   assert.ok(editorial.includes("createPublicClient()"));
   assert.ok(editorial.includes("get_mavis_published_articles"));
