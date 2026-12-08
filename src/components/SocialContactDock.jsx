@@ -115,23 +115,27 @@ export default function SocialContactDock() {
   const [links, setLinks] = useState([]);
   const [channels, setChannels] = useState(buildFallbackPublicContactChannels);
   const rootRef = useRef(null);
+  const loadedLinksRef = useRef(false);
 
   const [linksLoading, setLinksLoading] = useState(true);
 
   useEffect(() => {
+    if (!open || loadedLinksRef.current) return undefined;
+
     let active = true;
     loadPublicSocialLinks()
       .then((data) => {
         if (!active) return;
         setLinks(Array.isArray(data.links) ? data.links : []);
         setChannels(mergePublicContactChannels(data.channels, data.links));
+        loadedLinksRef.current = true;
       })
       .catch(() => {})
       .finally(() => {
         if (active) setLinksLoading(false);
       });
     return () => { active = false; };
-  }, []);
+  }, [open]);
 
   useEffect(() => {
     const onPointer = (event) => {
@@ -150,7 +154,10 @@ export default function SocialContactDock() {
   }, []);
 
   function toggleOpen() {
-    if (!open) window.dispatchEvent(new CustomEvent("vakilsite:dock-open", { detail: "contact" }));
+    if (!open) {
+      window.dispatchEvent(new CustomEvent("vakilsite:dock-open", { detail: "contact" }));
+      if (!loadedLinksRef.current) setLinksLoading(true);
+    }
     setOpen(!open);
   }
 
