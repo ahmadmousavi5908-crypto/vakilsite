@@ -38,6 +38,22 @@ function hasUnknownOrPrivateCookies(request) {
   });
 }
 
+export function isCacheablePublicApi(request) {
+  if (!request || request.method !== "GET" || !request.headers) return false;
+  if (hasUnknownOrPrivateCookies(request) || request.headers.has("Authorization")) return false;
+
+  if (
+    request.headers.get("RSC") === "1" ||
+    request.headers.has("Next-Router-Prefetch") ||
+    request.headers.has("Next-Router-Segment-Prefetch")
+  ) {
+    return false;
+  }
+
+  const url = new URL(request.url);
+  return url.pathname === "/api/social-links" && url.search === "";
+}
+
 export function isCacheablePublicPage(request) {
   if (!request || request.method !== "GET" || !request.headers) return false;
   if (hasUnknownOrPrivateCookies(request) || request.headers.has("Authorization")) return false;

@@ -1,6 +1,6 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
 import { default as handler } from "./.open-next/worker.js";
-import { isCacheableMavisAsset, isCacheablePublicImage, isCacheablePublicPage } from "./src/lib/cache/public-route-policy.mjs";
+import { isCacheableMavisAsset, isCacheablePublicApi, isCacheablePublicImage, isCacheablePublicPage } from "./src/lib/cache/public-route-policy.mjs";
 import { withPublicImageCacheHeaders } from "./src/lib/cache/optimized-image-headers.mjs";
 
 const CANONICAL_HOST = "vakilahmadmousavi.ir";
@@ -97,6 +97,12 @@ export default {
           cacheControl: "public, max-age=3600, s-maxage=604800, stale-while-revalidate=86400",
         },
       });
+    }
+
+    if (isCacheablePublicApi(request)) {
+      // The route's own public max-age and stale-while-revalidate headers control
+      // successful responses; no-store fallbacks remain uncached automatically.
+      return app.fetch(request);
     }
 
     if (isCacheablePublicPage(request)) {

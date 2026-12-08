@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { isCacheableMavisAsset, isCacheablePublicImage, isCacheablePublicPage } from "../../src/lib/cache/public-route-policy.mjs";
+import { isCacheableMavisAsset, isCacheablePublicApi, isCacheablePublicImage, isCacheablePublicPage } from "../../src/lib/cache/public-route-policy.mjs";
 
 const publicPaths = [
   "/",
@@ -54,6 +54,28 @@ test("keeps dynamic, private, API and unknown routes out of the public cache", (
   ]) {
     assert.equal(isCacheablePublicPage(createRequest(path)), false, path);
   }
+});
+
+test("allows only the public social-links GET endpoint into the edge cache", () => {
+  assert.equal(isCacheablePublicApi(createRequest("/api/social-links")), true);
+  assert.equal(isCacheablePublicApi(createRequest("/api/social-links?utm_source=test")), false);
+
+  for (const path of ["/api/social-links/", "/api/office-location", "/api/mavis/ask", "/admin"]) {
+    assert.equal(isCacheablePublicApi(createRequest(path)), false, path);
+  }
+
+  assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { method: "HEAD" })), false);
+  assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { method: "POST" })), false);
+  assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { Authorization: "Bearer token" } })), false);
+  assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { Cookie: "session=private" } })), false);
+  assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { Cookie: "sb-jroflcmiczfwtmiaxmpd-auth-token=private" } })), false);
+  assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { RSC: "1" } })), false);
+  assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { "Next-Router-Prefetch": "1" } })), false);
+  assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { "Next-Router-Segment-Prefetch": "1" } })), false);
+  assert.equal(
+    isCacheablePublicApi(createRequest("/api/social-links", { headers: { Cookie: "_ga=analytics; _gid=analytics" } })),
+    true,
+  );
 });
 
 test("allows known analytics cookies but bypasses session and unknown cookies on public HTML", () => {
@@ -122,6 +144,16 @@ test("caches public image assets despite analytics cookies but bypasses credenti
   assert.equal(isCacheablePublicImage(createRequest(path, { method: "POST" })), false);
 });
 
+test("routes only the public contact API through its response-controlled edge cache", () => {
+  const worker = readFileSync(new URL("../../custom-worker.js", import.meta.url), "utf8");
+  const apiBranch = worker.indexOf("if (isCacheablePublicApi(request))");
+  const pageBranch = worker.indexOf("if (isCacheablePublicPage(request))");
+  assert.notEqual(apiBranch, -1);
+  assert.ok(apiBranch < pageBranch, "public API branch must run before the default no-store path");
+  assert.match(worker.slice(apiBranch, pageBranch), /return app\.fetch\(request\);/);
+  assert.ok(!worker.slice(apiBranch, pageBranch).includes("cacheControl"));
+});
+
 test("uses a bounded shared cache for public HTML while preserving the browser TTL", () => {
   const worker = readFileSync(new URL("../../custom-worker.js", import.meta.url), "utf8");
   assert.ok(worker.includes('cacheControl: "public, max-age=300, stale-while-revalidate=300"'));
@@ -168,7 +200,7 @@ test("keeps all public cache smoke invocations inside the deployment run block",
   assert.notEqual(start, -1, "cache smoke section must exist");
   assert.notEqual(end, -1, "www smoke checks must follow the public route checks");
   const calls = workflow.slice(start, end).split("\n").filter((line) => line.includes("verify_edge_hit "));
-  assert.equal(calls.length, 26);
+  assert.equal(calls.length, 27);
   for (const line of calls) {
     assert.match(line, /^ {10}verify_edge_hit /);
   }
