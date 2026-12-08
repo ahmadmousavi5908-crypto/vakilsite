@@ -197,7 +197,7 @@ export default function SocialContactDock() {
               ? <p style={{ margin: 0, color: "#657487", fontSize: 12 }}>در حال دریافت پیوندها…</p>
               : socialItems.length > 0
                 ? <div style={{ display: "grid", gap: 8 }}>{renderItems(socialItems)}</div>
-                : <p style={{ margin: 0, color: "#657487", fontSize: 12 }}>{linksLoading ? "در حال دریافت پیوندها…" : "پیوند شبکه‌های اجتماعی هنوز در پنل مدیریت ثبت نشده است."}</p>}
+                : <p style={{ margin: 0, color: "#657487", fontSize: 12 }}>"پیوند شبکه‌های اجتماعی هنوز در پنل مدیریت ثبت نشده است."</p>}
           </div>
         </section>
       )}
