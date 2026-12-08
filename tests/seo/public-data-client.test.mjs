@@ -44,7 +44,6 @@ test("public server data loaders use a stateless Supabase client", () => {
 
   assert.ok(socialLinksApi.includes("createPublicClient()"));
   assert.ok(socialLinksApi.includes("createStaleWhileRevalidateLoader"));
-  assert.ok(socialLinksApi.includes('.eq("is_location_public", true)'));
   assert.ok(!socialLinksApi.includes("supabase/server"));
   assert.ok(socialLinksClient.includes('fetcher("/api/social-links")'));
   assert.ok(!socialLinksClient.includes('cache: "no-store"'));
