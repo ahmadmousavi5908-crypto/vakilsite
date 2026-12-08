@@ -160,6 +160,14 @@ test("uses a bounded shared cache for public HTML while preserving the browser T
   assert.ok(!worker.includes("s-maxage=300, stale-while-revalidate=300"));
 });
 
+test("gives the stable public Vazirmatn font a bounded browser and edge cache lifetime", () => {
+  const headers = readFileSync(new URL("../../public/_headers", import.meta.url), "utf8");
+  const fontRule = headers.split("/fonts/*")[1] || "";
+  assert.match(fontRule, /Cache-Control: public,max-age=86400/);
+  assert.match(fontRule, /CDN-Cache-Control: public,max-age=604800,stale-while-revalidate=86400/);
+  assert.ok(!fontRule.includes("immutable"), "the unversioned font URL must remain updateable");
+});
+
 test("routes public image variants through a long-lived, content-negotiated edge cache", () => {
   const worker = readFileSync(new URL("../../custom-worker.js", import.meta.url), "utf8");
   const cacheHeaders = readFileSync(new URL("../../src/lib/cache/optimized-image-headers.mjs", import.meta.url), "utf8");
@@ -200,7 +208,7 @@ test("keeps all public cache smoke invocations inside the deployment run block",
   assert.notEqual(start, -1, "cache smoke section must exist");
   assert.notEqual(end, -1, "www smoke checks must follow the public route checks");
   const calls = workflow.slice(start, end).split("\n").filter((line) => line.includes("verify_edge_hit "));
-  assert.equal(calls.length, 27);
+  assert.equal(calls.length, 28);
   for (const line of calls) {
     assert.match(line, /^ {10}verify_edge_hit /);
   }
