@@ -11,6 +11,8 @@ on:
       - "src/app/page.js"
       - "src/app/layout.js"
       - "src/components/DeferredHomepageWidgets.jsx"
+      - "src/components/GlobalMobileMenu.jsx"
+      - "src/components/GlobalMobileMenuController.jsx"
       - "src/app/globals.css"
       - "src/components/RequestForm.jsx"
       - "src/components/ServiceFinder.jsx"
