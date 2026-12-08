@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { formatIranianPhoneLabel } from "../lib/public-phone-label.mjs";
-import { buildPublicDockContactItems } from "../lib/contact-channels.mjs";
+import { buildPublicDockContactItems, buildFallbackPublicContactChannels, mergePublicContactChannels } from "../lib/contact-channels.mjs";
 import { loadPublicSocialLinks } from "../lib/public-social-links-client.mjs";
 
 const marks = {
@@ -41,7 +41,7 @@ function LinkCard({ item, compact = false }) {
 
 export default function SocialLinksPublic({ compact = false }) {
   const [links, setLinks] = useState([]);
-  const [channels, setChannels] = useState([]);
+  const [channels, setChannels] = useState(buildFallbackPublicContactChannels);
 
   useEffect(() => {
     let active = true;
@@ -49,13 +49,13 @@ export default function SocialLinksPublic({ compact = false }) {
       .then((result) => {
         if (active) {
           setLinks(Array.isArray(result.links) ? result.links : []);
-          setChannels(Array.isArray(result.channels) ? result.channels : []);
+          setChannels(mergePublicContactChannels(result.channels));
         }
       })
       .catch(() => {
         if (active) {
           setLinks([]);
-          setChannels([]);
+          setChannels(buildFallbackPublicContactChannels());
         }
       });
     return () => { active = false; };
