@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formatIranianPhoneLabel } from "../lib/public-phone-label.mjs";
 import { buildPublicDockContactItems, buildFallbackPublicContactChannels, mergePublicContactChannels } from "../lib/contact-channels.mjs";
 import { loadPublicSocialLinks } from "../lib/public-social-links-client.mjs";
@@ -41,24 +41,46 @@ function LinkCard({ item, compact = false }) {
 
 export default function SocialLinksPublic({ compact = false }) {
   const [links, setLinks] = useState([]);
-  const [channels, setChannels] = useState(buildFallbackPublicContactChannels);
+  const [channels, setChannels] = useState(buildFallbackPublicContactChannels);\n  const rootRef = useRef(null);
 
   useEffect(() => {
     let active = true;
-    loadPublicSocialLinks()
-      .then((result) => {
-        if (active) {
-          setLinks(Array.isArray(result.links) ? result.links : []);
-          setChannels(mergePublicContactChannels(result.channels, result.links));
-        }
-      })
-      .catch(() => {
-        if (active) {
-          setLinks([]);
-          setChannels(buildFallbackPublicContactChannels());
-        }
-      });
-    return () => { active = false; };
+    const root = rootRef.current;
+    if (!root) return () => { active = false; };
+
+    const load = () => {
+      loadPublicSocialLinks()
+        .then((result) => {
+          if (active) {
+            setLinks(Array.isArray(result.links) ? result.links : []);
+            setChannels(mergePublicContactChannels(result.channels, result.links));
+          }
+        })
+        .catch(() => {
+          if (active) {
+            setLinks([]);
+            setChannels(buildFallbackPublicContactChannels());
+          }
+        });
+    };
+
+    if (typeof IntersectionObserver === "undefined") {
+      load();
+      return () => { active = false; };
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        observer.disconnect();
+        load();
+      }
+    }, { rootMargin: "300px 0px" });
+    observer.observe(root);
+
+    return () => {
+      active = false;
+      observer.disconnect();
+    };
   }, []);
 
   const completeContacts = buildPublicDockContactItems({ links, channels });
@@ -66,7 +88,7 @@ export default function SocialLinksPublic({ compact = false }) {
 
   if (compact) {
     return (
-      <div className="footer-channel-groups" aria-label="راه‌های ارتباطی و شبکه‌های اجتماعی">
+      <div ref={rootRef} className="footer-channel-groups" aria-label="راه‌های ارتباطی و شبکه‌های اجتماعی">
         <div className="footer-channel-list">
           {completeContacts.map((item, index) => (
             <LinkCard key={item.id || item.platform + index} item={item} compact />
@@ -84,7 +106,7 @@ export default function SocialLinksPublic({ compact = false }) {
   }
 
   return (
-    <div className="social-hub" aria-label="راه‌های ارتباط و شبکه‌های اجتماعی">
+    <div ref={rootRef} className="social-hub" aria-label="راه‌های ارتباط و شبکه‌های اجتماعی">
       <section className="social-hub-group" aria-labelledby="contact-channels-title">
         <div className="social-hub-heading">
           <span className="social-hub-symbol">✆</span>
