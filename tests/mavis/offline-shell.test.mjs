@@ -178,14 +178,12 @@ test("MAVIS welcome image uses responsive WebP variants and remains precached of
 test("all floating launchers use desktop-only safe insets", async () => {
   const globalCss = await readFile(new URL("../../src/app/globals.css", import.meta.url), "utf8");
   const mavisComponent = await readFile(new URL("../../src/components/mavis/MavisAvatarDock.jsx", import.meta.url), "utf8");
-  const attorney = await readFile(new URL("../../src/components/AttorneyProfileDock.jsx", import.meta.url), "utf8");
   assert.ok(globalCss.includes(".mavis-avatar-dock-root"));
   assert.ok(globalCss.includes("@media (min-width: 701px)"));
   assert.ok(globalCss.includes("left: clamp(36px, 3vw, 44px);"));
   assert.ok(mavisComponent.includes('className="mavis-avatar-dock-root"'));
   assert.ok(globalCss.includes("@media (prefers-reduced-motion: reduce)"));
-  assert.ok(attorney.includes('className="attorney-profile-dock-root"'));
-  assert.ok(attorney.includes("@media (min-width: 701px)"));
-  assert.ok(attorney.includes("left: clamp(36px, 3vw, 44px) !important;"));
+  assert.ok(globalCss.includes(".attorney-profile-dock-root"));
+  assert.match(globalCss, /@media \\(min-width: 701px\\)[\\s\\S]*?\\.attorney-profile-dock-root\\s*\\{\\s*left: clamp\\(36px, 3vw, 44px\\) !important;/);
   assert.match(contactDock, /@media \(min-width: 701px\)[\s\S]*?\.site-contact-launcher\s*\{\s*right: clamp\(24px, 2\.5vw, 36px\) !important;/);
 });
