@@ -57,12 +57,22 @@ export function buildFallbackPublicContactChannels() {
   return phones;
 }
 
-export function mergePublicContactChannels(channels = []) {
+export function mergePublicContactChannels(channels = [], links = []) {
   const current = Array.isArray(channels) ? channels : [];
+  const managedLinks = Array.isArray(links) ? links : [];
   const currentPlatforms = new Set(current.map((item) => item?.platform).filter(Boolean));
+  const hasManagedPhone = currentPlatforms.has("phone") || managedLinks.some((item) =>
+    item?.platform === "phone"
+    && item?.link_type !== "social"
+    && normalizeIranianPhoneLink(item?.url),
+  );
   const fallbacks = buildFallbackPublicContactChannels()
-    .filter((item) => !currentPlatforms.has(item.platform)
-      && !(item.platform === "whatsapp" && currentPlatforms.has("phone")));
+    .filter((item) => {
+      if (item.platform === "phone" || item.platform === "whatsapp") {
+        return !hasManagedPhone && !currentPlatforms.has(item.platform);
+      }
+      return !currentPlatforms.has(item.platform);
+    });
   return [...current, ...fallbacks];
 }
 
