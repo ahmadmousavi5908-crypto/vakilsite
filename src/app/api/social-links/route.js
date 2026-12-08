@@ -5,7 +5,7 @@ import { buildPublicContactChannels } from "../../../lib/contact-channels.mjs";
 export const dynamic = "force-dynamic";
 
 const responseHeaders = {
-  "Cache-Control": "private, no-store",
+  "Cache-Control": "public, max-age=30, stale-while-revalidate=300",
 };
 
 async function loadPublicSocialLinks() {
