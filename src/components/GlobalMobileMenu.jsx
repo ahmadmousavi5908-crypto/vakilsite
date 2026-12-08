@@ -1,7 +1,5 @@
-"use client";
-
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import GlobalMobileMenuController from "./GlobalMobileMenuController";
 
 const groups = [
   {
@@ -182,30 +180,9 @@ const arrowStyle = {
 };
 
 export default function GlobalMobileMenu() {
-  const rootRef = useRef(null);
-
-  useEffect(() => {
-    const closeOnOutside = (event) => {
-      if (rootRef.current && !rootRef.current.contains(event.target)) {
-        rootRef.current.removeAttribute("open");
-      }
-    };
-    const closeOnEscape = (event) => {
-      if (event.key === "Escape" && rootRef.current) {
-        rootRef.current.removeAttribute("open");
-      }
-    };
-
-    document.addEventListener("pointerdown", closeOnOutside);
-    document.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.removeEventListener("pointerdown", closeOnOutside);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
-  }, []);
-
   return (
-    <details ref={rootRef} id="site-mobile-menu-root" style={launcher}>
+    <GlobalMobileMenuController>
+      <details id="site-mobile-menu-root" style={launcher}>
       <summary
         aria-label="باز کردن فهرست سایت"
         title="فهرست سایت"
@@ -239,9 +216,6 @@ export default function GlobalMobileMenu() {
                 href={href}
                 key={href}
                 style={itemStyle}
-                onClick={(event) => {
-                  event.currentTarget.closest("#site-mobile-menu-root")?.removeAttribute("open");
-                }}
               >
                 <b style={numberStyle}>{String(index + 1).padStart(2, "0")}</b>
                 <span style={labelStyle}>{label}</span>
@@ -253,9 +227,6 @@ export default function GlobalMobileMenu() {
 
         <Link
           href="/#contact"
-          onClick={(event) => {
-            event.currentTarget.closest("#site-mobile-menu-root")?.removeAttribute("open");
-          }}
           className="site-mobile-menu-cta"
           style={{
             boxSizing: "border-box",
@@ -287,6 +258,7 @@ export default function GlobalMobileMenu() {
           خدمات حقوقی سید احمد موسوی · اهواز و سراسر ایران
         </footer>
       </nav>
-    </details>
+      </details>
+    </GlobalMobileMenuController>
   );
 }
