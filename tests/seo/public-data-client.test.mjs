@@ -33,7 +33,8 @@ test("public server data loaders use a stateless Supabase client", () => {
   assert.ok(officeApi.includes("getPublicOfficeLocation()"));
   assert.ok(!officeApi.includes("getOfficeLocationForStructuredData"));
   assert.ok(!homepage.includes("getOfficeLocationForStructuredData()"));
-  assert.ok(homepage.includes("<Suspense fallback={null}><HomepageOfficeDetails /></Suspense>"));
+  assert.ok(homepage.includes("<Suspense fallback={<OfficeLocationPublic initialLocation="));
+  assert.ok(homepage.includes('city: "اهواز", province: "خوزستان"'));
   assert.ok(homepageOfficeData.includes("cache(getOfficeLocationForStructuredData)"));
   assert.ok(homepageOfficeData.includes("await getCachedOfficeLocation()"));
   assert.ok(homepageOfficeData.includes("initialLocation={displayLocation}"));
