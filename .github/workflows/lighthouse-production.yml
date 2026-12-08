@@ -13,6 +13,8 @@ on:
       - "src/components/DeferredHomepageWidgets.jsx"
       - "src/components/GlobalMobileMenu.jsx"
       - "src/components/GlobalMobileMenuController.jsx"
+      - "src/components/CitySelector.jsx"
+      - "src/components/CitySelectionController.jsx"
       - "src/app/globals.css"
       - "src/components/RequestForm.jsx"
       - "src/components/ServiceFinder.jsx"
