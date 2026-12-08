@@ -163,7 +163,8 @@ test("uses a bounded shared cache for public HTML while preserving the browser T
 test("gives the stable public Vazirmatn font a bounded browser and edge cache lifetime", () => {
   const headers = readFileSync(new URL("../../public/_headers", import.meta.url), "utf8");
   const fontRule = headers.split("/fonts/*")[1] || "";
-  assert.match(fontRule, /Cache-Control: public,max-age=86400,s-maxage=604800,stale-while-revalidate=86400/);
+  assert.match(fontRule, /Cache-Control: public,max-age=86400/);
+  assert.match(fontRule, /CDN-Cache-Control: public,max-age=604800,stale-while-revalidate=86400/);
   assert.ok(!fontRule.includes("immutable"), "the unversioned font URL must remain updateable");
 });
 
