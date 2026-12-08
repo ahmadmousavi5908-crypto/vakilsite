@@ -49,7 +49,7 @@ export default function SocialLinksPublic({ compact = false }) {
       .then((result) => {
         if (active) {
           setLinks(Array.isArray(result.links) ? result.links : []);
-          setChannels(mergePublicContactChannels(result.channels));
+          setChannels(mergePublicContactChannels(result.channels, result.links));
         }
       })
       .catch(() => {
