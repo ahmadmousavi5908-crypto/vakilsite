@@ -547,18 +547,29 @@ jobs:
           fi
           echo "RSC no-store and cache-bypass policy verified."
 
-          for path in "/api/social-links" "/admin"; do
-            headers_file="$(mktemp)"
-            curl --silent --show-error --connect-timeout 10 --max-time 30 \
-              --output /dev/null --dump-header "$headers_file" "$base$path"
-            cache_control="$(awk 'tolower($0) ~ /^cache-control:/ { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$headers_file" | tr -d '\015' | tr '[:upper:]' '[:lower:]')"
-            rm -f "$headers_file"
-            if [[ "$cache_control" != *"private"* || "$cache_control" != *"no-store"* ]]; then
-              echo "Private/no-store policy missing for $path: $cache_control"
-              exit 1
-            fi
-            echo "Private/no-store policy verified for $path."
-          done
+          # Public social links contain only public contact channels and use a
+          # short shared cache. Admin responses must never be cached.
+          social_headers_file="$(mktemp)"
+          curl --silent --show-error --connect-timeout 10 --max-time 30 \
+            --output /dev/null --dump-header "$social_headers_file" "$base/api/social-links"
+          social_cache_control="$(awk 'tolower($0) ~ /^cache-control:/ { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$social_headers_file" | tr -d '\015' | tr '[:upper:]' '[:lower:]')"
+          rm -f "$social_headers_file"
+          if [[ "$social_cache_control" != *"public"* || "$social_cache_control" != *"max-age=30"* || "$social_cache_control" != *"stale-while-revalidate=300"* || "$social_cache_control" == *"private"* || "$social_cache_control" == *"no-store"* ]]; then
+            echo "Public social-links cache policy mismatch: $social_cache_control"
+            exit 1
+          fi
+          echo "Public social-links short-cache policy verified."
+
+          admin_headers_file="$(mktemp)"
+          curl --silent --show-error --connect-timeout 10 --max-time 30 \
+            --output /dev/null --dump-header "$admin_headers_file" "$base/admin"
+          admin_cache_control="$(awk 'tolower($0) ~ /^cache-control:/ { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$admin_headers_file" | tr -d '\015' | tr '[:upper:]' '[:lower:]')"
+          rm -f "$admin_headers_file"
+          if [[ "$admin_cache_control" != *"private"* || "$admin_cache_control" != *"no-store"* ]]; then
+            echo "Private/no-store policy missing for /admin: $admin_cache_control"
+            exit 1
+          fi
+          echo "Private/no-store policy verified for /admin."
 
       - name: Trigger optional post-deploy Lighthouse audit when explicitly enabled
         if: github.event_name == 'push' && vars.ENABLE_GITHUB_LIGHTHOUSE == 'true'
