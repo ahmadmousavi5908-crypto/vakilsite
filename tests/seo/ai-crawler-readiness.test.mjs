@@ -94,7 +94,7 @@ test("renders the public office identity as server HTML without a client fetch",
   assert.doesNotMatch(officeLocation, /^["']use client["'];/);
   assert.doesNotMatch(officeLocation, /useState|useEffect|fetch\(/);
   assert.match(officeLocation, /<strong>\{location\.office_name/);
-  assert.match(home, /<Suspense fallback=\{null\}><HomepageOfficeDetails \/><\/Suspense>/);
+  assert.match(home, /<Suspense fallback=\{<OfficeLocationPublic initialLocation=/);\n  assert.match(home, /city: "اهواز", province: "خوزستان"/);
   assert.match(homepageOfficeData, /<OfficeLocationPublic initialLocation=\{displayLocation\} \/>/);
   assert.match(homepageOfficeData, /normalizePublicOfficeName\(officeLocation\.office_name\)/);
 });
@@ -203,7 +203,7 @@ test("renders service and FAQ structured data on pages with visible matching con
   assert.match(homepageOfficeData, /normalizePublicOfficeName\(officeLocation\.office_name\)/);
   assert.match(homepageOfficeData, /const officeSchema = buildLegalServiceSchema\(/);
   assert.ok(homepageOfficeData.includes("phone: getOfficePhoneLabels(normalizedLocation)[0] || null"));
-  assert.match(home, /<Suspense fallback=\{null\}><HomepageOfficeDetails \/><\/Suspense>/);
+  assert.match(home, /<Suspense fallback=\{<OfficeLocationPublic initialLocation=/);\n  assert.match(home, /city: "اهواز", province: "خوزستان"/);
   assert.match(homepageOfficeData, /<OfficeLocationPublic initialLocation=\{displayLocation\} \/>/);
   assert.match(home, /buildSchemaGraph\(structuredSite, faqSchema\)/);
   assert.doesNotMatch(home, /getOfficeLocationForStructuredData\(\)/);
