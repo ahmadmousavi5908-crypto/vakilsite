@@ -41,7 +41,8 @@ function LinkCard({ item, compact = false }) {
 
 export default function SocialLinksPublic({ compact = false }) {
   const [links, setLinks] = useState([]);
-  const [channels, setChannels] = useState(buildFallbackPublicContactChannels);\n  const rootRef = useRef(null);
+  const [channels, setChannels] = useState(buildFallbackPublicContactChannels);
+  const rootRef = useRef(null);
 
   useEffect(() => {
     let active = true;
