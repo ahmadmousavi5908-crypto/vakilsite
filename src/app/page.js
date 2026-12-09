@@ -3,12 +3,11 @@ import { Suspense } from "react";
 import { preload } from "react-dom";
 
 /* eslint-disable @next/next/no-img-element -- Build-generated responsive assets avoid unsupported runtime image transforms. */
-import { DeferredRequestForm, DeferredServiceFinder } from "../components/DeferredHomepageWidgets";
+import { DeferredRequestForm, DeferredServiceFinder, DeferredSocialLinks } from "../components/DeferredHomepageWidgets";
 import { practiceAreas } from "../data/practice-areas";
 import { articles as staticArticles } from "../data/articles";
 import { HomepageOfficeDetails, HomepageOfficePhoneLinks } from "../components/HomepageOfficeData";
 import JsonLd from "../components/JsonLd";
-import SocialLinksPublic from "../components/SocialLinksPublic";
 import LegalIcon from "../components/LegalIcon";
 import CitySelector from "../components/CitySelector";
 import MavisAvatarDock from "../components/mavis/MavisAvatarDock";
@@ -357,7 +356,7 @@ export default async function Home() {
         <div className="container footer-content">
           <section className="footer-contact-block" aria-label="راه‌های ارتباطی">
             <h2>ارتباط با دفتر</h2>
-            <SocialLinksPublic compact />
+            <DeferredSocialLinks compact />
             <Suspense fallback={<OfficeLocationPublic initialLocation={{ city: "اهواز", province: "خوزستان" }} />}><HomepageOfficeDetails /></Suspense>
           </section>
           <nav className="footer-navigation" aria-label="پیوندهای اصلی">
