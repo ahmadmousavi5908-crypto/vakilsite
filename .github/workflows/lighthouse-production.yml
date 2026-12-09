@@ -6,6 +6,7 @@ on:
     paths:
       - ".lighthouserc.mobile.json"
       - ".lighthouserc.desktop.json"
+      - ".lighthouserc.homepage-diagnostic.json"
       - "public/_headers"
       - ".github/workflows/lighthouse-production.yml"
       - "src/app/page.js"
@@ -120,6 +121,59 @@ jobs:
 
       - name: Run desktop Lighthouse audits
         run: lhci autorun --config=.lighthouserc.desktop.json
+
+      - name: Measure production DNS, TLS, TTFB, and edge-cache headers
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5; do
+            headers_file="$(mktemp)"
+            metrics="$(curl --silent --show-error --connect-timeout 10 --max-time 30 --output /dev/null --dump-header "$headers_file" --write-out 'http=%{http_code} remote_ip=%{remote_ip} dns=%{time_namelookup}s connect=%{time_connect}s tls=%{time_appconnect}s first_byte=%{time_starttransfer}s total=%{time_total}s' https://vakilahmadmousavi.ir/)"
+            echo "Homepage request $attempt: $metrics"
+            awk 'BEGIN { IGNORECASE = 1 } /^(cf-cache-status|age|cf-ray|server-timing|cache-control):/ { gsub(sprintf("%c", 13), ""); print "  " $0 }' "$headers_file"
+            rm -f "$headers_file"
+          done
+
+      - name: Run five homepage Lighthouse diagnostic samples
+        run: lhci autorun --config=.lighthouserc.homepage-diagnostic.json
+
+      - name: Print homepage LCP root-cause diagnostics
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+
+          const manifest = JSON.parse(fs.readFileSync("lighthouse-reports/homepage-diagnostic/manifest.json", "utf8"));
+          if (manifest.length !== 5) {
+            throw new Error(`Expected five homepage diagnostic runs, received ${manifest.length}.`);
+          }
+
+          for (const [index, entry] of manifest.entries()) {
+            const report = JSON.parse(fs.readFileSync(entry.jsonPath, "utf8"));
+            const audits = report.audits ?? {};
+            const breakdown = audits["lcp-breakdown-insight"]?.details?.items
+              ?.filter((item) => Number.isFinite(item.duration))
+              .map((item) => `${item.label}=${Math.round(item.duration)}ms`)
+              .join(", ") ?? "unavailable";
+            const documentRequest = audits["network-requests"]?.details?.items
+              ?.find((item) => item.resourceType === "Document" && item.url === "https://vakilahmadmousavi.ir/");
+            console.log([
+              `Sample=${index + 1}`,
+              `LCP=${Math.round(audits["largest-contentful-paint"]?.numericValue ?? 0)}ms`,
+              `TTFB-audit=${audits["server-response-time"]?.displayValue ?? "n/a"}`,
+              `LCP-breakdown=[${breakdown}]`,
+              `Document-network=${documentRequest ? JSON.stringify({
+                protocol: documentRequest.protocol,
+                cache: documentRequest.cache,
+                networkRequestTime: documentRequest.networkRequestTime,
+                networkEndTime: documentRequest.networkEndTime,
+                transferSize: documentRequest.transferSize,
+                priority: documentRequest.priority
+              }) : "unavailable"}`,
+              `Representative=${Boolean(entry.isRepresentativeRun)}`
+            ].join(" | "));
+          }
+          NODE
 
       - name: Print representative performance metrics
         shell: bash
