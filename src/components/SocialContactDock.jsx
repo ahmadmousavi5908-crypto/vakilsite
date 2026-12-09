@@ -143,12 +143,25 @@ export default function SocialContactDock() {
     };
     const onKey = (event) => { if (event.key === "Escape") setOpen(false); };
     const onOtherDock = (event) => { if (event.detail !== "contact") setOpen(false); };
+    const onCityClick = (event) => {
+      if (!(event.target instanceof Element)) return;
+      const button = event.target.closest(".city-list button[data-city]");
+      if (!button) return;
+
+      window.dispatchEvent(
+        new CustomEvent("vakilsite:city-selected", {
+          detail: button.dataset.city,
+        }),
+      );
+    };
     document.addEventListener("pointerdown", onPointer);
     document.addEventListener("keydown", onKey);
+    document.addEventListener("click", onCityClick);
     window.addEventListener("vakilsite:dock-open", onOtherDock);
     return () => {
       document.removeEventListener("pointerdown", onPointer);
       document.removeEventListener("keydown", onKey);
+      document.removeEventListener("click", onCityClick);
       window.removeEventListener("vakilsite:dock-open", onOtherDock);
     };
   }, []);
