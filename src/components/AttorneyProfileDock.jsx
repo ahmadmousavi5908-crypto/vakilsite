@@ -1,10 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import AttorneyProfileDockController from "./AttorneyProfileDockController";
 
 export default function AttorneyProfileDock() {
   return (
-    <AttorneyProfileDockController>
       <details
         id="attorney-profile-dock-root"
         className="attorney-profile-dock-root"
@@ -76,6 +74,5 @@ export default function AttorneyProfileDock() {
           <Link href="/about" style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: 44, borderRadius: 9, background: "#173550", color: "#f4e6c7", textDecoration: "none", fontSize: 12, fontWeight: 700 }}>مشاهده معرفی کامل وکیل ←</Link>
         </section>
       </details>
-    </AttorneyProfileDockController>
   );
 }
