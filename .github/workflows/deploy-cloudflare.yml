@@ -463,6 +463,17 @@ jobs:
                 return 1
               fi
             fi
+            if [[ "$path" == /images/* ]]; then
+              if [[ "$content_type" != image/webp ]]; then
+                echo "Generated public hero image must be served as WebP: content_type=${content_type:-missing}"
+                return 1
+              fi
+              if [[ "$cache_control" != *"max-age=86400"* || "$cdn_cache_control" != *"max-age=604800"* || "$cdn_cache_control" != *"stale-while-revalidate=86400"* ]]; then
+                echo "Generated public image browser/CDN cache policy mismatch: cache-control=${cache_control:-missing} cdn-cache-control=${cdn_cache_control:-missing}"
+                return 1
+              fi
+            fi
+
             if [[ "$path" == /fonts/* ]]; then
               if [[ "$content_type" != "font/woff2" && "$content_type" != "application/font-woff2" ]]; then
                 echo "Vazirmatn asset must be served as WOFF2: content-type=${content_type:-missing}"
@@ -538,6 +549,8 @@ jobs:
           verify_edge_hit "/legal-library"
           verify_edge_hit "/legal-library/catalog"
           verify_edge_hit "/_next/image?url=%2Fimages%2Flawyer.jpg&w=640&q=75"
+          verify_edge_hit "/images/lawyer.webp"
+          verify_edge_hit "/images/lawyer-540.webp"
           verify_edge_hit "/api/social-links"
           verify_edge_hit "/fonts/Vazirmatn-variable.woff2"
 
