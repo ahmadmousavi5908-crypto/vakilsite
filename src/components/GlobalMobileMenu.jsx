@@ -1,5 +1,4 @@
 import Link from "next/link";
-import GlobalMobileMenuController from "./GlobalMobileMenuController";
 
 const groups = [
   {
@@ -181,7 +180,6 @@ const arrowStyle = {
 
 export default function GlobalMobileMenu() {
   return (
-    <GlobalMobileMenuController>
       <details id="site-mobile-menu-root" style={launcher}>
       <summary
         aria-label="باز کردن فهرست سایت"
@@ -259,6 +257,5 @@ export default function GlobalMobileMenu() {
         </footer>
       </nav>
       </details>
-    </GlobalMobileMenuController>
   );
 }

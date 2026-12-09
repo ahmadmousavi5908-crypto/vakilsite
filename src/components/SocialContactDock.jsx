@@ -138,29 +138,81 @@ export default function SocialContactDock() {
   }, [open]);
 
   useEffect(() => {
+    const profileRoot = document.getElementById("attorney-profile-dock-root");
+    const profileSummary = profileRoot?.querySelector("summary");
+    const profileLabel = profileSummary?.querySelector("[data-attorney-profile-toggle-label]");
+    const mobileMenuRoot = document.getElementById("site-mobile-menu-root");
+
+    const syncProfileLabel = () => {
+      if (!profileRoot || !profileSummary) return;
+      const isOpen = profileRoot.open;
+      profileSummary.setAttribute("aria-label", isOpen ? "بستن معرفی وکیل" : "دیدن وکیل");
+      if (profileLabel) profileLabel.textContent = isOpen ? "بستن معرفی" : "دیدن وکیل";
+    };
+    const closeProfile = () => {
+      profileRoot?.removeAttribute("open");
+      syncProfileLabel();
+    };
+    const closeMobileMenu = () => mobileMenuRoot?.removeAttribute("open");
+
     const onPointer = (event) => {
       if (rootRef.current && !rootRef.current.contains(event.target)) setOpen(false);
+      if (profileRoot && !profileRoot.contains(event.target)) closeProfile();
+      if (mobileMenuRoot && !mobileMenuRoot.contains(event.target)) closeMobileMenu();
     };
-    const onKey = (event) => { if (event.key === "Escape") setOpen(false); };
-    const onOtherDock = (event) => { if (event.detail !== "contact") setOpen(false); };
+    const onKey = (event) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      closeProfile();
+      closeMobileMenu();
+    };
+    const onOtherDock = (event) => {
+      if (event.detail !== "contact") setOpen(false);
+      if (event.detail !== "profile") closeProfile();
+      if (event.detail !== "menu") closeMobileMenu();
+    };
+    const onProfileToggle = () => {
+      syncProfileLabel();
+      if (profileRoot?.open) {
+        window.dispatchEvent(new CustomEvent("vakilsite:dock-open", { detail: "profile" }));
+      }
+    };
+    const onMobileMenuToggle = () => {
+      if (mobileMenuRoot?.open) {
+        window.dispatchEvent(new CustomEvent("vakilsite:dock-open", { detail: "menu" }));
+      }
+    };
+    const onNavigationClick = (event) => {
+      if (!(event.target instanceof Element)) return;
+      if (event.target.closest("#attorney-profile-dock-root a")) closeProfile();
+      if (event.target.closest("#site-mobile-menu-root a")) closeMobileMenu();
+    };
     const onCityClick = (event) => {
       if (!(event.target instanceof Element)) return;
       const button = event.target.closest(".city-list button[data-city]");
       if (!button) return;
-
       window.dispatchEvent(
         new CustomEvent("vakilsite:city-selected", {
           detail: button.dataset.city,
         }),
       );
     };
+
+    profileRoot?.addEventListener("toggle", onProfileToggle);
+    mobileMenuRoot?.addEventListener("toggle", onMobileMenuToggle);
     document.addEventListener("pointerdown", onPointer);
     document.addEventListener("keydown", onKey);
+    document.addEventListener("click", onNavigationClick);
     document.addEventListener("click", onCityClick);
     window.addEventListener("vakilsite:dock-open", onOtherDock);
+    syncProfileLabel();
+
     return () => {
+      profileRoot?.removeEventListener("toggle", onProfileToggle);
+      mobileMenuRoot?.removeEventListener("toggle", onMobileMenuToggle);
       document.removeEventListener("pointerdown", onPointer);
       document.removeEventListener("keydown", onKey);
+      document.removeEventListener("click", onNavigationClick);
       document.removeEventListener("click", onCityClick);
       window.removeEventListener("vakilsite:dock-open", onOtherDock);
     };
