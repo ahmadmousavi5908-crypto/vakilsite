@@ -34,5 +34,5 @@ test("static Cloudflare assets include the same security baseline", async () => 
   assert.match(globalRule[1], /Permissions-Policy: camera=\(\), microphone=\(\), geolocation=\(\), payment=\(\), usb=\(\)/);
   assert.match(globalRule[1], /X-Content-Type-Options: nosniff/);
   assert.match(headersFile, /\/legal-navigator\n  Cache-Control: public,max-age=0,stale-while-revalidate=300/);
-  assert.match(headersFile, /\/images\/lawyer\.jpg\n  Cache-Control: public,max-age=86400,stale-while-revalidate=86400/);
+  assert.match(headersFile, /\/images\/\*\n  Cache-Control: public,max-age=86400,stale-while-revalidate=86400\n  CDN-Cache-Control: public,max-age=604800,stale-while-revalidate=86400/);
 });
