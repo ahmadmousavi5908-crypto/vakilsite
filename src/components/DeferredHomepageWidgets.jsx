@@ -89,7 +89,7 @@ export function DeferredSocialLinks({ compact = false }) {
       loadComponent={loadSocialLinks}
       componentProps={{ compact }}
       rootMargin="240px 0px"
-      minHeight="72px"
+      minHeight="136px"
     />
   );
 }
