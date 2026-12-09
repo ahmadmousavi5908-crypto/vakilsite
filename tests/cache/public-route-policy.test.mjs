@@ -168,6 +168,14 @@ test("gives the stable public Vazirmatn font a bounded browser and edge cache li
   assert.ok(!fontRule.includes("immutable"), "the unversioned font URL must remain updateable");
 });
 
+test("caches generated public hero image variants in browsers and at the CDN", () => {
+  const headers = readFileSync(new URL("../../public/_headers", import.meta.url), "utf8");
+  const imageRule = headers.split("/images/*")[1] || "";
+  assert.match(imageRule, /Cache-Control: public,max-age=86400,stale-while-revalidate=86400/);
+  assert.match(imageRule, /CDN-Cache-Control: public,max-age=604800,stale-while-revalidate=86400/);
+  assert.ok(!imageRule.includes("immutable"), "stable but unversioned image URLs must remain updateable");
+});
+
 test("routes public image variants through a long-lived, content-negotiated edge cache", () => {
   const worker = readFileSync(new URL("../../custom-worker.js", import.meta.url), "utf8");
   const cacheHeaders = readFileSync(new URL("../../src/lib/cache/optimized-image-headers.mjs", import.meta.url), "utf8");
