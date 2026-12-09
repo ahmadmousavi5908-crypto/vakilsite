@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 const loadServiceFinder = () => import("./ServiceFinder");
 const loadRequestForm = () => import("./RequestForm");
+const loadSocialLinks = () => import("./SocialLinksPublic");
 
 function DeferredWidget({ loadComponent, componentProps = {}, rootMargin, minHeight }) {
   const containerRef = useRef(null);
@@ -78,6 +79,17 @@ export function DeferredServiceFinder() {
       loadComponent={loadServiceFinder}
       rootMargin="250px 0px"
       minHeight="520px"
+    />
+  );
+}
+
+export function DeferredSocialLinks({ compact = false }) {
+  return (
+    <DeferredWidget
+      loadComponent={loadSocialLinks}
+      componentProps={{ compact }}
+      rootMargin="240px 0px"
+      minHeight="72px"
     />
   );
 }
