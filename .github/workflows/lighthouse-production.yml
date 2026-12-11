@@ -7,6 +7,7 @@ on:
       - ".lighthouserc.mobile.json"
       - ".lighthouserc.desktop.json"
       - ".lighthouserc.homepage-diagnostic.json"
+      - ".lighthouserc.homepage-devtools.json"
       - "public/_headers"
       - ".github/workflows/lighthouse-production.yml"
       - "src/app/page.js"
@@ -151,17 +152,26 @@ jobs:
           for (const [index, entry] of manifest.entries()) {
             const report = JSON.parse(fs.readFileSync(entry.jsonPath, "utf8"));
             const audits = report.audits ?? {};
-            const breakdown = audits["lcp-breakdown-insight"]?.details?.items
-              ?.filter((item) => Number.isFinite(item.duration))
+            const insightItems = audits["lcp-breakdown-insight"]?.details?.items ?? [];
+            const breakdownTable = insightItems.find((item) => item.type === "table" && Array.isArray(item.items));
+            const breakdown = (breakdownTable?.items ?? [])
+              .filter((item) => Number.isFinite(item.duration))
               .map((item) => `${item.label}=${Math.round(item.duration)}ms`)
-              .join(", ") ?? "unavailable";
+              .join(", ") || "unavailable";
+            const lcpNode = insightItems.find((item) => item.type === "node");
             const documentRequest = audits["network-requests"]?.details?.items
               ?.find((item) => item.resourceType === "Document" && item.url === "https://vakilahmadmousavi.ir/");
+            const longTasks = audits["long-tasks"]?.details?.items ?? [];
             console.log([
               `Sample=${index + 1}`,
+              `Throttling=${report.configSettings?.throttlingMethod ?? "unknown"}`,
               `LCP=${Math.round(audits["largest-contentful-paint"]?.numericValue ?? 0)}ms`,
+              `FCP=${Math.round(audits["first-contentful-paint"]?.numericValue ?? 0)}ms`,
+              `TBT=${Math.round(audits["total-blocking-time"]?.numericValue ?? 0)}ms`,
               `TTFB-audit=${audits["server-response-time"]?.displayValue ?? "n/a"}`,
-              `LCP-breakdown=[${breakdown}]`,
+              `Observed-LCP-phases=[${breakdown}]`,
+              `LCP-element=${lcpNode?.selector ?? "unavailable"}`,
+              `Longest-task=${longTasks.length ? Math.max(...longTasks.map((task) => task.duration ?? 0)) + "ms" : "unavailable"}`,
               `Document-network=${documentRequest ? JSON.stringify({
                 protocol: documentRequest.protocol,
                 cache: documentRequest.cache,
@@ -170,6 +180,41 @@ jobs:
                 transferSize: documentRequest.transferSize,
                 priority: documentRequest.priority
               }) : "unavailable"}`,
+              `Representative=${Boolean(entry.isRepresentativeRun)}`
+            ].join(" | "));
+          }
+          NODE
+
+      - name: Run three homepage Lighthouse audits with live mobile throttling
+        run: lhci autorun --config=.lighthouserc.homepage-devtools.json
+
+      - name: Print live-throttled homepage metrics
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+
+          const manifest = JSON.parse(fs.readFileSync("lighthouse-reports/homepage-devtools/manifest.json", "utf8"));
+          if (manifest.length !== 3) {
+            throw new Error(`Expected three live-throttled homepage runs, received ${manifest.length}.`);
+          }
+
+          for (const [index, entry] of manifest.entries()) {
+            const report = JSON.parse(fs.readFileSync(entry.jsonPath, "utf8"));
+            const audits = report.audits ?? {};
+            const insightItems = audits["lcp-breakdown-insight"]?.details?.items ?? [];
+            const breakdownTable = insightItems.find((item) => item.type === "table" && Array.isArray(item.items));
+            const breakdown = (breakdownTable?.items ?? [])
+              .filter((item) => Number.isFinite(item.duration))
+              .map((item) => `${item.label}=${Math.round(item.duration)}ms`)
+              .join(", ") || "unavailable";
+            console.log([
+              `LiveSample=${index + 1}`,
+              `LCP=${Math.round(audits["largest-contentful-paint"]?.numericValue ?? 0)}ms`,
+              `FCP=${Math.round(audits["first-contentful-paint"]?.numericValue ?? 0)}ms`,
+              `TBT=${Math.round(audits["total-blocking-time"]?.numericValue ?? 0)}ms`,
+              `TTFB=${audits["server-response-time"]?.displayValue ?? "n/a"}`,
+              `LCP-phases=[${breakdown}]`,
               `Representative=${Boolean(entry.isRepresentativeRun)}`
             ].join(" | "));
           }
