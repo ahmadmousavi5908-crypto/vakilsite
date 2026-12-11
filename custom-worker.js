@@ -106,11 +106,12 @@ export default {
     }
 
     if (isCacheablePublicPage(request)) {
-      // The gateway chooses a short edge TTL for these explicitly public HTML routes.
-      // cf.cacheControl is the documented per-call cache policy for ctx.exports.
+      // Keep explicitly public HTML fresh at the edge for ten minutes, then refresh
+      // stale content in the background. Browser caching remains controlled by
+      // the route response headers, and private/RSC requests bypass this branch.
       return app.fetch(request, {
         cf: {
-          cacheControl: "public, max-age=300, stale-while-revalidate=300",
+          cacheControl: "public, max-age=600, stale-while-revalidate=600",
         },
       });
     }
