@@ -156,7 +156,7 @@ test("routes only the public contact API through its response-controlled edge ca
 
 test("uses a bounded shared cache for public HTML while preserving the browser TTL", () => {
   const worker = readFileSync(new URL("../../custom-worker.js", import.meta.url), "utf8");
-  assert.ok(worker.includes('cacheControl: "public, max-age=300, stale-while-revalidate=300"'));
+  assert.ok(worker.includes('cacheControl: "public, max-age=600, stale-while-revalidate=600"'));
   assert.ok(!worker.includes("s-maxage=300, stale-while-revalidate=300"));
 });
 
