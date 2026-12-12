@@ -37,12 +37,17 @@ function withCloudflareNetworkTiming(response, request) {
     return response;
   }
 
-  const timing = buildCloudflareNetworkTiming(request.cf);
-  if (!timing) return response;
-
   const headers = new Headers(response.headers);
-  const existing = headers.get("Server-Timing");
-  headers.set("Server-Timing", [existing, timing].filter(Boolean).join(", "));
+
+  // Keep the browser's freshness policy unchanged while giving Cloudflare's
+  // edge cache an explicit bounded TTL for allowlisted public HTML responses.
+  headers.set("Cloudflare-CDN-Cache-Control", "public, max-age=600, stale-while-revalidate=600");
+
+  const timing = buildCloudflareNetworkTiming(request.cf);
+  if (timing) {
+    const existing = headers.get("Server-Timing");
+    headers.set("Server-Timing", [existing, timing].filter(Boolean).join(", "));
+  }
 
   // Add viewer-specific diagnostics after the cached HTML response is read.
   // This keeps carrier and edge metadata out of the shared cache entry.
