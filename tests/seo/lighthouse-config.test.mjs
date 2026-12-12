@@ -87,3 +87,18 @@ test("warms edge cache over one persistent connection and logs privacy-safe diag
   assert.match(cacheFunction, /Expected a warm edge cache hit/);
   assert.doesNotMatch(cacheFunction, /Cookie:\s*\$\{?cookie/i);
 });
+
+
+test("homepage serves a preloaded responsive AVIF hero with a WebP fallback", () => {
+  const homepage = readFileSync(new URL("../../src/app/page.js", import.meta.url), "utf8");
+  const imagePreparation = readFileSync(new URL("../../scripts/prepare-hero-image.mjs", import.meta.url), "utf8");
+
+  assert.match(homepage, /preload\(HERO_IMAGE_AVIF_SRC,\s*\{/);
+  assert.match(homepage, /type: "image\\/avif"/);
+  assert.match(homepage, /<source[\\s\\S]*?type="image\\/avif"/);
+  assert.match(homepage, /srcSet=\{HERO_IMAGE_SRCSET\}/);
+  assert.match(homepage, /fetchPriority="high"/);
+  assert.match(imagePreparation, /"--format",\\s*"avif"/);
+  assert.match(imagePreparation, /"--reductionEffort",\\s*"6"/);
+  assert.match(imagePreparation, /is not smaller than WebP/);
+});
