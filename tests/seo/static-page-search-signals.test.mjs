@@ -128,11 +128,10 @@ test("keeps non-homepage styles out of the homepage critical CSS bundle", () => 
   assert.doesNotMatch(homepage, /non-home-pages\.css/);
   assert.doesNotMatch(rootLayout, /non-home-pages\.css/);
   assert.match(homepage, /import \{ preload \} from "react-dom"/);
-  assert.match(homepage, /preload\(HERO_IMAGE_AVIF_SRC,\s*\{/);
-  assert.match(homepage, /imageSrcSet:\s*HERO_IMAGE_AVIF_SRCSET/);
-  assert.match(homepage, /srcSet=\{HERO_IMAGE_AVIF_SRCSET\}/);
+  assert.match(homepage, /preload\(HERO_IMAGE_SRC,\s*\{/);
+  assert.match(homepage, /imageSrcSet:\s*HERO_IMAGE_SRCSET/);
   assert.match(homepage, /srcSet=\{HERO_IMAGE_SRCSET\}/);
-  assert.ok(homepage.includes('type: "image/avif"'));
+  assert.doesNotMatch(homepage, /<picture>|AVIF/u);
   assert.match(homepage, /sizes=\{HERO_IMAGE_SIZES\}/);
   assert.match(homepage, /fetchPriority="high"/);
   assert.doesNotMatch(homepage, /unoptimized/);
@@ -276,9 +275,11 @@ test("publishes canonical search metadata for the legal navigator", () => {
 });
 
 
-test("keeps the responsive AVIF picture wrapper inside the attorney portrait frame", () => {
-  const globalCss = readFileSync(new URL("../../src/app/globals.css", import.meta.url), "utf8");
-
-  assert.match(globalCss, /\.lawyer-photo-wrap\s*>\s*picture\s*\{[^}]*display:\s*block\s*!important/u);
-  assert.match(globalCss, /\.lawyer-photo-wrap\s*>\s*picture\s*>\s*img\.lawyer-photo-image\s*\{[\s\S]*?width:\s*100%\s*!important;[\s\S]*?height:\s*100%\s*!important;/u);
+test("keeps the hero image as a direct child of its styled portrait frame", () => {
+  const homepage = readFileSync(new URL("../../src/app/page.js", import.meta.url), "utf8");
+  const frameStart = homepage.indexOf('className="lawyer-photo-wrap">');
+  const imageStart = homepage.indexOf("<img", frameStart);
+  assert.ok(frameStart >= 0 && imageStart > frameStart);
+  assert.ok(homepage.includes('className="lawyer-photo-image"'));
+  assert.ok(!homepage.includes("<picture>"));
 });

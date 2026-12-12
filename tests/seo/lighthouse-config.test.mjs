@@ -89,16 +89,15 @@ test("warms edge cache over one persistent connection and logs privacy-safe diag
 });
 
 
-test("homepage serves a preloaded responsive AVIF hero with a WebP fallback", () => {
+test("homepage preloads the responsive WebP hero and preserves direct-child styling", () => {
   const homepage = readFileSync(new URL("../../src/app/page.js", import.meta.url), "utf8");
   const imagePreparation = readFileSync(new URL("../../scripts/prepare-hero-image.mjs", import.meta.url), "utf8");
 
-  assert.ok(homepage.includes("preload(HERO_IMAGE_AVIF_SRC, {"));
-  assert.ok(homepage.includes('type: "image/avif"'));
-  assert.ok(homepage.includes('<source'));
-  assert.ok(homepage.includes('srcSet={HERO_IMAGE_AVIF_SRCSET}'));
-  assert.ok(homepage.includes('srcSet={HERO_IMAGE_SRCSET}'));
-  assert.ok(homepage.includes('fetchPriority="high"'));
-  assert.ok(imagePreparation.includes('"--format",\n      "avif"'));
-  assert.ok(imagePreparation.includes("is not smaller than WebP"));
+  assert.ok(homepage.includes("preload(HERO_IMAGE_SRC, {"));
+  assert.ok(homepage.includes("imageSrcSet: HERO_IMAGE_SRCSET"));
+  assert.ok(homepage.includes("srcSet={HERO_IMAGE_SRCSET}"));
+  assert.ok(homepage.includes('className="lawyer-photo-image"'));
+  assert.ok(!homepage.includes("<picture>"));
+  assert.ok(imagePreparation.includes('"--quality",\n    "75"'));
+  assert.ok(imagePreparation.includes("43,000-byte mobile LCP budget"));
 });
