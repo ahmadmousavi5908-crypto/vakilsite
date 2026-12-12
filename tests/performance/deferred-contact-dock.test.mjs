@@ -8,6 +8,7 @@ const layout = read("../../src/app/layout.js");
 const deferredDock = read("../../src/components/DeferredSocialContactDock.jsx");
 const dock = read("../../src/components/SocialContactDock.jsx");
 const toggle = read("../../src/components/SocialContactDockToggle.jsx");
+const styles = read("../../src/app/globals.css");
 
 test("the root layout mounts the deferred contact dock shell", () => {
   assert.match(layout, /import DeferredSocialContactDock from "\.\.\/components\/DeferredSocialContactDock"/);
@@ -39,4 +40,5 @@ test("the shared contact launcher retains accessible labels and the existing vis
   assert.match(toggle, /width: 54/);
   assert.match(toggle, /height: 54/);
   assert.match(toggle, /background: "#16a34a"/);
+  assert.match(styles, /\.site-contact-launcher\s*\{\s*right: clamp\(24px, 2\.5vw, 36px\) !important;/);
 });
