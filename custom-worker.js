@@ -27,7 +27,7 @@ function redirectToCanonical(request) {
   });
 }
 
-function withCloudflareNetworkTiming(response, request) {
+function withCloudflareNetworkTiming(response, request, appDurationMs) {
   if (
     request.method !== "GET" ||
     !request.headers.get("Accept")?.includes("text/html") ||
@@ -37,12 +37,15 @@ function withCloudflareNetworkTiming(response, request) {
     return response;
   }
 
-  const timing = buildCloudflareNetworkTiming(request.cf);
-  if (!timing) return response;
+  const networkTiming = buildCloudflareNetworkTiming(request.cf);
+  const appTiming = Number.isFinite(appDurationMs) && appDurationMs >= 0
+    ? `app;dur=${appDurationMs.toFixed(1)}`
+    : null;
+  const timings = [response.headers.get("Server-Timing"), appTiming, networkTiming].filter(Boolean);
+  if (timings.length === (response.headers.get("Server-Timing") ? 1 : 0)) return response;
 
   const headers = new Headers(response.headers);
-  const existing = headers.get("Server-Timing");
-  headers.set("Server-Timing", [existing, timing].filter(Boolean).join(", "));
+  headers.set("Server-Timing", timings.join(", "));
 
   // Add viewer-specific diagnostics after the cached HTML response is read.
   // This keeps carrier and edge metadata out of the shared cache entry.
@@ -136,12 +139,14 @@ export default {
       // Keep explicitly public HTML fresh at the edge for ten minutes, then refresh
       // stale content in the background. Browser caching remains controlled by
       // the route response headers, and private/RSC requests bypass this branch.
+      const appStartedAt = performance.now();
       const response = await app.fetch(request, {
         cf: {
           cacheControl: "public, max-age=600, stale-while-revalidate=600",
         },
       });
-      return withCloudflareNetworkTiming(response, request);
+      const appDurationMs = performance.now() - appStartedAt;
+      return withCloudflareNetworkTiming(response, request, appDurationMs);
     }
 
     // Everything else bypasses the inner entrypoint cache by default.
