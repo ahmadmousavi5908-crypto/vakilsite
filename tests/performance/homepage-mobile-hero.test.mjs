@@ -4,6 +4,13 @@ import test from "node:test";
 
 const css = readFileSync(new URL("../../src/app/globals.css", import.meta.url), "utf8");
 
+test("offers a DPR-matched 576px hero candidate for mobile screens", () => {
+  const page = readFileSync(new URL("../../src/app/page.js", import.meta.url), "utf8");
+  const imageScript = readFileSync(new URL("../../scripts/prepare-hero-image.mjs", import.meta.url), "utf8");
+  assert.match(page, /lawyer-576\\.webp 576w/);
+  assert.match(imageScript, /width: 576, quality: 75/);
+});
+
 test("keeps the mobile homepage hero compact without changing desktop layout", () => {
   const marker = "Compact only the mobile homepage hero";
   const start = css.lastIndexOf(marker);
