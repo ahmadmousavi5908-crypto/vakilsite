@@ -93,7 +93,7 @@ test("homepage serves a preloaded responsive AVIF hero with a WebP fallback", ()
   const homepage = readFileSync(new URL("../../src/app/page.js", import.meta.url), "utf8");
   const imagePreparation = readFileSync(new URL("../../scripts/prepare-hero-image.mjs", import.meta.url), "utf8");
 
-  assert.match(homepage, /preload\\(HERO_IMAGE_AVIF_SRC,\\s*\\{/);
+  assert.ok(homepage.includes("preload(HERO_IMAGE_AVIF_SRC, {"));
   assert.ok(homepage.includes('type: "image/avif"'));
   assert.ok(homepage.includes('<source'));
   assert.ok(homepage.includes('srcSet={HERO_IMAGE_AVIF_SRCSET}'));
