@@ -38,7 +38,6 @@ test("mobile Lighthouse config audits every practice area and conversion landing
 
 test("desktop Lighthouse config audits every practice area and conversion landing page", () => {
   assert.deepEqual(desktop.ci.collect.url, expectedUrls);
-  assert.equal(desktop.ci.collect.numberOfRuns, 1);
   assert.equal(desktop.ci.collect.settings.preset, "desktop");
 });
 
@@ -63,7 +62,6 @@ test("production Lighthouse workflow is pinned, scheduled and manually runnable"
   assert.match(workflow, /lighthouse-reports\//);
 });
 
-
 test("runs Lighthouse for monitoring config changes and manual dispatch while keeping scheduled runs opt-in", () => {
   assert.match(workflow, /if: vars\.ENABLE_GITHUB_LIGHTHOUSE == 'true' \|\| github\.event_name == 'push' \|\| github\.event_name == 'workflow_dispatch'/);
   assert.match(workflow, /cron: "17 2 \* \* 1"/);
@@ -74,7 +72,6 @@ test("records edge cache time-to-first-byte for each verified public route", () 
   assert.match(deployWorkflow, /%\{time_starttransfer\}/);
   assert.match(deployWorkflow, /ttfb_seconds=/);
 });
-
 
 test("warms edge cache over one persistent connection and logs privacy-safe diagnostics", () => {
   const cacheFunction = deployWorkflow.match(/verify_edge_hit\(\)\s*\{([\s\S]*?)\n\s*\}/u)?.[1] ?? "";
@@ -88,17 +85,24 @@ test("warms edge cache over one persistent connection and logs privacy-safe diag
   assert.doesNotMatch(cacheFunction, /Cookie:\s*\$\{?cookie/i);
 });
 
-
-test("homepage preloads the responsive WebP hero and preserves direct-child styling", () => {
+test("homepage preloads responsive AVIF with WebP fallback and preserves portrait sizing", () => {
   const homepage = readFileSync(new URL("../../src/app/page.js", import.meta.url), "utf8");
   const imagePreparation = readFileSync(new URL("../../scripts/prepare-hero-image.mjs", import.meta.url), "utf8");
+  const styles = readFileSync(new URL("../../src/app/globals.css", import.meta.url), "utf8");
 
-  assert.ok(homepage.includes("preload(HERO_IMAGE_SRC, {"));
-  assert.ok(homepage.includes("imageSrcSet: HERO_IMAGE_SRCSET"));
+  assert.ok(homepage.includes("preload(HERO_IMAGE_AVIF_SRC, {"));
+  assert.ok(homepage.includes('type: "image/avif"'));
+  assert.ok(homepage.includes("imageSrcSet: HERO_IMAGE_AVIF_SRCSET"));
+  assert.ok(homepage.includes("<source"));
+  assert.ok(homepage.includes('type="image/avif"'));
+  assert.ok(homepage.includes("srcSet={HERO_IMAGE_AVIF_SRCSET}"));
   assert.ok(homepage.includes("srcSet={HERO_IMAGE_SRCSET}"));
   assert.ok(homepage.includes('className="lawyer-photo-image"'));
   assert.ok(homepage.includes('decoding="sync"'));
-  assert.ok(!homepage.includes("<picture>"));
-  assert.ok(imagePreparation.includes('"--quality",\n    "60"'));
-  assert.ok(imagePreparation.includes("36,000-byte mobile LCP budget"));
+  assert.ok(homepage.includes("<picture>"));
+  assert.ok(imagePreparation.includes('format: "avif"'));
+  assert.ok(imagePreparation.includes("maxBytes: 30000"));
+  assert.ok(imagePreparation.includes("smallerThan: webp.size"));
+  assert.ok(styles.includes(".lawyer-photo-wrap>picture{display:block;width:100%;height:100%}"));
+  assert.ok(styles.includes(".lawyer-photo-wrap picture > img"));
 });

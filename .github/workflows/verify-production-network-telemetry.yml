@@ -2,6 +2,8 @@ name: Verify production visitor network telemetry
 
 on:
   workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened]
   schedule:
     - cron: "17 * * * *"
 
@@ -14,45 +16,54 @@ concurrency:
 
 jobs:
   verify:
-    name: Verify public HTML Server-Timing metadata
+    name: Verify public HTML transfer and network metadata
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Check production HTML network metadata
+      - name: Compare compressed and identity HTML delivery
         shell: bash
         run: |
           set -euo pipefail
           base="https://vakilahmadmousavi.ir"
 
           for path in "/" "/services/criminal-law" "/services/property-law"; do
-            headers_file="$(mktemp)"
-            body_file="$(mktemp)"
-            trap 'rm -f "$headers_file" "$body_file"' EXIT
+            for encoding in "br, gzip" "identity"; do
+              headers_file="$(mktemp)"
+              body_file="$(mktemp)"
+              trap 'rm -f "$headers_file" "$body_file"' EXIT
 
-            status="$(curl --silent --show-error --location --retry 3 --retry-delay 2 --retry-all-errors \
-              --connect-timeout 10 --max-time 45 \
-              -H 'Accept: text/html,application/xhtml+xml' \
-              --dump-header "$headers_file" --output "$body_file" --write-out '%{http_code}' \
-              "$base$path")"
+              metrics="$(curl --silent --show-error --location --retry 2 --retry-delay 1 --retry-all-errors \
+                --connect-timeout 10 --max-time 45 \
+                -H 'Accept: text/html,application/xhtml+xml' \
+                -H "Accept-Encoding: $encoding" \
+                --dump-header "$headers_file" --output "$body_file" \
+                --write-out 'http=%{http_code} first_byte=%{time_starttransfer}s total=%{time_total}s downloaded=%{size_download}B speed=%{speed_download}B/s' \
+                "$base$path")"
 
-            if [[ "$status" != "200" ]]; then
-              echo "::error::Expected HTTP 200 for $path, got $status."
-              exit 1
-            fi
-            if ! grep -qi '^content-type:.*text/html' "$headers_file"; then
-              echo "::error::Expected an HTML response for $path."
-              exit 1
-            fi
+              status="${metrics#http=}"
+              status="${status%% *}"
+              if [[ "$status" != "200" ]]; then
+                echo "::error::Expected HTTP 200 for $path ($encoding), got $status."
+                exit 1
+              fi
+              if ! grep -qi '^content-type:.*text/html' "$headers_file"; then
+                echo "::error::Expected an HTML response for $path ($encoding)."
+                exit 1
+              fi
 
-            server_timing="$(awk 'tolower($0) ~ /^server-timing:/ { sub(/^[^:]*:[[:space:]]*/, ""); value=value (value ? ", " : "") $0 } END { print value }' "$headers_file" | tr -d '\015')"
-            if [[ -z "$server_timing" ]]; then
-              echo "::error::Server-Timing header is missing for $path."
-              exit 1
-            fi
+              body_bytes="$(wc -c < "$body_file" | tr -d ' ')"
+              echo "Transfer path=$path encoding=$encoding $metrics body_bytes=${body_bytes}B"
+              awk 'BEGIN { IGNORECASE = 1 } /^(content-encoding|content-length|transfer-encoding|cf-cache-status|cf-ray|server-timing):/ { gsub(sprintf("%c", 13), ""); print "  " $0 }' "$headers_file"
 
-            SERVER_TIMING="$server_timing" PAGE_PATH="$path" node --input-type=module <<'NODE'
+              server_timing="$(awk 'tolower($0) ~ /^server-timing:/ { sub(/^[^:]*:[[:space:]]*/, ""); value=value (value ? ", " : "") $0 } END { print value }' "$headers_file" | tr -d '\015')"
+              if [[ -z "$server_timing" ]]; then
+                echo "::error::Server-Timing header is missing for $path ($encoding)."
+                exit 1
+              fi
+
+              SERVER_TIMING="$server_timing" PAGE_PATH="$path" ENCODING="$encoding" node --input-type=module <<'NODE'
           const header = process.env.SERVER_TIMING ?? "";
-          const entry = header.match(/(?:^|,\s*)cfnet;desc="([^"]*)"/i);
+          const entry = header.match(/(?:^|,\\s*)cfnet;desc="([^"]*)"/i);
           if (!entry) {
             throw new Error("The HTML response does not expose the expected cfnet Server-Timing entry.");
           }
@@ -70,9 +81,10 @@ jobs:
             throw new Error("The cfnet entry contains no usable network metadata.");
           }
 
-          console.log(JSON.stringify({ path: process.env.PAGE_PATH, network: safe }));
+          console.log(JSON.stringify({ path: process.env.PAGE_PATH, encoding: process.env.ENCODING, network: safe }));
           NODE
 
-            rm -f "$headers_file" "$body_file"
-            trap - EXIT
+              rm -f "$headers_file" "$body_file"
+              trap - EXIT
+            done
           done
