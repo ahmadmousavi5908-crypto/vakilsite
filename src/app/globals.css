@@ -4359,23 +4359,3 @@ div.section-heading > div > h2 > em {
   .attorney-profile-cta::before { animation: none !important; }
 }
 
-/* Keep the responsive AVIF picture wrapper aligned with the portrait layout. */
-.lawyer-photo-wrap > picture {
-  display: block !important;
-  position: relative !important;
-  width: 100% !important;
-  height: 100% !important;
-  margin: 0 !important;
-}
-
-.lawyer-photo-wrap > picture > img.lawyer-photo-image {
-  display: block !important;
-  position: relative !important;
-  inset: auto !important;
-  width: 100% !important;
-  height: 100% !important;
-  max-width: 100% !important;
-  object-fit: cover !important;
-  object-position: center 25% !important;
-  transform: none !important;
-}
