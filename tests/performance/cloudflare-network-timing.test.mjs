@@ -6,6 +6,7 @@ import { buildCloudflareNetworkTiming } from "../../src/lib/performance/cloudfla
 test("encodes Cloudflare edge and carrier network metadata as a Server-Timing description", () => {
   const value = buildCloudflareNetworkTiming({
     asn: 197207,
+    httpProtocol: "HTTP/3",
     asOrganization: 'Mobile "Carrier"; Network',
     colo: "FRA",
     country: "IR",
@@ -16,7 +17,7 @@ test("encodes Cloudflare edge and carrier network metadata as a Server-Timing de
 
   assert.equal(
     value,
-    'cfnet;desc="asn=197207|org=Mobile%20%22Carrier%22%3B%20Network|colo=FRA|country=IR|tcp=84|quic=0|rate=245760"',
+    'cfnet;desc="asn=197207|proto=HTTP/3|org=Mobile%20%22Carrier%22%3B%20Network|colo=FRA|country=IR|tcp=84|quic=0|rate=245760"',
   );
 });
 
