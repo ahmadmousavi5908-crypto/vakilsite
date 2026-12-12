@@ -397,6 +397,54 @@ jobs:
 
           echo "Production routes, llms.txt, AI crawler metadata, Google Analytics tag, and sitemap entry verified."
 
+      - name: Verify Cloudflare visitor network telemetry on production HTML
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://vakilahmadmousavi.ir"
+
+          for path in "/" "/services/criminal-law" "/services/property-law"; do
+            headers_file="$(mktemp)"
+            body_file="$(mktemp)"
+            trap 'rm -f "$headers_file" "$body_file"' EXIT
+
+            status="$(curl --silent --show-error --location --retry 3 --retry-delay 2 --retry-all-errors \
+              --connect-timeout 10 --max-time 45 \
+              -H 'Accept: text/html,application/xhtml+xml' \
+              --dump-header "$headers_file" --output "$body_file" --write-out '%{http_code}' \
+              "$base$path")"
+
+            if [[ "$status" != "200" ]] || ! grep -qi '^content-type:.*text/html' "$headers_file"; then
+              echo "::error::Expected HTTP 200 HTML for $path, got status=$status."
+              exit 1
+            fi
+
+            server_timing="$(awk 'tolower($0) ~ /^server-timing:/ { sub(/^[^:]*:[[:space:]]*/, ""); print }' "$headers_file" | tr -d '\015' | paste -sd ', ' -)"
+            SERVER_TIMING="$server_timing" PAGE_PATH="$path" node --input-type=module <<'NODE'
+          const header = process.env.SERVER_TIMING ?? "";
+          const entry = header.match(/(?:^|,\s*)cfnet;desc="([^"]*)"/i);
+          if (!entry) {
+            throw new Error("Production HTML is missing the cfnet Server-Timing entry for " + process.env.PAGE_PATH);
+          }
+
+          const values = Object.fromEntries(
+            entry[1].split("|").map((part) => {
+              const index = part.indexOf("=");
+              return index > 0 ? [part.slice(0, index), part.slice(index + 1)] : ["", ""];
+            }).filter(([key, value]) => key && value),
+          );
+          const allowed = ["asn", "proto", "colo", "country", "tcp", "quic", "rate"];
+          const safe = Object.fromEntries(allowed.filter((key) => values[key]).map((key) => [key, values[key]]));
+          if (Object.keys(safe).length === 0) {
+            throw new Error("Production cfnet metadata has no usable network fields for " + process.env.PAGE_PATH);
+          }
+          console.log(JSON.stringify({ path: process.env.PAGE_PATH, network: safe }));
+          NODE
+
+            rm -f "$headers_file" "$body_file"
+            trap - EXIT
+          done
+
       - name: Verify gateway redirects, host-scoped edge cache and private responses
         shell: bash
         run: |
