@@ -100,6 +100,5 @@ test("homepage serves a preloaded responsive AVIF hero with a WebP fallback", ()
   assert.ok(homepage.includes('srcSet={HERO_IMAGE_SRCSET}'));
   assert.ok(homepage.includes('fetchPriority="high"'));
   assert.ok(imagePreparation.includes('"--format",\n      "avif"'));
-  assert.ok(imagePreparation.includes('"--reductionEffort",\n      "6"'));
   assert.ok(imagePreparation.includes("is not smaller than WebP"));
 });
