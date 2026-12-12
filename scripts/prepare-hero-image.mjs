@@ -21,7 +21,7 @@ const result = spawnSync(
     "--format",
     "webp",
     "--quality",
-    "65",
+    "60",
     "resize",
     "720",
     "720",
@@ -43,9 +43,9 @@ if (optimized.size >= source.size) {
     `Optimized hero image (${optimized.size} bytes) is not smaller than source (${source.size} bytes).`,
   );
 }
-if (optimized.size > 38000) {
+if (optimized.size > 34000) {
   throw new Error(
-    `Optimized hero image (${optimized.size} bytes) exceeds the 38,000-byte mobile LCP budget.`,
+    `Optimized hero image (${optimized.size} bytes) exceeds the 34,000-byte mobile LCP budget.`,
   );
 }
 
@@ -55,8 +55,8 @@ console.log(
 );
 
 for (const variant of [
-  { width: 384, quality: 65 },
-  { width: 540, quality: 65 },
+  { width: 384, quality: 60 },
+  { width: 540, quality: 60 },
 ]) {
   const variantOutput = `public/images/lawyer-${variant.width}.webp`;
   const variantResult = spawnSync(
