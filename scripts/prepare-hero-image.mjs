@@ -43,7 +43,7 @@ if (optimized.size >= source.size) {
     `Optimized hero image (${optimized.size} bytes) is not smaller than source (${source.size} bytes).`,
   );
 }
-if (optimized.size > 42000) {
+if (optimized.size > 43000) {
   throw new Error(
     `Optimized hero image (${optimized.size} bytes) exceeds the 43,000-byte mobile LCP budget.`,
   );
