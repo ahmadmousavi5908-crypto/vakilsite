@@ -86,3 +86,52 @@ for (const variant of [
 
   console.log(`Prepared responsive hero variant: ${variantOutput} (${variantFile.size} bytes).`);
 }
+
+for (const width of [384, 540, 720]) {
+  const webpOutput = width === 720
+    ? output
+    : `public/images/lawyer-${width}.webp`;
+  const avifOutput = `public/images/lawyer-${width}.avif`;
+  const avifResult = spawnSync(
+    "npx",
+    [
+      "--yes",
+      "sharp-cli@6.1.0",
+      "--input",
+      input,
+      "--output",
+      avifOutput,
+      "--format",
+      "avif",
+      "--quality",
+      "55",
+      "resize",
+      String(width),
+      String(width),
+    ],
+    { stdio: "inherit" },
+  );
+
+  if (avifResult.error) throw avifResult.error;
+  if (avifResult.status !== 0) {
+    throw new Error(`Hero image ${width}px AVIF conversion failed.`);
+  }
+
+  const [webpFile, avifFile] = await Promise.all([
+    stat(webpOutput).catch(() => null),
+    stat(avifOutput).catch(() => null),
+  ]);
+  if (!webpFile?.isFile() || !avifFile?.isFile() || avifFile.size === 0) {
+    throw new Error(`Hero image ${width}px AVIF/WebP output is missing or empty.`);
+  }
+  if (avifFile.size >= webpFile.size) {
+    throw new Error(
+      `Hero image ${width}px AVIF (${avifFile.size} bytes) is not smaller than WebP (${webpFile.size} bytes).`,
+    );
+  }
+
+  const reduction = ((1 - avifFile.size / webpFile.size) * 100).toFixed(1);
+  console.log(
+    `Prepared responsive AVIF hero variant: ${avifOutput} (${avifFile.size} bytes, ${reduction}% smaller than WebP).`,
+  );
+}

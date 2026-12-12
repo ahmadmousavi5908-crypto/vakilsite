@@ -18,6 +18,8 @@ import { ATTORNEY_OFFICIAL_SOCIAL_PROFILE_URL, buildFaqPageSchema, buildSchemaGr
 import { formatIranianPhoneLabel, PUBLIC_OFFICE_PHONE_FALLBACKS } from "../lib/public-phone-label.mjs";
 const HERO_IMAGE_SRC = "/images/lawyer.webp";
 const HERO_IMAGE_SRCSET = "/images/lawyer-384.webp 384w, /images/lawyer-540.webp 540w, /images/lawyer.webp 720w";
+const HERO_IMAGE_AVIF_SRC = "/images/lawyer-720.avif";
+const HERO_IMAGE_AVIF_SRCSET = "/images/lawyer-384.avif 384w, /images/lawyer-540.avif 540w, /images/lawyer-720.avif 720w";
 const HERO_IMAGE_SIZES = "(max-width: 480px) min(322px, calc(100vw - 78px)), (max-width: 700px) 322px, 352px";
 
 const services = [
@@ -55,9 +57,10 @@ const faqs = [
 ];
 
 export default async function Home() {
-  preload(HERO_IMAGE_SRC, {
+  preload(HERO_IMAGE_AVIF_SRC, {
     as: "image",
-    imageSrcSet: HERO_IMAGE_SRCSET,
+    type: "image/avif",
+    imageSrcSet: HERO_IMAGE_AVIF_SRCSET,
     imageSizes: HERO_IMAGE_SIZES,
     fetchPriority: "high",
   });
@@ -172,18 +175,25 @@ export default async function Home() {
             <div className="lawyer-photo-card">
               <div className="visual-top"><span>ATTORNEY PROFILE · AHVAZ</span><span className="visual-dot" /></div>
               <div className="lawyer-photo-wrap">
-                <img
-                  src={HERO_IMAGE_SRC}
-                  srcSet={HERO_IMAGE_SRCSET}
-                  sizes={HERO_IMAGE_SIZES}
-                  alt="سید احمد موسوی، وکیل پایه یک دادگستری"
-                  width={720}
-                  height={720}
-                  fetchPriority="high"
-                  decoding="async"
-                  className="lawyer-photo-image"
-                  style={{ objectFit: "cover", objectPosition: "center 25%" }}
-                />
+                <picture>
+                  <source
+                    type="image/avif"
+                    srcSet={HERO_IMAGE_AVIF_SRCSET}
+                    sizes={HERO_IMAGE_SIZES}
+                  />
+                  <img
+                    src={HERO_IMAGE_SRC}
+                    srcSet={HERO_IMAGE_SRCSET}
+                    sizes={HERO_IMAGE_SIZES}
+                    alt="سید احمد موسوی، وکیل پایه یک دادگستری"
+                    width={720}
+                    height={720}
+                    fetchPriority="high"
+                    decoding="async"
+                    className="lawyer-photo-image"
+                    style={{ objectFit: "cover", objectPosition: "center 25%" }}
+                  />
+                </picture>
                 <svg className="photo-justice-mark" viewBox="0 0 100 100" aria-hidden="true">
                   <g fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M50 13v65M35 78h30M41 86h18M50 17L20 31M50 17l30 14M20 31L9 57M20 31l11 26M80 31L69 57M80 31l11 26M9 57q11 10 22 0M69 57q11 10 22 0"/>
