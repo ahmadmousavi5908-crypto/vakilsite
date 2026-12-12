@@ -105,8 +105,6 @@ for (const width of [384, 540, 720]) {
       "avif",
       "--quality",
       "55",
-      "--reductionEffort",
-      "6",
       "resize",
       String(width),
       String(width),
