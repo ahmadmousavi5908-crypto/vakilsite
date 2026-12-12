@@ -4360,3 +4360,11 @@ div.section-heading > div > h2 > em {
   .attorney-profile-cta::before { animation: none !important; }
 }
 
+
+
+/* Keep the deferred contact launcher in its established desktop position. */
+@media (min-width: 701px) {
+  .site-contact-launcher {
+    right: clamp(24px, 2.5vw, 36px) !important;
+  }
+}
