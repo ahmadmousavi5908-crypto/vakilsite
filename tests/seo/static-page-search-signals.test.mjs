@@ -274,3 +274,11 @@ test("publishes canonical search metadata for the legal navigator", () => {
   const sitemapSource = readFileSync(new URL("../../src/app/sitemap.js", import.meta.url), "utf8");
   assert.match(sitemapSource, /path: "\/legal-navigator",\s*\.\.\.getStaticPageSearchSignals\("\/legal-navigator", siteUrl\)/);
 });
+
+
+test("keeps the responsive AVIF picture wrapper inside the attorney portrait frame", () => {
+  const globalCss = readFileSync(new URL("../../src/app/globals.css", import.meta.url), "utf8");
+
+  assert.match(globalCss, /\.lawyer-photo-wrap\s*>\s*picture\s*\{[^}]*display:\s*block\s*!important/u);
+  assert.match(globalCss, /\.lawyer-photo-wrap\s*>\s*picture\s*>\s*img\.lawyer-photo-image\s*\{[\s\S]*?width:\s*100%\s*!important;[\s\S]*?height:\s*100%\s*!important;/u);
+});
