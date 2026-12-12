@@ -52,6 +52,7 @@ console.log(
 for (const variant of [
   { width: 384, quality: 75 },
   { width: 540, quality: 75 },
+  { width: 576, quality: 75 },
 ]) {
   const variantOutput = `public/images/lawyer-${variant.width}.webp`;
   const variantResult = spawnSync(
