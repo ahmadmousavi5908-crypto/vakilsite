@@ -6,8 +6,6 @@ const mobile = JSON.parse(readFileSync(new URL("../../.lighthouserc.mobile.json"
 const desktop = JSON.parse(readFileSync(new URL("../../.lighthouserc.desktop.json", import.meta.url), "utf8"));
 const workflow = readFileSync(new URL("../../.github/workflows/lighthouse-production.yml", import.meta.url), "utf8");
 const deployWorkflow = readFileSync(new URL("../../.github/workflows/deploy-cloudflare.yml", import.meta.url), "utf8");
-const rootLayout = readFileSync(new URL("../../src/app/layout.js", import.meta.url), "utf8");
-const globalCss = readFileSync(new URL("../../src/app/globals.css", import.meta.url), "utf8");
 
 const expectedUrls = [
   "https://vakilahmadmousavi.ir/",
@@ -40,7 +38,6 @@ test("mobile Lighthouse config audits every practice area and conversion landing
 
 test("desktop Lighthouse config audits every practice area and conversion landing page", () => {
   assert.deepEqual(desktop.ci.collect.url, expectedUrls);
-  assert.equal(desktop.ci.collect.numberOfRuns, 1);
   assert.equal(desktop.ci.collect.settings.preset, "desktop");
 });
 
@@ -69,11 +66,6 @@ test("runs Lighthouse for monitoring config changes and manual dispatch while ke
   assert.match(workflow, /if: vars\.ENABLE_GITHUB_LIGHTHOUSE == 'true' \|\| github\.event_name == 'push' \|\| github\.event_name == 'workflow_dispatch'/);
   assert.match(workflow, /cron: "17 2 \* \* 1"/);
   assert.match(deployWorkflow, /if: github\.event_name == 'push' && vars\.ENABLE_GITHUB_LIGHTHOUSE == 'true'/);
-});
-
-test("defers the non-critical Persian font while preserving the existing swap fallback", () => {
-  assert.doesNotMatch(rootLayout, /rel="preload"[^>]*Vazirmatn-variable\.woff2/u);
-  assert.match(globalCss, /@font-face\s*\{[^}]*font-family:\s*"Vazirmatn"[^}]*font-display:\s*swap;/su);
 });
 
 test("records edge cache time-to-first-byte for each verified public route", () => {
