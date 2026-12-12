@@ -2,6 +2,7 @@ import { WorkerEntrypoint } from "cloudflare:workers";
 import { default as handler } from "./.open-next/worker.js";
 import { isCacheableMavisAsset, isCacheablePublicApi, isCacheablePublicImage, isCacheablePublicPage } from "./src/lib/cache/public-route-policy.mjs";
 import { withPublicImageCacheHeaders } from "./src/lib/cache/optimized-image-headers.mjs";
+import { buildCloudflareNetworkTiming } from "./src/lib/performance/cloudflare-network-timing.mjs";
 
 const CANONICAL_HOST = "vakilahmadmousavi.ir";
 const WWW_HOST = "www.vakilahmadmousavi.ir";
@@ -23,6 +24,32 @@ function redirectToCanonical(request) {
   return new Response(null, {
     status: 301,
     headers: privateNoStoreHeaders({ Location: target.toString() }),
+  });
+}
+
+function withCloudflareNetworkTiming(response, request) {
+  if (
+    request.method !== "GET" ||
+    !request.headers.get("Accept")?.includes("text/html") ||
+    response.status !== 200 ||
+    !response.headers.get("Content-Type")?.toLowerCase().includes("text/html")
+  ) {
+    return response;
+  }
+
+  const timing = buildCloudflareNetworkTiming(request.cf);
+  if (!timing) return response;
+
+  const headers = new Headers(response.headers);
+  const existing = headers.get("Server-Timing");
+  headers.set("Server-Timing", [existing, timing].filter(Boolean).join(", "));
+
+  // Add viewer-specific diagnostics after the cached HTML response is read.
+  // This keeps carrier and edge metadata out of the shared cache entry.
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
   });
 }
 
@@ -109,11 +136,12 @@ export default {
       // Keep explicitly public HTML fresh at the edge for ten minutes, then refresh
       // stale content in the background. Browser caching remains controlled by
       // the route response headers, and private/RSC requests bypass this branch.
-      return app.fetch(request, {
+      const response = await app.fetch(request, {
         cf: {
           cacheControl: "public, max-age=600, stale-while-revalidate=600",
         },
       });
+      return withCloudflareNetworkTiming(response, request);
     }
 
     // Everything else bypasses the inner entrypoint cache by default.
