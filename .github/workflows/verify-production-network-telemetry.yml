@@ -52,7 +52,7 @@ jobs:
 
             SERVER_TIMING="$server_timing" PAGE_PATH="$path" node --input-type=module <<'NODE'
           const header = process.env.SERVER_TIMING ?? "";
-          const entry = header.match(/(?:^|,\\s*)cfnet;desc="([^"]*)"/i);
+          const entry = header.match(/(?:^|,\s*)cfnet;desc="([^"]*)"/i);
           if (!entry) {
             throw new Error("The HTML response does not expose the expected cfnet Server-Timing entry.");
           }
