@@ -109,6 +109,8 @@ jobs:
           tests/mavis/legal-research-dossier.test.mjs
       - name: Test isolate-local cache behavior
         run: node --test tests/cache/in-memory-cache.test.mjs tests/cache/stale-while-revalidate.test.mjs tests/cache/public-route-policy.test.mjs tests/cache/optimized-image-headers.test.mjs
+      - name: Test Cloudflare network timing metadata
+        run: node --test tests/performance/cloudflare-network-timing.test.mjs
       - name: Run ESLint
         run: npm run lint
       - name: Build production site
