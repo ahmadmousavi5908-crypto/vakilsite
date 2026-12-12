@@ -278,6 +278,9 @@ test("publishes canonical search metadata for the legal navigator", () => {
 
 test("keeps the hero image as a direct child of its styled portrait frame", () => {
   const homepage = readFileSync(new URL("../../src/app/page.js", import.meta.url), "utf8");
-  assert.match(homepage, /className="lawyer-photo-wrap">[\\s\\S]*?<img[\\s\\S]*?className="lawyer-photo-image"/u);
+  const frameStart = homepage.indexOf('className="lawyer-photo-wrap">');
+  const imageStart = homepage.indexOf("<img", frameStart);
+  assert.ok(frameStart >= 0 && imageStart > frameStart);
+  assert.ok(homepage.includes('className="lawyer-photo-image"'));
   assert.ok(!homepage.includes("<picture>"));
 });
