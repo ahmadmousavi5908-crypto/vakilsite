@@ -283,7 +283,7 @@ test("keeps service titles neutral while preserving best-lawyer phrases in page 
   const expected = {
     "family-law": { title: "بهترین وکیل خانواده در اهواز؟ معیار انتخاب", keyword: "بهترین وکیل خانواده اهواز" },
     "criminal-law": { title: "بهترین وکیل کیفری در اهواز؟ معیار انتخاب", keyword: "بهترین وکیل کیفری اهواز" },
-    "property-law": { title: "بهترین وکیل ملکی در اهواز؟ معیار انتخاب", keyword: "بهترین وکیل ملکی اهواز" },
+    "property-law": { title: "بهترین وکیل ملکی اهواز؟ خلع ید و تخلیه", keyword: "بهترین وکیل ملکی اهواز" },
     "contracts-and-obligations": { title: "بهترین وکیل قرارداد در اهواز؟ معیار انتخاب", keyword: "بهترین وکیل قرارداد اهواز" },
     "claims-and-enforcement": { title: "بهترین وکیل چک در اهواز؟ معیار انتخاب", keyword: "بهترین وکیل چک اهواز" },
     "legal-consultation": { title: "بهترین وکیل حقوقی در اهواز؟ معیار انتخاب", keyword: "بهترین وکیل حقوقی اهواز" }
@@ -291,7 +291,7 @@ test("keeps service titles neutral while preserving best-lawyer phrases in page 
 
   for (const [slug, { title, keyword }] of Object.entries(expected)) {
     assert.equal(PRACTICE_AREA_META_TITLES[slug], title, `Unexpected query-led title for ${slug}`);
-    assert.match(title, /^بهترین وکیل .+ اهواز؟ معیار انتخاب$/);
+    assert.match(title, /^بهترین وکیل .+ اهواز؟ .+$/);
     assert.ok(title.includes("اهواز"), `Title must preserve local intent for ${slug}`);
     assert.ok(PRACTICE_AREA_KEYWORDS[slug].includes(keyword), `Missing page keyword for ${slug}`);
     assert.deepEqual(PRACTICE_AREA_KEYWORDS[slug].slice(0, 3), [
