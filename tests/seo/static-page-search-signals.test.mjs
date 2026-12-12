@@ -130,7 +130,9 @@ test("keeps non-homepage styles out of the homepage critical CSS bundle", () => 
   assert.match(homepage, /import \{ preload \} from "react-dom"/);
   assert.match(homepage, /preload\(HERO_IMAGE_AVIF_SRC,\s*\{/);
   assert.match(homepage, /imageSrcSet:\s*HERO_IMAGE_AVIF_SRCSET/);
-  assert.match(homepage, /srcSet=\{HERO_IMAGE_AVIF_SRCSET\}/);\n  assert.match(homepage, /srcSet=\{HERO_IMAGE_SRCSET\}/);\n  assert.match(homepage, /type: "image\\/avif"/);
+  assert.match(homepage, /srcSet=\{HERO_IMAGE_AVIF_SRCSET\}/);
+  assert.match(homepage, /srcSet=\{HERO_IMAGE_SRCSET\}/);
+  assert.ok(homepage.includes('type: "image/avif"'));
   assert.match(homepage, /sizes=\{HERO_IMAGE_SIZES\}/);
   assert.match(homepage, /fetchPriority="high"/);
   assert.doesNotMatch(homepage, /unoptimized/);
