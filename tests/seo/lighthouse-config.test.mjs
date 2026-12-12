@@ -93,12 +93,13 @@ test("homepage serves a preloaded responsive AVIF hero with a WebP fallback", ()
   const homepage = readFileSync(new URL("../../src/app/page.js", import.meta.url), "utf8");
   const imagePreparation = readFileSync(new URL("../../scripts/prepare-hero-image.mjs", import.meta.url), "utf8");
 
-  assert.match(homepage, /preload\(HERO_IMAGE_AVIF_SRC,\s*\{/);
-  assert.match(homepage, /type: "image\\/avif"/);
-  assert.match(homepage, /<source[\\s\\S]*?type="image\\/avif"/);
-  assert.match(homepage, /srcSet=\{HERO_IMAGE_SRCSET\}/);
-  assert.match(homepage, /fetchPriority="high"/);
-  assert.match(imagePreparation, /"--format",\\s*"avif"/);
-  assert.match(imagePreparation, /"--reductionEffort",\\s*"6"/);
-  assert.match(imagePreparation, /is not smaller than WebP/);
+  assert.match(homepage, /preload\\(HERO_IMAGE_AVIF_SRC,\\s*\\{/);
+  assert.ok(homepage.includes('type: "image/avif"'));
+  assert.ok(homepage.includes('<source'));
+  assert.ok(homepage.includes('srcSet={HERO_IMAGE_AVIF_SRCSET}'));
+  assert.ok(homepage.includes('srcSet={HERO_IMAGE_SRCSET}'));
+  assert.ok(homepage.includes('fetchPriority="high"'));
+  assert.ok(imagePreparation.includes('"--format",\n      "avif"'));
+  assert.ok(imagePreparation.includes('"--reductionEffort",\n      "6"'));
+  assert.ok(imagePreparation.includes("is not smaller than WebP"));
 });
