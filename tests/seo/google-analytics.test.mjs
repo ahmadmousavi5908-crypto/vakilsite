@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getContactClickSource, getGoogleAnalyticsMeasurementId, getLeadMethodFromHref, getRequestCtaLocation, isProductionAnalyticsHost, trackClientIntakeSubmitted, trackLeadContact, trackRequestCtaClick, trackRequestFormViewed, trackRequestPrepared, trackServiceFinderCompleted, trackServiceFinderStarted } from "../../src/lib/google-analytics.mjs";
+import { getContactClickSource, getGoogleAnalyticsMeasurementId, getLeadMethodFromHref, getRequestCtaLocation, isProductionAnalyticsHost, trackClientIntakeSubmitted, trackLeadContact, trackNetworkQualitySample, trackRequestCtaClick, trackRequestFormViewed, trackRequestPrepared, trackServiceFinderCompleted, trackServiceFinderStarted } from "../../src/lib/google-analytics.mjs";
 import { readFileSync } from "node:fs";
 
 const analyticsComponent = readFileSync(new URL("../../src/components/GoogleAnalytics.jsx", import.meta.url), "utf8");
@@ -271,4 +271,35 @@ test("offers a one-tap office call from the hero using the centrally managed pho
 test("keeps the homepage lightweight while linking visitors to the full legal article library", () => {
   assert.match(homepage, /articles\.slice\(0, 4\)\.map/u);
   assert.match(homepage, /Link href="\/articles">ورود به کتابخانه راهنماهای حقوقی/u);
+});
+
+test("tracks privacy-safe real visitor network quality samples", () => {
+  const originalWindow = globalThis.window;
+  const calls = [];
+  globalThis.window = {
+    location: { hostname: "vakilahmadmousavi.ir" },
+    gtag: (...args) => calls.push(args),
+  };
+
+  try {
+    assert.equal(trackNetworkQualitySample([
+      { name: "cfnet", description: "asn=197207|proto=HTTP/3|colo=FRA|quic=84|rate=245760" },
+    ], "/"), true);
+    assert.deepEqual(calls, [[
+      "event",
+      "network_quality_sample",
+      {
+        page_path: "/",
+        carrier_asn: 197207,
+        edge_colo: "FRA",
+        transport_protocol: "HTTP/3",
+        client_rtt_ms: 84,
+        delivery_rate_bps: 245760,
+      },
+    ]]);
+    assert.equal(trackNetworkQualitySample([], "/"), false);
+  } finally {
+    if (originalWindow === undefined) delete globalThis.window;
+    else globalThis.window = originalWindow;
+  }
 });

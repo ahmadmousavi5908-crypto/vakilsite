@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { getContactClickSource, getGoogleAnalyticsMeasurementId, getLeadMethodFromHref, getRequestCtaLocation, isProductionAnalyticsHost, trackLeadContact, trackRequestCtaClick } from "../lib/google-analytics.mjs";
+import { getContactClickSource, getGoogleAnalyticsMeasurementId, getLeadMethodFromHref, getRequestCtaLocation, isProductionAnalyticsHost, trackLeadContact, trackRequestCtaClick, trackNetworkQualitySample } from "../lib/google-analytics.mjs";
 
 export default function GoogleAnalytics({ measurementId }) {
   const id = getGoogleAnalyticsMeasurementId(measurementId);
@@ -17,6 +17,13 @@ export default function GoogleAnalytics({ measurementId }) {
       window.gtag("js", new Date());
       window.gtag("config", id);
       window.__vakilsiteGaConfigured = id;
+    }
+
+    if (!window.__vakilsiteNetworkSampleTracked) {
+      const navigationEntry = window.performance?.getEntriesByType?.("navigation")?.[0];
+      if (trackNetworkQualitySample(navigationEntry?.serverTiming, pathname)) {
+        window.__vakilsiteNetworkSampleTracked = true;
+      }
     }
 
     const interactionEvents = ["pointerdown", "keydown", "touchstart"];

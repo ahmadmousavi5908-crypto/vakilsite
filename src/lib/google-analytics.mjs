@@ -1,3 +1,5 @@
+import { parseCloudflareNetworkTiming } from "./performance/network-quality-analytics.mjs";
+
 const MEASUREMENT_ID_PATTERN = /^G-[A-Z0-9]{6,20}$/;
 const WHATSAPP_HOSTS = new Set(["wa.me", "api.whatsapp.com", "web.whatsapp.com", "whatsapp.com"]);
 const CONTACT_METHODS = new Set(["phone", "email", "whatsapp", "bale", "rubika"]);
@@ -131,5 +133,15 @@ export function trackRequestPrepared(pagePath, method = "whatsapp") {
 export function trackClientIntakeSubmitted() {
   return trackFunnelEvent("client_intake_submitted", {
     form_id: "mavis_legal_navigator",
+  });
+}
+
+export function trackNetworkQualitySample(entries, pagePath = "/") {
+  const metrics = parseCloudflareNetworkTiming(entries);
+  if (!metrics) return false;
+
+  return trackFunnelEvent("network_quality_sample", {
+    page_path: getSafePagePath(pagePath),
+    ...metrics,
   });
 }
