@@ -35,7 +35,7 @@ export const metadata = {
             ? { google: process.env.GOOGLE_SITE_VERIFICATION }
             : {}),
           ...(process.env.BING_SITE_VERIFICATION
-            ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } }
+            ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION }
             : {}),
         },
       }
@@ -94,9 +94,6 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="fa" dir="rtl" data-scroll-behavior="smooth">
-      <head>
-        <link rel="preload" href="/fonts/Vazirmatn-variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" fetchPriority="low" />
-      </head>
       <body>
         {children}
         <GoogleAnalytics measurementId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID} />
