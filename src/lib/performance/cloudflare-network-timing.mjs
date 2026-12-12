@@ -10,7 +10,7 @@ export function buildCloudflareNetworkTiming(cf) {
 
   const fields = [
     ["asn", safeInteger(cf.asn)],
-    ["proto", safeToken(cf.httpProtocol, /^HTTP\\/(?:1\\.1|2|3)$/)],
+    ["proto", safeToken(cf.httpProtocol, /^HTTP\/(?:1\.1|2|3)$/)],
     ["org", typeof cf.asOrganization === "string" && cf.asOrganization.length && !/[\r\n]/.test(cf.asOrganization)
       ? encodeURIComponent(cf.asOrganization.slice(0, 96))
       : null],
