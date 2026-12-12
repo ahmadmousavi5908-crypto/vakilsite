@@ -265,13 +265,6 @@ export default function SocialContactDock({ initialOpen = false } = {}) {
       )}
       <SocialContactDockToggle open={open} onClick={toggleOpen} />
 
-      <style jsx global>{`
-        @media (min-width: 701px) {
-          .site-contact-launcher {
-            right: clamp(24px, 2.5vw, 36px) !important;
-          }
-        }
-      `}</style>
     </div>
   );
 }
