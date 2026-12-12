@@ -35,7 +35,7 @@ export const metadata = {
             ? { google: process.env.GOOGLE_SITE_VERIFICATION }
             : {}),
           ...(process.env.BING_SITE_VERIFICATION
-            ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION }
+            ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } }
             : {}),
         },
       }
