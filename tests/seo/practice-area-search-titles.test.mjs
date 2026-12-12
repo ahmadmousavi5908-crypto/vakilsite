@@ -12,17 +12,17 @@ import {
 const expectedTitles = {
   "family-law": "بهترین وکیل خانواده در اهواز؟ معیار انتخاب",
   "criminal-law": "بهترین وکیل کیفری در اهواز؟ معیار انتخاب",
-  "property-law": "بهترین وکیل ملکی در اهواز؟ معیار انتخاب",
+  "property-law": "بهترین وکیل ملکی اهواز؟ خلع ید و تخلیه",
   "registration-law": "بهترین وکیل ثبتی در اهواز؟ معیار انتخاب",
   "contracts-and-obligations": "بهترین وکیل قرارداد در اهواز؟ معیار انتخاب",
   "claims-and-enforcement": "بهترین وکیل چک در اهواز؟ معیار انتخاب",
   "legal-consultation": "بهترین وکیل حقوقی در اهواز؟ معیار انتخاب",
   "labor-social-security": "بهترین وکیل کار در اهواز؟ معیار انتخاب",
   "administrative-law": "بهترین وکیل اداری در اهواز؟ معیار انتخاب",
-  "tax-law": "بهترین وکیل مالیاتی در اهواز؟ معیار انتخاب",
+  "tax-law": "بهترین وکیل مالیاتی اهواز؟ برگ تشخیص",
   "insurance-liability": "بهترین وکیل بیمه در اهواز؟ معیار انتخاب",
   "commercial-law": "بهترین وکیل تجاری در اهواز؟ معیار انتخاب",
-  "inheritance-estate": "بهترین وکیل ارث در اهواز؟ معیار انتخاب",
+  "inheritance-estate": "بهترین وکیل ارث اهواز؟ انحصار وراثت",
 };
 
 const expectedMetaTitles = Object.fromEntries(
@@ -33,7 +33,7 @@ test("uses best-lawyer query language as a question-led selection title, not a s
   assert.deepEqual(PRACTICE_AREA_SEARCH_TITLES, expectedTitles);
   assert.deepEqual(PRACTICE_AREA_META_TITLES, expectedMetaTitles);
   for (const title of Object.values(PRACTICE_AREA_META_TITLES)) {
-    assert.match(title, /^بهترین وکیل .+ اهواز؟ معیار انتخاب$/);
+    assert.match(title, /^بهترین وکیل .+ اهواز؟ .+$/);
     assert.ok(title.includes("اهواز"), `Title must preserve the local intent: ${title}`);
     assert.ok(`${title} | سید احمد موسوی`.length <= 60, `Service title exceeds 60 characters: ${title}`);
   }
