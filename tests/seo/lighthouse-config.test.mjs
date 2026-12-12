@@ -99,5 +99,5 @@ test("homepage preloads the responsive WebP hero and preserves direct-child styl
   assert.ok(homepage.includes('className="lawyer-photo-image"'));
   assert.ok(!homepage.includes("<picture>"));
   assert.ok(imagePreparation.includes('"--quality",\n    "75"'));
-  assert.ok(imagePreparation.includes("42,000-byte mobile LCP budget"));
+  assert.ok(imagePreparation.includes("43,000-byte mobile LCP budget"));
 });
