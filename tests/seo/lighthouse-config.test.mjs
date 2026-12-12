@@ -6,6 +6,8 @@ const mobile = JSON.parse(readFileSync(new URL("../../.lighthouserc.mobile.json"
 const desktop = JSON.parse(readFileSync(new URL("../../.lighthouserc.desktop.json", import.meta.url), "utf8"));
 const workflow = readFileSync(new URL("../../.github/workflows/lighthouse-production.yml", import.meta.url), "utf8");
 const deployWorkflow = readFileSync(new URL("../../.github/workflows/deploy-cloudflare.yml", import.meta.url), "utf8");
+const rootLayout = readFileSync(new URL("../../src/app/layout.js", import.meta.url), "utf8");
+const globalCss = readFileSync(new URL("../../src/app/globals.css", import.meta.url), "utf8");
 
 const expectedUrls = [
   "https://vakilahmadmousavi.ir/",
@@ -63,18 +65,21 @@ test("production Lighthouse workflow is pinned, scheduled and manually runnable"
   assert.match(workflow, /lighthouse-reports\//);
 });
 
-
 test("runs Lighthouse for monitoring config changes and manual dispatch while keeping scheduled runs opt-in", () => {
   assert.match(workflow, /if: vars\.ENABLE_GITHUB_LIGHTHOUSE == 'true' \|\| github\.event_name == 'push' \|\| github\.event_name == 'workflow_dispatch'/);
   assert.match(workflow, /cron: "17 2 \* \* 1"/);
   assert.match(deployWorkflow, /if: github\.event_name == 'push' && vars\.ENABLE_GITHUB_LIGHTHOUSE == 'true'/);
 });
 
+test("defers the non-critical Persian font while preserving the existing swap fallback", () => {
+  assert.doesNotMatch(rootLayout, /rel="preload"[^>]*Vazirmatn-variable\.woff2/u);
+  assert.match(globalCss, /@font-face\s*\{[^}]*font-family:\s*"Vazirmatn"[^}]*font-display:\s*swap;/su);
+});
+
 test("records edge cache time-to-first-byte for each verified public route", () => {
   assert.match(deployWorkflow, /%\{time_starttransfer\}/);
   assert.match(deployWorkflow, /ttfb_seconds=/);
 });
-
 
 test("warms edge cache over one persistent connection and logs privacy-safe diagnostics", () => {
   const cacheFunction = deployWorkflow.match(/verify_edge_hit\(\)\s*\{([\s\S]*?)\n\s*\}/u)?.[1] ?? "";
@@ -88,7 +93,6 @@ test("warms edge cache over one persistent connection and logs privacy-safe diag
   assert.doesNotMatch(cacheFunction, /Cookie:\s*\$\{?cookie/i);
 });
 
-
 test("homepage preloads responsive AVIF with WebP fallback and preserves portrait sizing", () => {
   const homepage = readFileSync(new URL("../../src/app/page.js", import.meta.url), "utf8");
   const imagePreparation = readFileSync(new URL("../../scripts/prepare-hero-image.mjs", import.meta.url), "utf8");
@@ -97,7 +101,7 @@ test("homepage preloads responsive AVIF with WebP fallback and preserves portrai
   assert.ok(homepage.includes("preload(HERO_IMAGE_AVIF_SRC, {"));
   assert.ok(homepage.includes('type: "image/avif"'));
   assert.ok(homepage.includes("imageSrcSet: HERO_IMAGE_AVIF_SRCSET"));
-  assert.ok(homepage.includes('<source'));
+  assert.ok(homepage.includes("<source"));
   assert.ok(homepage.includes('type="image/avif"'));
   assert.ok(homepage.includes("srcSet={HERO_IMAGE_AVIF_SRCSET}"));
   assert.ok(homepage.includes("srcSet={HERO_IMAGE_SRCSET}"));
