@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { getContactClickSource, getGoogleAnalyticsMeasurementId, getLeadMethodFromHref, getRequestCtaLocation, isProductionAnalyticsHost, trackLeadContact, trackRequestCtaClick, trackNetworkQualitySample } from "../lib/google-analytics.mjs";
+import { getContactClickSource, getGoogleAnalyticsMeasurementId, getLeadMethodFromHref, getRequestCtaLocation, isProductionAnalyticsHost, trackClientIntakeFormViewed, trackLeadContact, trackRequestCtaClick, trackNetworkQualitySample } from "../lib/google-analytics.mjs";
 
 export default function GoogleAnalytics({ measurementId }) {
   const id = getGoogleAnalyticsMeasurementId(measurementId);
@@ -53,6 +53,25 @@ export default function GoogleAnalytics({ measurementId }) {
       idleTimer = window.setTimeout(loadGoogleAnalytics, 8000);
     }
 
+    let callbackFormObserver;
+    const callbackForm = document.querySelector("[data-callback-intake-form]");
+    if (callbackForm) {
+      const trackVisibleCallbackForm = () => {
+        trackClientIntakeFormViewed(pathname, "consultation_callback");
+      };
+      if (typeof IntersectionObserver !== "function") {
+        trackVisibleCallbackForm();
+      } else {
+        callbackFormObserver = new IntersectionObserver((entries) => {
+          if (entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.35)) {
+            trackVisibleCallbackForm();
+            callbackFormObserver?.disconnect();
+          }
+        }, { threshold: 0.35 });
+        callbackFormObserver.observe(callbackForm);
+      }
+    }
+
     function handleContactClick(event) {
       if (!(event.target instanceof Element)) return;
       const anchor = event.target.closest("a[href]");
@@ -62,7 +81,7 @@ export default function GoogleAnalytics({ measurementId }) {
       if (typeof href === "string") {
         try {
           const target = new URL(href, window.location.href);
-          if (target.origin === window.location.origin && target.hash === "#contact") {
+          if (target.origin === window.location.origin && (target.hash === "#contact" || target.hash === "#callback")) {
             trackRequestCtaClick(window.location.pathname, getRequestCtaLocation(anchor));
           }
         } catch {}
@@ -81,6 +100,7 @@ export default function GoogleAnalytics({ measurementId }) {
         window.removeEventListener(eventName, loadGoogleAnalytics);
       });
       document.removeEventListener("click", handleContactClick, true);
+      callbackFormObserver?.disconnect();
     };
   }, [id, pathname]);
 
