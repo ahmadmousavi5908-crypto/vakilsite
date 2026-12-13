@@ -2,6 +2,8 @@ import { HTML_LIMITED_BOT_USER_AGENT } from "./src/lib/seo/html-limited-bots.mjs
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Keep production source maps private to explicitly opted-in CI diagnostic builds.
+  productionBrowserSourceMaps: process.env.VAKILSITE_PRIVATE_SOURCE_MAPS === "true",
   poweredByHeader: false,
   // Keep metadata in the initial HTML for search and AI crawlers that do not execute JavaScript.
   htmlLimitedBots: HTML_LIMITED_BOT_USER_AGENT,
