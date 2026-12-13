@@ -75,7 +75,7 @@ export default function SocialLinksPublic({ compact = false }) {
         observer.disconnect();
         load();
       }
-    }, { rootMargin: "1200px 0px" });
+    }, { rootMargin: "600px 0px" });
     observer.observe(root);
 
     return () => {
