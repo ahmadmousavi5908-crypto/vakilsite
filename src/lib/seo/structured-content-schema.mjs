@@ -109,6 +109,26 @@ export function buildPracticeAreaServiceSchema(siteUrl, area) {
   };
 }
 
+export function buildKhuzestanRegionalServiceSchema(siteUrl) {
+  const origin = getOrigin(siteUrl);
+  if (!origin) return null;
+
+  const url = new URL("/locations/khuzestan", origin).href;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "@id": url + "#regional-legal-services",
+    name: "خدمات حقوقی در اهواز و خوزستان",
+    serviceType: "خدمات حقوقی",
+    description: "بررسی اولیه درخواست‌های حقوقی از شهرهای خوزستان؛ دفتر فعالیت در اهواز مستقر است و امکان پذیرش و شیوه ارائه خدمت پس از بررسی موضوع و مرجع رسیدگی مشخص می‌شود.",
+    url,
+    inLanguage: "fa-IR",
+    provider: { "@id": origin + "/#attorney" },
+    areaServed: buildKhuzestanAreaServed(),
+  };
+}
+
 export function buildFaqPageSchema(pageUrl, faqs) {
   if (typeof pageUrl !== "string" || !Array.isArray(faqs)) return null;
 
