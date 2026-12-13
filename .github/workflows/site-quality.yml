@@ -115,6 +115,8 @@ jobs:
         run: node --test tests/performance/public-html-edge-cache.test.mjs
       - name: Test real visitor network quality analytics
         run: node --test tests/performance/network-quality-analytics.test.mjs tests/seo/google-analytics.test.mjs
+      - name: Test deferred contact dock hydration
+        run: node --test tests/performance/deferred-contact-dock.test.mjs
       - name: Run ESLint
         run: npm run lint
       - name: Build production site

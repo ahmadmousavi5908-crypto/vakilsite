@@ -1,5 +1,5 @@
 import "./globals.css";
-import SocialContactDock from "../components/SocialContactDock";
+import DeferredSocialContactDock from "../components/DeferredSocialContactDock";
 import GoogleAnalytics from "../components/GoogleAnalytics";
 import AttorneyProfileDock from "../components/AttorneyProfileDock";
 import GlobalMobileMenu from "../components/GlobalMobileMenu";
@@ -102,7 +102,7 @@ export default function RootLayout({ children }) {
         <GoogleAnalytics measurementId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID} />
         <GlobalMobileMenu />
         <AttorneyProfileDock />
-        <SocialContactDock />
+        <DeferredSocialContactDock />
       </body>
     </html>
   );
