@@ -5,6 +5,7 @@ import { preload } from "react-dom";
 /* eslint-disable @next/next/no-img-element -- Build-generated responsive assets avoid unsupported runtime image transforms. */
 import { DeferredRequestForm, DeferredServiceFinder, DeferredSocialLinks } from "../components/DeferredHomepageWidgets";
 import { practiceAreas } from "../data/practice-areas";
+import { KHUZESTAN_SERVICE_AREAS } from "../data/khuzestan-service-areas.js";
 import { articles as staticArticles } from "../data/articles";
 import { HomepageOfficeDetails, HomepageOfficePhoneLinks } from "../components/HomepageOfficeData";
 import JsonLd from "../components/JsonLd";
@@ -36,13 +37,7 @@ const requestServices = practiceAreas.map((area, index) => ({
   title: area.title,
 }));
 
-const cities = [
-  "اهواز", "آبادان", "خرمشهر", "دزفول", "ماهشهر", "بندر امام خمینی",
-  "بهبهان", "شوشتر", "اندیمشک", "ایذه", "شوش", "مسجدسلیمان",
-  "رامهرمز", "شادگان", "حمیدیه", "کارون", "باوی", "هویزه",
-  "سوسنگرد", "لالی", "هفتکل", "آغاجاری", "امیدیه", "رامشیر",
-  "گتوند", "باغ‌ملک", "هندیجان", "دشت آزادگان", "اندیکا", "صیدون",
-];
+const cities = KHUZESTAN_SERVICE_AREAS;
 
 const faqs = [
   ["بهترین وکیل اهواز را چگونه انتخاب کنم؟", "برای انتخاب آگاهانه، پروانه وکالت و هویت حرفه‌ای را از مرجع رسمی بررسی کنید، تجربه مرتبط با نوع پرونده را با شواهد قابل ارزیابی بسنجید، درباره حدود خدمات و حق‌الوکاله شفاف سؤال کنید و از وعده تضمین نتیجه پرهیز کنید. عبارت‌هایی مانند بهترین وکیل، وکیل حرفه‌ای یا وکیل باتجربه بیانگر نیت جست‌وجو هستند و به‌تنهایی رتبه یا برتری هیچ وکیلی را اثبات نمی‌کنند."],
