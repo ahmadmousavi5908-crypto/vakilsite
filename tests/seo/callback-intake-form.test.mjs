@@ -11,12 +11,15 @@ import {
   trackClientIntakeFormStarted,
   trackClientIntakeFormViewed,
   trackClientIntakeSubmitted,
+  getRequestCtaLocation,
+  trackRequestCtaClick,
 } from "../../src/lib/google-analytics.mjs";
 
 const callbackForm = readFileSync(new URL("../../src/components/CallbackIntakeForm.jsx", import.meta.url), "utf8");
 const consultationPage = readFileSync(new URL("../../src/app/consultation/page.js", import.meta.url), "utf8");
 const homepage = readFileSync(new URL("../../src/app/page.js", import.meta.url), "utf8");
 const analyticsComponent = readFileSync(new URL("../../src/components/GoogleAnalytics.jsx", import.meta.url), "utf8");
+const privacyPage = readFileSync(new URL("../../src/app/privacy/page.js", import.meta.url), "utf8");
 
 const validPayload = {
   name: "آزمایش درخواست",
@@ -61,6 +64,8 @@ test("consultation page keeps the existing messenger form and exposes the callba
   assert.match(homepage, /\/consultation#callback/);
   assert.match(analyticsComponent, /target\.hash === "#callback"/);
   assert.match(analyticsComponent, /trackClientIntakeFormViewed/);
+  assert.match(callbackForm, /href="\/privacy"/);
+  assert.match(privacyPage, /فرم درخواست تماس تلفنی/);
 });
 
 test("callback analytics records only generic funnel metadata after successful storage", (t) => {
@@ -75,10 +80,14 @@ test("callback analytics records only generic funnel metadata after successful s
     else globalThis.window = originalWindow;
   });
 
+  const contactAnchor = { closest: (selector) => selector === ".contact-copy" ? {} : null };
+  assert.equal(getRequestCtaLocation(contactAnchor), "contact");
+  assert.equal(trackRequestCtaClick("/", "contact"), true);
   assert.equal(trackClientIntakeFormViewed("/consultation", "consultation_callback"), true);
   assert.equal(trackClientIntakeFormStarted("/consultation", "consultation_callback"), true);
   assert.equal(trackClientIntakeSubmitted("/consultation", "consultation_callback"), true);
   assert.deepEqual(events, [
+    ["event", "request_cta_click", { page_path: "/", location: "contact" }],
     ["event", "client_intake_form_view", { form_id: "consultation_callback", page_path: "/consultation" }],
     ["event", "client_intake_form_start", { form_id: "consultation_callback", page_path: "/consultation" }],
     ["event", "client_intake_submitted", { form_id: "consultation_callback", page_path: "/consultation" }],
