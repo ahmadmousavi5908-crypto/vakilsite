@@ -129,8 +129,9 @@ jobs:
           set -euo pipefail
           mkdir -p bundle-analysis
           while IFS= read -r -d '' file; do
-            mkdir -p "bundle-analysis/$(dirname "$file")"
-            cp "$file" "bundle-analysis/$file"
+            relative_path="${file#.next/}"
+            mkdir -p "bundle-analysis/$(dirname "$relative_path")"
+            cp "$file" "bundle-analysis/$relative_path"
           done < <(find .next/static -type f -name '*.js.map' -print0)
           count="$(find bundle-analysis -type f -name '*.js.map' | wc -l | tr -d ' ')"
           if [[ "$count" -eq 0 ]]; then
