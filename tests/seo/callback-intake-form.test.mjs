@@ -54,6 +54,7 @@ test("callback form sends only minimal fields to the existing public Edge Functi
   assert.match(callbackForm, /credentials:\s*"omit"/);
   assert.doesNotMatch(callbackForm, /Authorization|authorization/);
   assert.match(callbackForm, /website/);
+  assert.match(callbackForm, /response\.status === 201 && result\.recorded === true\) \{\s*trackClientIntakeSubmitted/);
   assert.doesNotMatch(callbackForm, /caseDetails|caseDescription|documentUpload|type="file"|<textarea/i);
 });
 
