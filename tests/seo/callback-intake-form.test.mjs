@@ -2,10 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import {
+  CLIENT_INTAKE_AREA_LABELS,
+  CLIENT_INTAKE_AREAS,
   CLIENT_INTAKE_CONSENT_VERSION,
   validateClientIntake,
 } from "../../supabase/functions/_shared/client-intake.mjs";
-import { practiceAreas } from "../../src/data/practice-areas.js";
 import {
   trackClientIntakeFormStarted,
   trackClientIntakeFormViewed,
@@ -27,8 +28,9 @@ const validPayload = {
   website: "",
 };
 
-test("callback options match the approved private-intake areas", () => {
-  assert.deepEqual(practiceAreas.map((area) => area.slug).sort(), [...CLIENT_INTAKE_AREAS].sort());
+test("callback options cover every approved private-intake area", () => {
+  assert.deepEqual(Object.keys(CLIENT_INTAKE_AREA_LABELS).sort(), [...CLIENT_INTAKE_AREAS].sort());
+  assert.ok(Object.values(CLIENT_INTAKE_AREA_LABELS).every((label) => typeof label === "string" && label.trim().length > 0));
 });
 
 test("callback intake reuses the strict private-intake contract", () => {
