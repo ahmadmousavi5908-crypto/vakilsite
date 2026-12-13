@@ -83,7 +83,7 @@ export default function ConsultationLandingPage() {
             <h2>درخواست تماس <em>از دفتر</em></h2>
             <p>نام، شماره تماس، شهر و حوزه حقوقی را وارد کنید. برای ثبت درخواست، شرح پرونده یا مدارک لازم نیست.</p>
           </div>
-          <CallbackIntakeForm areas={practiceAreas} />
+          <CallbackIntakeForm />
         </div>
       </section>
 
