@@ -16,22 +16,6 @@ export const CLIENT_INTAKE_AREAS = Object.freeze([
   "legal-consultation",
 ]);
 
-export const CLIENT_INTAKE_AREA_LABELS = Object.freeze({
-  "criminal-law": "دعاوی کیفری",
-  "family-law": "حقوق خانواده",
-  "property-law": "حقوق ملکی",
-  "contracts-and-obligations": "قراردادها و تعهدات",
-  "claims-and-enforcement": "مطالبات و اجرای احکام",
-  "registration-law": "امور ثبتی",
-  "labor-social-security": "کار و تأمین اجتماعی",
-  "administrative-law": "حقوق اداری",
-  "tax-law": "حقوق مالیاتی",
-  "insurance-liability": "بیمه و مسئولیت",
-  "commercial-law": "تجارت و امور شرکت‌ها",
-  "inheritance-estate": "ارث و انحصار وراثت",
-  "legal-consultation": "مشاوره حقوقی",
-});
-
 const ALLOWED_FIELDS = new Set([
   "name",
   "phone",
