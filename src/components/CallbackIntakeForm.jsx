@@ -202,6 +202,7 @@ export default function CallbackIntakeForm() {
             minLength={2}
             maxLength={80}
             required
+            disabled={isSubmitting}
           />
         </div>
         <div>
@@ -218,6 +219,7 @@ export default function CallbackIntakeForm() {
             maxLength={18}
             placeholder="۰۹..."
             required
+            disabled={isSubmitting}
           />
         </div>
       </div>
@@ -229,6 +231,7 @@ export default function CallbackIntakeForm() {
         value={form.legalArea}
         onChange={updateField}
         required
+        disabled={isSubmitting}
       >
         <option value="">انتخاب حوزه حقوقی</option>
         {CLIENT_INTAKE_AREAS.map((slug) => (
@@ -247,6 +250,7 @@ export default function CallbackIntakeForm() {
         maxLength={80}
         placeholder="مثلاً اهواز، آبادان، دزفول..."
         required
+        disabled={isSubmitting}
       />
 
       <div className="callback-honeypot" aria-hidden="true">
@@ -283,7 +287,7 @@ export default function CallbackIntakeForm() {
       </button>
 
       {status.message && (
-        <p className="request-channel-feedback callback-intake-status" role="status" aria-live="polite">
+        <p className="request-channel-feedback callback-intake-status" role={status.kind === "error" ? "alert" : "status"} aria-live="polite">
           {status.message}
         </p>
       )}
