@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { KHUZESTAN_SERVICE_AREAS } from "../../src/data/khuzestan-service-areas.js";
-import { buildLegalServiceSchema, buildPracticeAreaServiceSchema, normalizePublicOfficeName } from "../../src/lib/seo/structured-content-schema.mjs";
+import { buildLegalServiceSchema, buildPracticeAreaServiceSchema, buildKhuzestanRegionalServiceSchema, normalizePublicOfficeName } from "../../src/lib/seo/structured-content-schema.mjs";
 
 const siteUrl = "https://vakilahmadmousavi.ir";
 
@@ -60,6 +60,24 @@ test("builds LegalService schema from complete public office details", () => {
     name: "استان خوزستان",
   });
   assert.equal(schema.areaServed.some((area) => area["@type"] === "Country"), false);
+});
+
+test("describes the Khuzestan hub as a regional service without claiming branches", () => {
+  const schema = buildKhuzestanRegionalServiceSchema(siteUrl);
+  assert.equal(schema["@type"], "Service");
+  assert.equal(schema["@id"], siteUrl + "/locations/khuzestan#regional-legal-services");
+  assert.equal(schema.url, siteUrl + "/locations/khuzestan");
+  assert.equal(schema.provider["@id"], siteUrl + "/#attorney");
+  assert.deepEqual(
+    schema.areaServed.filter((area) => area["@type"] === "Place").map((area) => area.name),
+    KHUZESTAN_SERVICE_AREAS,
+  );
+  assert.deepEqual(schema.areaServed.at(-1), {
+    "@type": "AdministrativeArea",
+    name: "استان خوزستان",
+  });
+  assert.match(schema.description, /دفتر فعالیت در اهواز مستقر است/u);
+  assert.match(schema.description, /پس از بررسی موضوع و مرجع رسیدگی/u);
 });
 
 test("formats already-international Iranian office phones exactly like the visible contact label", () => {
