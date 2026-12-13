@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { createPublicSocialLinksLoader } from "../../src/lib/public-social-links-client.mjs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 
@@ -18,16 +19,50 @@ test("the root layout mounts the deferred contact dock shell", () => {
 });
 
 test("the contact dock code and public links are preloaded before the first activation", () => {
-  assert.match(deferredDock, /const loadSocialContactDock = \\(\\) => import\\("\\.\\/SocialContactDock"\\)/);
-  assert.match(deferredDock, /dynamic\\(loadSocialContactDock/);
-  assert.match(deferredDock, /requestIdleCallback/);
-  assert.match(deferredDock, /pointerenter/);
-  assert.match(deferredDock, /loadPublicSocialLinks/);
-  assert.match(deferredDock, /if \\(activated\\)\\s*\\{\\s*return <DynamicSocialContactDock initialOpen \\/>/);
-  assert.match(deferredDock, /<SocialContactDockToggle onClick=\\{\\(\\) => setActivated\\(true\\)\\} \\/>/);
-  assert.match(socialLoader, /cachedResult/);
-  assert.match(socialLoader, /cacheTtlMs = 15_000/);
-  assert.match(socialLoader, /no-store/);
+  assert.ok(deferredDock.includes('const loadSocialContactDock = () => import("./SocialContactDock")'));
+  assert.ok(deferredDock.includes("dynamic(loadSocialContactDock"));
+  assert.ok(deferredDock.includes("requestIdleCallback"));
+  assert.ok(deferredDock.includes("pointerenter"));
+  assert.ok(deferredDock.includes("loadPublicSocialLinks"));
+  assert.ok(deferredDock.includes("return <DynamicSocialContactDock initialOpen />"));
+  assert.ok(deferredDock.includes("<SocialContactDockToggle onClick={() => setActivated(true)} />"));
+  assert.ok(socialLoader.includes("cachedResult"));
+  assert.ok(socialLoader.includes("cacheTtlMs = 15_000"));
+  assert.ok(socialLoader.includes("no-store"));
+});
+
+test("reuses the public contact response while it is fresh", async () => {
+  let calls = 0;
+  const load = createPublicSocialLinksLoader(async () => {
+    calls += 1;
+    return {
+      ok: true,
+      headers: { get: () => "public, max-age=30, stale-while-revalidate=300" },
+      json: async () => ({ links: [{ id: "whatsapp" }], channels: [] }),
+    };
+  });
+
+  const first = await load();
+  const second = await load();
+  assert.equal(calls, 1);
+  assert.strictEqual(second, first);
+  assert.equal(second.links[0].id, "whatsapp");
+});
+
+test("does not cache a no-store contact response", async () => {
+  let calls = 0;
+  const load = createPublicSocialLinksLoader(async () => {
+    calls += 1;
+    return {
+      ok: true,
+      headers: { get: () => "no-store" },
+      json: async () => ({ links: [], channels: [] }),
+    };
+  });
+
+  await load();
+  await load();
+  assert.equal(calls, 2);
 });
 test("the deferred dock opens on first activation and preserves lazy contact loading", () => {
   assert.match(dock, /export default function SocialContactDock\(\{ initialOpen = false \} = \{\}\)/);
