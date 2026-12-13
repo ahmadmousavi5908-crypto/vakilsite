@@ -1,8 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import SocialContactDockToggle from "./SocialContactDockToggle";
+import { loadPublicSocialLinks } from "../lib/public-social-links-client.mjs";
+
+const loadSocialContactDock = () => import("./SocialContactDock");
 
 const launcherStyle = {
   position: "fixed",
@@ -24,23 +27,61 @@ function LoadingContactDock() {
   );
 }
 
-const DynamicSocialContactDock = dynamic(
-  () => import("./SocialContactDock"),
-  {
-    ssr: false,
-    loading: LoadingContactDock,
-  },
-);
+const DynamicSocialContactDock = dynamic(loadSocialContactDock, {
+  ssr: false,
+  loading: LoadingContactDock,
+});
+
+function preloadContactDock() {
+  loadSocialContactDock().catch(() => {});
+  loadPublicSocialLinks().catch(() => {});
+}
 
 export default function DeferredSocialContactDock() {
   const [activated, setActivated] = useState(false);
+  const launcherRef = useRef(null);
+
+  useEffect(() => {
+    const launcher = launcherRef.current;
+    let cancelled = false;
+    let idleId = null;
+    let timeoutId = null;
+    let preloaded = false;
+
+    const preload = () => {
+      if (cancelled || preloaded) return;
+      preloaded = true;
+      preloadContactDock();
+    };
+
+    if (typeof window.requestIdleCallback === "function") {
+      idleId = window.requestIdleCallback(preload, { timeout: 1200 });
+    } else {
+      timeoutId = window.setTimeout(preload, 700);
+    }
+
+    launcher?.addEventListener("pointerenter", preload, { once: true });
+    launcher?.addEventListener("focusin", preload, { once: true });
+    launcher?.addEventListener("touchstart", preload, { once: true, passive: true });
+
+    return () => {
+      cancelled = true;
+      if (idleId !== null && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleId);
+      }
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
+      launcher?.removeEventListener("pointerenter", preload);
+      launcher?.removeEventListener("focusin", preload);
+      launcher?.removeEventListener("touchstart", preload);
+    };
+  }, []);
 
   if (activated) {
     return <DynamicSocialContactDock initialOpen />;
   }
 
   return (
-    <div className="site-contact-launcher" dir="rtl" style={launcherStyle}>
+    <div ref={launcherRef} className="site-contact-launcher" dir="rtl" style={launcherStyle}>
       <SocialContactDockToggle onClick={() => setActivated(true)} />
     </div>
   );
