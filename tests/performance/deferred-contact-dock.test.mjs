@@ -9,6 +9,7 @@ const deferredDock = read("../../src/components/DeferredSocialContactDock.jsx");
 const dock = read("../../src/components/SocialContactDock.jsx");
 const toggle = read("../../src/components/SocialContactDockToggle.jsx");
 const styles = read("../../src/app/globals.css");
+const socialLoader = read("../../src/lib/public-social-links-client.mjs");
 
 test("the root layout mounts the deferred contact dock shell", () => {
   assert.match(layout, /import DeferredSocialContactDock from "\.\.\/components\/DeferredSocialContactDock"/);
