@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { KHUZESTAN_SERVICE_AREAS } from "../../src/data/khuzestan-service-areas.js";
 import { buildLegalServiceSchema, buildPracticeAreaServiceSchema, normalizePublicOfficeName } from "../../src/lib/seo/structured-content-schema.mjs";
 
 const siteUrl = "https://vakilahmadmousavi.ir";
@@ -48,9 +49,12 @@ test("builds LegalService schema from complete public office details", () => {
   assert.equal("hasMap" in schema, false);
   assert.equal(schema.telephone, "+98 916 916 5902");
   assert.deepEqual(
-    schema.areaServed.filter((area) => area["@type"] === "City").map((area) => area.name),
-    ["اهواز", "آبادان", "خرمشهر", "دزفول", "شوشتر", "اندیمشک", "ماهشهر", "بندر امام خمینی", "بهبهان", "رامهرمز", "ایذه", "مسجدسلیمان", "شوش", "هویزه"],
+    schema.areaServed.filter((area) => area["@type"] === "Place").map((area) => area.name),
+    KHUZESTAN_SERVICE_AREAS,
   );
+  assert.equal(KHUZESTAN_SERVICE_AREAS.length, 30);
+  assert.equal(new Set(KHUZESTAN_SERVICE_AREAS).size, 30);
+  assert.equal(schema.areaServed.length, 31);
   assert.deepEqual(schema.areaServed.at(-1), {
     "@type": "AdministrativeArea",
     name: "استان خوزستان",
