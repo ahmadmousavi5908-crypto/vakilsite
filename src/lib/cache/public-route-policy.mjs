@@ -25,7 +25,8 @@ const CACHEABLE_PUBLIC_PATHS = new Set([
   "/services/tax-law",
 ]);
 
-const NON_PERSONAL_PUBLIC_COOKIE_NAME = /^(?:_ga(?:_[a-z0-9]+)?|_gid|_gat(?:_[a-z0-9]+)?|_gcl_(?:au|aw|dc|gb|gs)|__utm[a-z]+)$/i;
+// Cloudflare clearance proves challenge completion; it does not personalize public HTML.
+const NON_PERSONAL_PUBLIC_COOKIE_NAME = /^(?:_ga(?:_[a-z0-9]+)?|_gid|_gat(?:_[a-z0-9]+)?|_gcl_(?:au|aw|dc|gb|gs)|__utm[a-z]+|cf_clearance)$/i;
 
 function hasUnknownOrPrivateCookies(request) {
   const cookieHeader = request.headers.get("Cookie");

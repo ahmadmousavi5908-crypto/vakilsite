@@ -76,22 +76,27 @@ test("allows only the public social-links GET endpoint into the edge cache", () 
     isCacheablePublicApi(createRequest("/api/social-links", { headers: { Cookie: "_ga=analytics; _gid=analytics" } })),
     true,
   );
+  assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { Cookie: "cf_clearance=security-token" } })), true);
 });
 
-test("allows known analytics cookies but bypasses session and unknown cookies on public HTML", () => {
+test("allows analytics and Cloudflare clearance cookies but bypasses session and unknown cookies on public HTML", () => {
   const path = "/services/property-law";
   const analyticsCookies = "_ga=GA1.1.123; _ga_4W4H01THN5=GS1.1.123; _gid=GA1.1.456; _gcl_au=1.1.789";
   assert.equal(isCacheablePublicPage(createRequest(path, { headers: { Cookie: analyticsCookies } })), true);
+  assert.equal(isCacheablePublicPage(createRequest(path, { headers: { Cookie: "cf_clearance=security-token" } })), true);
 
   for (const cookie of [
     "sb-jroflcmiczfwtmiaxmpd-auth-token=private-session",
     "session=private-session",
     "admin_session=private-session",
     "unknown_cookie=value",
-    "cf_clearance=security-token",
   ]) {
     assert.equal(isCacheablePublicPage(createRequest(path, { headers: { Cookie: cookie } })), false, cookie);
   }
+  assert.equal(
+    isCacheablePublicPage(createRequest(path, { headers: { Cookie: "cf_clearance=security-token; sb-jroflcmiczfwtmiaxmpd-auth-token=private-session" } })),
+    false,
+  );
 });
 
 test("bypasses non-GET requests and requests carrying credentials or session cookies", () => {
