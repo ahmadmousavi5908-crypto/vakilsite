@@ -133,7 +133,7 @@ export default function CallbackIntakeForm() {
         body: JSON.stringify(requestBody),
         signal: controller.signal,
       });
-      const result = await response.json().catch(() => ({}));
+      const result = (await response.json().catch(() => ({}))) || {};
 
       if (response.status === 201 && result.recorded === true) {
         trackClientIntakeSubmitted(window.location.pathname, "consultation_callback");
