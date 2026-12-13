@@ -275,7 +275,7 @@ export default function CallbackIntakeForm() {
       </label>
 
       <small id="callback-intake-privacy" className="form-hint">
-        نام، شماره تماس، شهر، حوزه درخواست و رضایت شما فقط برای پیگیری استفاده می‌شود و حداکثر تا ۹۰ روز نگهداری خواهد شد. لطفاً شرح پرونده، کد ملی یا تصویر اسناد را در این فرم وارد نکنید.
+        نام، شماره تماس، شهر، حوزه درخواست و رضایت شما فقط برای پیگیری استفاده می‌شود و حداکثر تا ۹۰ روز نگهداری خواهد شد. <a href="/privacy" target="_blank" rel="noopener noreferrer">سیاست حریم خصوصی</a> را بخوانید. لطفاً شرح پرونده، کد ملی یا تصویر اسناد را در این فرم وارد نکنید.
       </small>
 
       <button className="btn btn-submit" type="submit" disabled={isSubmitting}>
