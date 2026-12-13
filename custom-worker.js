@@ -41,7 +41,7 @@ function withCloudflareNetworkTiming(response, request) {
 
   // Keep the browser's freshness policy unchanged while giving Cloudflare's
   // edge cache an explicit bounded TTL for allowlisted public HTML responses.
-  headers.set("Cloudflare-CDN-Cache-Control", "public, max-age=600, stale-while-revalidate=600");
+  headers.set("Cloudflare-CDN-Cache-Control", "public, max-age=600, stale-while-revalidate=86400");
 
   const timing = buildCloudflareNetworkTiming(request.cf);
   if (timing) {
@@ -143,7 +143,7 @@ export default {
       // the route response headers, and private/RSC requests bypass this branch.
       const response = await app.fetch(request, {
         cf: {
-          cacheControl: "public, max-age=600, stale-while-revalidate=600",
+          cacheControl: "public, max-age=600, stale-while-revalidate=86400",
         },
       });
       return withCloudflareNetworkTiming(response, request);
