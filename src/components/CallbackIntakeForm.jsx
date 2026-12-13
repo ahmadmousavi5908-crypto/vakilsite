@@ -274,6 +274,7 @@ export default function CallbackIntakeForm() {
           checked={form.consent}
           onChange={updateField}
           required
+          disabled={isSubmitting}
         />
         <span>با ثبت فرم، اجازه می‌دهم برای پیگیری همین درخواست با من تماس گرفته شود.</span>
       </label>
