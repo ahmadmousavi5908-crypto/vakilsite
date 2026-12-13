@@ -120,7 +120,28 @@ jobs:
       - name: Run ESLint
         run: npm run lint
       - name: Build production site
+        env:
+          VAKILSITE_PRIVATE_SOURCE_MAPS: "true"
         run: npm run build
+      - name: Collect private client source maps for bundle attribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p bundle-analysis
+          find .next/static -type f -name '*.js.map' -exec cp --parents {} bundle-analysis/ \\\;
+          count="$(find bundle-analysis -type f -name '*.js.map' | wc -l | tr -d ' ')"
+          if [[ "$count" -eq 0 ]]; then
+            echo "::error::No client source maps were generated for the diagnostic build."
+            exit 1
+          fi
+          echo "Collected $count private client source maps."
+      - name: Upload private client source maps
+        uses: actions/upload-artifact@v6
+        with:
+          name: private-client-source-maps
+          path: bundle-analysis/
+          if-no-files-found: error
+          retention-days: 3
       - name: Verify legal library HTTP routes
         run: |
           ./node_modules/.bin/next start --hostname 127.0.0.1 --port 3000 > /tmp/vakilsite-next.log 2>&1 &
