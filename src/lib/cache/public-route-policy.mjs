@@ -70,21 +70,6 @@ export function isPublicHtmlPage(request) {
   return CACHEABLE_PUBLIC_PATHS.has(new URL(request.url).pathname);
 }
 
-export function isPublicHtmlPage(request) {
-  if (!request || request.method !== "GET" || !request.headers) return false;
-  if (!request.headers.get("Accept")?.includes("text/html")) return false;
-
-  if (
-    request.headers.get("RSC") === "1" ||
-    request.headers.has("Next-Router-Prefetch") ||
-    request.headers.has("Next-Router-Segment-Prefetch")
-  ) {
-    return false;
-  }
-
-  return CACHEABLE_PUBLIC_PATHS.has(new URL(request.url).pathname);
-}
-
 export function isCacheablePublicPage(request) {
   if (!request || request.method !== "GET" || !request.headers) return false;
   if (hasUnknownOrPrivateCookies(request) || request.headers.has("Authorization")) return false;
