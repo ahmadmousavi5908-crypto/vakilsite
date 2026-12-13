@@ -14,7 +14,7 @@ export const CLIENT_INTAKE_AREAS = Object.freeze([
   "commercial-law",
   "inheritance-estate",
   "legal-consultation",
- ]);
+]);
 
 export const CLIENT_INTAKE_AREA_LABELS = Object.freeze({
   "criminal-law": "دعاوی کیفری",
