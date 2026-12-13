@@ -3,10 +3,10 @@
 import { useRef, useState } from "react";
 import {
   CLIENT_INTAKE_AREAS,
-  CLIENT_INTAKE_AREA_LABELS,
   CLIENT_INTAKE_CONSENT_VERSION,
   validateClientIntake,
 } from "../../supabase/functions/_shared/client-intake.mjs";
+import { CLIENT_INTAKE_AREA_LABELS } from "../lib/client-intake-area-labels.mjs";
 import {
   trackClientIntakeFormStarted,
   trackClientIntakeSubmitted,
