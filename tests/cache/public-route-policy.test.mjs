@@ -76,6 +76,7 @@ test("allows only the public social-links GET endpoint into the edge cache", () 
     isCacheablePublicApi(createRequest("/api/social-links", { headers: { Cookie: "_ga=analytics; _gid=analytics" } })),
     true,
   );
+  assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { Cookie: "cf_clearance=security-token" } })), true);
 });
 
 test("allows analytics and Cloudflare clearance cookies but bypasses session and unknown cookies on public HTML", () => {
@@ -92,6 +93,10 @@ test("allows analytics and Cloudflare clearance cookies but bypasses session and
   ]) {
     assert.equal(isCacheablePublicPage(createRequest(path, { headers: { Cookie: cookie } })), false, cookie);
   }
+  assert.equal(
+    isCacheablePublicPage(createRequest(path, { headers: { Cookie: "cf_clearance=security-token; sb-jroflcmiczfwtmiaxmpd-auth-token=private-session" } })),
+    false,
+  );
 });
 
 test("bypasses non-GET requests and requests carrying credentials or session cookies", () => {
