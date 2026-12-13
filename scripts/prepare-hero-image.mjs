@@ -44,7 +44,7 @@ async function assertImage(output, { maxBytes, smallerThan, width }) {
   return file;
 }
 
-convertImage({ output: "public/images/lawyer.webp", format: "webp", quality: 60, effort: 4, width: 720 });
+convertImage({ output: "public/images/lawyer.webp", format: "webp", quality: 60, effort: 6, width: 720 });
 const webp = await assertImage("public/images/lawyer.webp", {
   maxBytes: 36000,
   smallerThan: source.size,
@@ -53,11 +53,11 @@ const webp = await assertImage("public/images/lawyer.webp", {
 
 for (const variant of [{ width: 384 }, { width: 540 }]) {
   const output = `public/images/lawyer-${variant.width}.webp`;
-  convertImage({ output, format: "webp", quality: 60, effort: 4, width: variant.width });
+  convertImage({ output, format: "webp", quality: 60, effort: 6, width: variant.width });
   await assertImage(output, { maxBytes: webp.size - 1, width: variant.width });
 }
 
-convertImage({ output: "public/images/lawyer.avif", format: "avif", quality: 50, effort: 3, width: 720 });
+convertImage({ output: "public/images/lawyer.avif", format: "avif", quality: 50, effort: 9, width: 720 });
 const avif = await assertImage("public/images/lawyer.avif", {
   maxBytes: 30000,
   smallerThan: webp.size,
@@ -66,7 +66,7 @@ const avif = await assertImage("public/images/lawyer.avif", {
 
 for (const variant of [{ width: 384 }, { width: 540 }]) {
   const output = `public/images/lawyer-${variant.width}.avif`;
-  convertImage({ output, format: "avif", quality: 50, effort: 3, width: variant.width });
+  convertImage({ output, format: "avif", quality: 50, effort: 9, width: variant.width });
   await assertImage(output, { maxBytes: avif.size - 1, width: variant.width });
 }
 
