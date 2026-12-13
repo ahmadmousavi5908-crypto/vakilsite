@@ -128,7 +128,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p bundle-analysis
-          find .next/static -type f -name '*.js.map' -exec cp --parents {} bundle-analysis/ \\\;
+          while IFS= read -r -d '' file; do
+            mkdir -p "bundle-analysis/$(dirname "$file")"
+            cp "$file" "bundle-analysis/$file"
+          done < <(find .next/static -type f -name '*.js.map' -print0)
           count="$(find bundle-analysis -type f -name '*.js.map' | wc -l | tr -d ' ')"
           if [[ "$count" -eq 0 ]]; then
             echo "::error::No client source maps were generated for the diagnostic build."
