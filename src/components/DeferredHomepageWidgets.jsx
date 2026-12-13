@@ -77,7 +77,7 @@ export function DeferredServiceFinder() {
   return (
     <DeferredWidget
       loadComponent={loadServiceFinder}
-      rootMargin="250px 0px"
+      rootMargin="0px"
       minHeight="520px"
     />
   );
