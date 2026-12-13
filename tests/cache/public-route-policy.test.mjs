@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { isCacheableMavisAsset, isCacheablePublicApi, isCacheablePublicImage, isCacheablePublicPage } from "../../src/lib/cache/public-route-policy.mjs";
+import { isCacheableMavisAsset, isCacheablePublicApi, isCacheablePublicImage, isCacheablePublicPage, isPublicHtmlPage } from "../../src/lib/cache/public-route-policy.mjs";
 
 const publicPaths = [
   "/",
@@ -38,6 +38,16 @@ test("allows only explicitly approved public HTML routes", () => {
   for (const path of publicPaths) {
     assert.equal(isCacheablePublicPage(createRequest(path)), true, path);
   }
+});
+
+test("exposes network diagnostics on allowlisted public HTML even when cache is bypassed", () => {
+  assert.equal(isPublicHtmlPage(createRequest("/", { headers: { Accept: "text/html", Cookie: "session=private" } })), true);
+  assert.equal(isPublicHtmlPage(createRequest("/", { headers: { Accept: "text/html", Authorization: "Bearer token" } })), true);
+  assert.equal(isPublicHtmlPage(createRequest("/services/property-law", { headers: { Accept: "text/html" } })), true);
+  assert.equal(isPublicHtmlPage(createRequest("/admin", { headers: { Accept: "text/html" } })), false);
+  assert.equal(isPublicHtmlPage(createRequest("/api/social-links", { headers: { Accept: "text/html" } })), false);
+  assert.equal(isPublicHtmlPage(createRequest("/", { headers: { Accept: "text/x-component" } })), false);
+  assert.equal(isPublicHtmlPage(createRequest("/", { headers: { Accept: "text/html", RSC: "1" } })), false);
 });
 
 test("keeps dynamic, private, API and unknown routes out of the public cache", () => {
