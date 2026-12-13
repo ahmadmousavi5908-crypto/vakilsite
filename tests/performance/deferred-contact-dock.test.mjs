@@ -11,6 +11,8 @@ const dock = read("../../src/components/SocialContactDock.jsx");
 const toggle = read("../../src/components/SocialContactDockToggle.jsx");
 const styles = read("../../src/app/globals.css");
 const socialLoader = read("../../src/lib/public-social-links-client.mjs");
+const deferredWidgets = read("../../src/components/DeferredHomepageWidgets.jsx");
+const socialLinks = read("../../src/components/SocialLinksPublic.jsx");
 
 test("the root layout mounts the deferred contact dock shell", () => {
   assert.match(layout, /import DeferredSocialContactDock from "\.\.\/components\/DeferredSocialContactDock"/);
@@ -64,6 +66,11 @@ test("does not cache a no-store contact response", async () => {
   await load();
   assert.equal(calls, 2);
 });
+test("footer contact links begin loading well before the visitor reaches the footer", () => {
+  assert.ok(deferredWidgets.includes('rootMargin="1600px 0px"'));
+  assert.ok(socialLinks.includes('{ rootMargin: "1200px 0px" }'));
+});
+
 test("the deferred dock opens on first activation and preserves lazy contact loading", () => {
   assert.match(dock, /export default function SocialContactDock\(\{ initialOpen = false \} = \{\}\)/);
   assert.match(dock, /const \[open, setOpen\] = useState\(initialOpen\)/);
