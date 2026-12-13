@@ -45,7 +45,7 @@
 - The callback form reuses the same public `client-intake` Edge Function, validation contract, rate limit, honeypot, writer RPC, private table, admin route, and 90-day retention. It does not create a second storage path.
 - All 13 approved legal-area slugs are available through the shared `CLIENT_INTAKE_AREA_LABELS` mapping. The form collects only name, phone, legal area, city, consent, consent version, and an empty honeypot field.
 - The existing WhatsApp/Bale/Rubika request-message form is unchanged. The callback form is a separate option for visitors who prefer a phone call.
-- Analytics events are `client_intake_form_view`, `client_intake_form_start`, and `client_intake_submitted`. Each sends only the fixed `form_id=consultation_callback` and the current `page_path`; the submitted event fires only when the Edge Function confirms `recorded=true`. Honeypot responses are not counted as submissions.
+- Analytics events are `client_intake_form_view`, `client_intake_form_start`, and `client_intake_submitted`. Callback events send only the fixed `form_id=consultation_callback` and current `page_path`; the submitted event fires only when the Edge Function confirms `recorded=true`. The existing Navigator submission event keeps its prior `form_id=mavis_legal_navigator` schema. Honeypot responses are not counted as submissions.
 - The homepage callback CTA is tracked through the existing `request_cta_click` event with `location=contact`.
 - The privacy page now explicitly covers the callback form and links from the consent disclosure to /privacy.
 - PR #430: https://github.com/ahmadmousavi5908-crypto/vakilsite/pull/430. This section describes the pending implementation, not a production deployment.
