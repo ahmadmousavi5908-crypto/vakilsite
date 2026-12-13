@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import {
-  CLIENT_INTAKE_AREA_LABELS,
   CLIENT_INTAKE_AREAS,
   CLIENT_INTAKE_CONSENT_VERSION,
   validateClientIntake,
 } from "../../supabase/functions/_shared/client-intake.mjs";
+import { CLIENT_INTAKE_AREA_LABELS } from "../../src/lib/client-intake-area-labels.mjs";
 import {
   trackClientIntakeFormStarted,
   trackClientIntakeFormViewed,
