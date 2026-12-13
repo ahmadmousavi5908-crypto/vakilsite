@@ -98,7 +98,7 @@ test("homepage preloads responsive AVIF with WebP fallback and preserves portrai
   assert.ok(homepage.includes("srcSet={HERO_IMAGE_AVIF_SRCSET}"));
   assert.ok(homepage.includes("srcSet={HERO_IMAGE_SRCSET}"));
   assert.ok(homepage.includes('className="lawyer-photo-image"'));
-  assert.ok(homepage.includes('decoding="sync"'));
+  assert.ok(homepage.includes('decoding="async"'));
   assert.ok(homepage.includes("<picture>"));
   assert.ok(imagePreparation.includes('format: "avif"'));
   assert.ok(imagePreparation.includes("maxBytes: 30000"));
