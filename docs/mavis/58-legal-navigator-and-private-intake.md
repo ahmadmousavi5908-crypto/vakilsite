@@ -43,7 +43,7 @@
 ## Public callback form (PR #430)
 - Public entry point: /consultation#callback. The consultation page remains noindex; the homepage contact section links to this form without replacing the existing messenger workflow.
 - The callback form reuses the same public `client-intake` Edge Function, validation contract, rate limit, honeypot, writer RPC, private table, admin route, and 90-day retention. It does not create a second storage path.
-- All 13 approved legal-area slugs are available through the shared `CLIENT_INTAKE_AREA_LABELS` mapping. The form collects only name, phone, legal area, city, consent, consent version, and an empty honeypot field.
+- All 13 approved legal-area slugs are available through the UI-only `src/lib/client-intake-area-labels.mjs` mapping, leaving the deployed Edge Function contract unchanged. The form collects only name, phone, legal area, city, consent, consent version, and an empty honeypot field.
 - The existing WhatsApp/Bale/Rubika request-message form is unchanged. The callback form is a separate option for visitors who prefer a phone call.
 - Analytics events are `client_intake_form_view`, `client_intake_form_start`, and `client_intake_submitted`. Callback events send only the fixed `form_id=consultation_callback` and current `page_path`; the submitted event fires only when the Edge Function confirms `recorded=true`. The existing Navigator submission event keeps its prior `form_id=mavis_legal_navigator` schema. Honeypot responses are not counted as submissions.
 - The homepage callback CTA is tracked through the existing `request_cta_click` event with `location=contact`.
