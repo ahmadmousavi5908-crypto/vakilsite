@@ -64,7 +64,8 @@ test("consultation page keeps the existing messenger form and exposes the callba
   assert.match(consultationPage, /DeferredRequestForm/);
   assert.match(homepage, /\/consultation#callback/);
   assert.match(analyticsComponent, /target\.hash === "#callback"/);
-  assert.match(analyticsComponent, /trackClientIntakeFormViewed/);
+  assert.match(callbackForm, /trackClientIntakeFormViewed/);
+  assert.match(callbackForm, /new IntersectionObserver/);
   assert.match(callbackForm, /href="\/privacy"/);
   assert.match(privacyPage, /فرم درخواست تماس تلفنی/);
 });
