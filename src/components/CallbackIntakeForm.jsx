@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   CLIENT_INTAKE_AREAS,
   CLIENT_INTAKE_CONSENT_VERSION,
@@ -9,6 +9,7 @@ import {
 import { CLIENT_INTAKE_AREA_LABELS } from "../lib/client-intake-area-labels.mjs";
 import {
   trackClientIntakeFormStarted,
+  trackClientIntakeFormViewed,
   trackClientIntakeSubmitted,
 } from "../lib/google-analytics.mjs";
 
@@ -46,6 +47,30 @@ export default function CallbackIntakeForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const startedRef = useRef(false);
   const submitLockRef = useRef(false);
+  const formRef = useRef(null);
+
+  useEffect(() => {
+    const node = formRef.current;
+    if (!node) return undefined;
+
+    const trackVisibleForm = () => {
+      trackClientIntakeFormViewed(window.location.pathname, "consultation_callback");
+    };
+
+    if (typeof IntersectionObserver !== "function") {
+      const frameId = window.requestAnimationFrame(trackVisibleForm);
+      return () => window.cancelAnimationFrame(frameId);
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.35)) {
+        trackVisibleForm();
+        observer.disconnect();
+      }
+    }, { threshold: 0.35 });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   function updateField(event) {
     const { name, value, type, checked } = event.target;
@@ -175,6 +200,7 @@ export default function CallbackIntakeForm() {
     <form
       id="callback-intake-form"
       data-callback-intake-form
+      ref={formRef}
       className="request-form callback-intake-form"
       onSubmit={submitRequest}
       onFocusCapture={trackFirstInteraction}
