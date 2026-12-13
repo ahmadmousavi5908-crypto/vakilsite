@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import {
   CLIENT_INTAKE_AREAS,
+  CLIENT_INTAKE_AREA_LABELS,
   CLIENT_INTAKE_CONSENT_VERSION,
   validateClientIntake,
 } from "../../supabase/functions/_shared/client-intake.mjs";
@@ -39,7 +40,7 @@ function getSubmitErrorMessage(status) {
   return "ثبت درخواست انجام نشد. اطلاعات را بررسی کنید یا از راه‌های تماس موجود استفاده کنید.";
 }
 
-export default function CallbackIntakeForm({ areas = [] }) {
+export default function CallbackIntakeForm() {
   const [form, setForm] = useState(INITIAL_FORM);
   const [status, setStatus] = useState({ kind: "idle", message: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -170,8 +171,6 @@ export default function CallbackIntakeForm({ areas = [] }) {
     );
   }
 
-  const availableAreas = areas.filter((area) => CLIENT_INTAKE_AREAS.includes(area.slug));
-
   return (
     <form
       id="callback-intake-form"
@@ -232,8 +231,8 @@ export default function CallbackIntakeForm({ areas = [] }) {
         required
       >
         <option value="">انتخاب حوزه حقوقی</option>
-        {availableAreas.map((area) => (
-          <option value={area.slug} key={area.slug}>{area.title}</option>
+        {CLIENT_INTAKE_AREAS.map((slug) => (
+          <option value={slug} key={slug}>{CLIENT_INTAKE_AREA_LABELS[slug]}</option>
         ))}
       </select>
 
@@ -276,7 +275,7 @@ export default function CallbackIntakeForm({ areas = [] }) {
       </label>
 
       <small id="callback-intake-privacy" className="form-hint">
-        اطلاعات تماس و حوزه درخواست فقط برای پیگیری استفاده می‌شود و حداکثر تا ۹۰ روز نگهداری خواهد شد. لطفاً شرح پرونده، کد ملی یا تصویر اسناد را در این فرم وارد نکنید.
+        نام، شماره تماس، شهر، حوزه درخواست و رضایت شما فقط برای پیگیری استفاده می‌شود و حداکثر تا ۹۰ روز نگهداری خواهد شد. لطفاً شرح پرونده، کد ملی یا تصویر اسناد را در این فرم وارد نکنید.
       </small>
 
       <button className="btn btn-submit" type="submit" disabled={isSubmitting}>
