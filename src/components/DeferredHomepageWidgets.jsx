@@ -88,7 +88,7 @@ export function DeferredSocialLinks({ compact = false }) {
     <DeferredWidget
       loadComponent={loadSocialLinks}
       componentProps={{ compact }}
-      rootMargin="240px 0px"
+      rootMargin="1600px 0px"
       minHeight="136px"
     />
   );
