@@ -1,6 +1,6 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
 import { default as handler } from "./.open-next/worker.js";
-import { isCacheableMavisAsset, isCacheablePublicApi, isCacheablePublicImage, isCacheablePublicPage } from "./src/lib/cache/public-route-policy.mjs";
+import { isCacheableMavisAsset, isCacheablePublicApi, isCacheablePublicImage, isCacheablePublicPage, isPublicHtmlPage } from "./src/lib/cache/public-route-policy.mjs";
 import { withPublicImageCacheHeaders } from "./src/lib/cache/optimized-image-headers.mjs";
 import { buildCloudflareNetworkTiming } from "./src/lib/performance/cloudflare-network-timing.mjs";
 
@@ -27,7 +27,7 @@ function redirectToCanonical(request) {
   });
 }
 
-function withCloudflareNetworkTiming(response, request) {
+function withCloudflareNetworkTiming(response, request, { setEdgeCacheControl = false } = {}) {
   if (
     request.method !== "GET" ||
     !request.headers.get("Accept")?.includes("text/html") ||
@@ -39,9 +39,11 @@ function withCloudflareNetworkTiming(response, request) {
 
   const headers = new Headers(response.headers);
 
-  // Keep the browser's freshness policy unchanged while giving Cloudflare's
-  // edge cache an explicit bounded TTL for allowlisted public HTML responses.
-  headers.set("Cloudflare-CDN-Cache-Control", "public, max-age=600, stale-while-revalidate=86400");
+  // Only cache-eligible public pages receive a shared edge-cache policy.
+  // Cache-bypassed public HTML still gets per-request network diagnostics below.
+  if (setEdgeCacheControl) {
+    headers.set("Cloudflare-CDN-Cache-Control", "public, max-age=600, stale-while-revalidate=86400");
+  }
 
   const timing = buildCloudflareNetworkTiming(request.cf);
   if (timing) {
@@ -146,10 +148,15 @@ export default {
           cacheControl: "public, max-age=600, stale-while-revalidate=86400",
         },
       });
-      return withCloudflareNetworkTiming(response, request);
+      return withCloudflareNetworkTiming(response, request, { setEdgeCacheControl: true });
     }
 
     // Everything else bypasses the inner entrypoint cache by default.
-    return app.fetch(request, { cache: "no-store" });
+    // Allowlisted public HTML still receives per-request network diagnostics,
+    // even when a session cookie or Authorization header correctly bypasses cache.
+    const response = await app.fetch(request, { cache: "no-store" });
+    return isPublicHtmlPage(request)
+      ? withCloudflareNetworkTiming(response, request)
+      : response;
   },
 };
