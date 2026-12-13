@@ -181,8 +181,8 @@ test("uses the same verified Khuzestan service area for practice-area pages", ()
   });
 
   assert.deepEqual(
-    schema.areaServed.filter((area) => area["@type"] === "City").map((area) => area.name),
-    ["اهواز", "آبادان", "خرمشهر", "دزفول", "شوشتر", "اندیمشک", "ماهشهر", "بندر امام خمینی", "بهبهان", "رامهرمز", "ایذه", "مسجدسلیمان", "شوش", "هویزه"],
+    schema.areaServed.filter((area) => area["@type"] === "Place").map((area) => area.name),
+    KHUZESTAN_SERVICE_AREAS,
   );
   assert.deepEqual(schema.areaServed.at(-1), {
     "@type": "AdministrativeArea",
