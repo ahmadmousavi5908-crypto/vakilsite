@@ -17,14 +17,18 @@ test("the root layout mounts the deferred contact dock shell", () => {
   assert.doesNotMatch(layout, /import SocialContactDock from/);
 });
 
-test("the full contact dock is loaded only after the launcher is activated", () => {
-  assert.match(deferredDock, /dynamic\s*\(\s*\(\)\s*=>\s*import\("\.\/SocialContactDock"\)/);
-  assert.match(deferredDock, /ssr:\s*false/);
-  assert.match(deferredDock, /const \[activated, setActivated\] = useState\(false\)/);
-  assert.match(deferredDock, /if \(activated\)\s*\{\s*return <DynamicSocialContactDock initialOpen \/>/);
-  assert.match(deferredDock, /<SocialContactDockToggle onClick=\{\(\) => setActivated\(true\)\} \/>/);
+test("the contact dock code and public links are preloaded before the first activation", () => {
+  assert.match(deferredDock, /const loadSocialContactDock = \\(\\) => import\\("\\.\\/SocialContactDock"\\)/);
+  assert.match(deferredDock, /dynamic\\(loadSocialContactDock/);
+  assert.match(deferredDock, /requestIdleCallback/);
+  assert.match(deferredDock, /pointerenter/);
+  assert.match(deferredDock, /loadPublicSocialLinks/);
+  assert.match(deferredDock, /if \\(activated\\)\\s*\\{\\s*return <DynamicSocialContactDock initialOpen \\/>/);
+  assert.match(deferredDock, /<SocialContactDockToggle onClick=\\{\\(\\) => setActivated\\(true\\)\\} \\/>/);
+  assert.match(socialLoader, /cachedResult/);
+  assert.match(socialLoader, /cacheTtlMs = 15_000/);
+  assert.match(socialLoader, /no-store/);
 });
-
 test("the deferred dock opens on first activation and preserves lazy contact loading", () => {
   assert.match(dock, /export default function SocialContactDock\(\{ initialOpen = false \} = \{\}\)/);
   assert.match(dock, /const \[open, setOpen\] = useState\(initialOpen\)/);
