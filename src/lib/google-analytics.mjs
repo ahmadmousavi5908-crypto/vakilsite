@@ -148,12 +148,13 @@ export function trackClientIntakeFormStarted(pagePath = "/", formId = "consultat
   });
 }
 
-export function trackClientIntakeSubmitted(pagePath = "/", formId = "mavis_legal_navigator") {
+export function trackClientIntakeSubmitted(pagePath, formId = "mavis_legal_navigator") {
   if (!CLIENT_INTAKE_FORM_IDS.has(formId)) return false;
-  return trackFunnelEvent("client_intake_submitted", {
-    form_id: formId,
-    page_path: getSafePagePath(pagePath),
-  });
+  const parameters = { form_id: formId };
+  if (typeof pagePath === "string" && pagePath.trim()) {
+    parameters.page_path = getSafePagePath(pagePath);
+  }
+  return trackFunnelEvent("client_intake_submitted", parameters);
 }
 
 export function trackNetworkQualitySample(entries, pagePath = "/") {
