@@ -20,11 +20,13 @@ test("the root layout mounts the deferred contact dock shell", () => {
   assert.doesNotMatch(layout, /import SocialContactDock from/);
 });
 
-test("the contact dock code and public links are preloaded before the first activation", () => {
+test("the contact dock preloads only after explicit pointer, keyboard, or touch intent", () => {
   assert.ok(deferredDock.includes('const loadSocialContactDock = () => import("./SocialContactDock")'));
   assert.ok(deferredDock.includes("dynamic(loadSocialContactDock"));
-  assert.ok(deferredDock.includes("requestIdleCallback"));
-  assert.ok(deferredDock.includes("pointerenter"));
+  assert.doesNotMatch(deferredDock, /requestIdleCallback|setTimeout/);
+  assert.ok(deferredDock.includes('"pointerenter"'));
+  assert.ok(deferredDock.includes('"focusin"'));
+  assert.ok(deferredDock.includes('"touchstart"'));
   assert.ok(deferredDock.includes("loadPublicSocialLinks"));
   assert.ok(deferredDock.includes("return <DynamicSocialContactDock initialOpen />"));
   assert.ok(deferredDock.includes("<SocialContactDockToggle onClick={() => setActivated(true)} />"));
@@ -66,9 +68,11 @@ test("does not cache a no-store contact response", async () => {
   await load();
   assert.equal(calls, 2);
 });
-test("footer contact links begin loading well before the visitor reaches the footer", () => {
-  assert.ok(deferredWidgets.includes('rootMargin="1600px 0px"'));
-  assert.ok(socialLinks.includes('{ rootMargin: "1200px 0px" }'));
+test("footer contacts and the request form load 600px before entering the viewport", () => {
+  assert.equal((deferredWidgets.match(/rootMargin="600px 0px"/g) || []).length, 2);
+  assert.ok(socialLinks.includes('{ rootMargin: "600px 0px" }'));
+  assert.doesNotMatch(deferredWidgets, /1600px|1200px/);
+  assert.doesNotMatch(socialLinks, /1200px/);
 });
 
 test("the deferred dock opens on first activation and preserves lazy contact loading", () => {
