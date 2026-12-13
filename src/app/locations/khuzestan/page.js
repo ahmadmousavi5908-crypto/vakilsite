@@ -3,6 +3,7 @@ import Link from "next/link";
 import JsonLd from "../../../components/JsonLd";
 import { getSiteUrl } from "../../../lib/site-url.mjs";
 import { buildBreadcrumbSchema } from "../../../lib/seo/breadcrumb-schema.mjs";
+import { buildKhuzestanRegionalServiceSchema, buildSchemaGraph } from "../../../lib/seo/structured-content-schema.mjs";
 import { AHVAZ_NEIGHBORHOODS, KHUZESTAN_SERVICE_AREAS } from "../../../data/khuzestan-service-areas.js";
 
 const regionalDescription = "سید احمد موسوی، وکیل پایه یک دادگستری با پروانه ۷۴۵۱۶؛ دفتر در اهواز و بررسی اولیه دعاوی کیفری، ملکی، خانواده، ثبتی، قراردادها و امور تجاری در خوزستان.";
@@ -36,9 +37,11 @@ export default function KhuzestanLocationPage() {
         { name: "مناطق تحت پوشش" },
       ])
     : null;
+  const structuredService = siteUrl ? buildKhuzestanRegionalServiceSchema(siteUrl) : null;
+  const structuredData = buildSchemaGraph(structuredBreadcrumb, structuredService);
 
   return <main className="practice-page" dir="rtl">
-    {structuredBreadcrumb && <JsonLd data={structuredBreadcrumb} />}
+    {structuredData && <JsonLd data={structuredData} />}
     <header className="article-header"><div className="container article-header-inner">
       <Link href="/" className="article-brand">خدمات حقوقی <span>سید احمد موسوی · دفتر اهواز</span></Link>
       <Link href="/#contact" className="article-header-cta">ثبت درخواست اولیه ←</Link>
