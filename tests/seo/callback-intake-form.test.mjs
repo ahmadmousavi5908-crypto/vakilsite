@@ -5,6 +5,7 @@ import {
   CLIENT_INTAKE_CONSENT_VERSION,
   validateClientIntake,
 } from "../../supabase/functions/_shared/client-intake.mjs";
+import { practiceAreas } from "../../src/data/practice-areas.js";
 import {
   trackClientIntakeFormStarted,
   trackClientIntakeFormViewed,
@@ -14,6 +15,7 @@ import {
 const callbackForm = readFileSync(new URL("../../src/components/CallbackIntakeForm.jsx", import.meta.url), "utf8");
 const consultationPage = readFileSync(new URL("../../src/app/consultation/page.js", import.meta.url), "utf8");
 const homepage = readFileSync(new URL("../../src/app/page.js", import.meta.url), "utf8");
+const analyticsComponent = readFileSync(new URL("../../src/components/GoogleAnalytics.jsx", import.meta.url), "utf8");
 
 const validPayload = {
   name: "آزمایش درخواست",
@@ -24,6 +26,10 @@ const validPayload = {
   consentVersion: CLIENT_INTAKE_CONSENT_VERSION,
   website: "",
 };
+
+test("callback options match the approved private-intake areas", () => {
+  assert.deepEqual(practiceAreas.map((area) => area.slug).sort(), [...CLIENT_INTAKE_AREAS].sort());
+});
 
 test("callback intake reuses the strict private-intake contract", () => {
   const result = validateClientIntake(validPayload);
@@ -41,6 +47,7 @@ test("callback form sends only minimal fields to the existing public Edge Functi
   assert.match(callbackForm, /functions\/v1\/client-intake/);
   assert.match(callbackForm, /apikey/);
   assert.match(callbackForm, /credentials:\s*"omit"/);
+  assert.doesNotMatch(callbackForm, /Authorization|authorization/);
   assert.match(callbackForm, /website/);
   assert.doesNotMatch(callbackForm, /caseDetails|caseDescription|documentUpload|type="file"|<textarea/i);
 });
@@ -50,6 +57,8 @@ test("consultation page keeps the existing messenger form and exposes the callba
   assert.match(consultationPage, /id="callback"/);
   assert.match(consultationPage, /DeferredRequestForm/);
   assert.match(homepage, /\/consultation#callback/);
+  assert.match(analyticsComponent, /target\.hash === "#callback"/);
+  assert.match(analyticsComponent, /trackClientIntakeFormViewed/);
 });
 
 test("callback analytics records only generic funnel metadata after successful storage", (t) => {
