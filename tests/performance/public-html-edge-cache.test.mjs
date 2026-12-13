@@ -14,7 +14,7 @@ test("sets a bounded Cloudflare edge TTL only on allowlisted public HTML respons
   assert.match(publicPageFlow, /return withCloudflareNetworkTiming\(response, request\)/);
   assert.match(
     worker,
-    /headers\.set\("Cloudflare-CDN-Cache-Control", "public, max-age=600, stale-while-revalidate=600"\)/,
+    /headers\.set\("Cloudflare-CDN-Cache-Control", "public, max-age=600, stale-while-revalidate=86400"\)/,
   );
   assert.match(worker, /headers\.set\("Cloudflare-CDN-Cache-Control", "no-store"\)/);
   assert.match(worker, /headers\.set\("Cache-Control", "private, no-store"\)/);
