@@ -52,7 +52,6 @@ test("uses the same verified profiles on the public LegalService entity", () => 
     office_name: "وکیل سیداحمدموسوی",
     city: "اهواز",
     province: "خوزستان",
-    phone: "09169165902",
   });
 
   assert.deepEqual(schema.sameAs, [...ATTORNEY_VERIFIED_PROFILE_URLS]);
