@@ -79,7 +79,7 @@ export class OpenNextApp extends WorkerEntrypoint {
     }
 
     const response = await handler.fetch(request, this.env, this.ctx);
-    return isCacheablePublicImage(cacheRequest)
+    return isCacheablePublicImage(request)
       ? withPublicImageCacheHeaders(response)
       : response;
   }
@@ -132,7 +132,7 @@ export default {
       });
     }
 
-    if (isCacheablePublicImage(request)) {
+    if (isCacheablePublicImage(cacheRequest)) {
       // The optimizer only reads public local images. Workers Cache honors the
       // image response's Vary: Accept header to keep format variants isolated.
       return app.fetch(cacheRequest, {
