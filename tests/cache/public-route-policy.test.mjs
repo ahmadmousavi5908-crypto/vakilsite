@@ -162,11 +162,18 @@ test("caches public image assets despite analytics cookies but bypasses credenti
 test("routes only the public contact API through its response-controlled edge cache", () => {
   const worker = readFileSync(new URL("../../custom-worker.js", import.meta.url), "utf8");
   const apiBranch = worker.indexOf("if (isCacheablePublicApi(request))");
-  const pageBranch = worker.indexOf("if (isCacheablePublicPage(request))");
+  const pageBranch = worker.indexOf("if (isCacheablePublicPage(cacheRequest))");
   assert.notEqual(apiBranch, -1);
   assert.ok(apiBranch < pageBranch, "public API branch must run before the default no-store path");
   assert.match(worker.slice(apiBranch, pageBranch), /return app\.fetch\(request\);/);
   assert.ok(!worker.slice(apiBranch, pageBranch).includes("cacheControl"));
+});
+
+test("normalizes opt-in performance diagnostics to the normal homepage cache key", () => {
+  const worker = readFileSync(new URL("../../custom-worker.js", import.meta.url), "utf8");
+  assert.ok(worker.includes("const cacheRequest = stripPerformanceDiagnosticParam(request)"));
+  assert.ok(worker.includes("if (isCacheablePublicPage(cacheRequest))"));
+  assert.ok(worker.includes('headers.set("X-Robots-Tag", "noindex, nofollow")'));
 });
 
 test("uses a bounded shared cache for public HTML while preserving the browser TTL", () => {
