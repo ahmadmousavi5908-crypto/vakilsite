@@ -21,13 +21,17 @@ const payload = {
     tlsMs: 40,
     inpMs: 150,
     cls: 0.02,
+    lcpResourceLoadDelayMs: 62,
     lcpResourceDurationMs: 1510,
+    lcpElementRenderDelayMs: 620,
     lcpTransferBytes: 34500,
     lcpElement: "IMG",
     lcpResourceType: "image",
-    cloudflareChallengeScriptCount: 1,
-    cloudflareChallengeScriptResourceMs: 1310,
-    cloudflareChallengeScriptBytes: 60000,
+    cloudflareChallengeScriptCount: 2,
+    cloudflareChallengeScriptResourceMs: 1275,
+    cloudflareChallengeScriptBytes: 25133,
+    cloudflareChallengeScriptStartMs: 2360,
+    cloudflareChallengeScriptEndMs: 3636,
     longTaskCount: 2,
     longTaskTotalMs: 734,
     longTaskMaxMs: 659,
@@ -79,13 +83,17 @@ test("sanitizes browser performance metrics and drops unexpected payload fields"
       tlsMs: 40,
       inpMs: 150,
       cls: 0.02,
+      lcpResourceLoadDelayMs: 62,
       lcpResourceDurationMs: 1510,
+      lcpElementRenderDelayMs: 620,
       lcpTransferBytes: 34500,
       lcpElement: "IMG",
       lcpResourceType: "image",
-      cloudflareChallengeScriptCount: 1,
-      cloudflareChallengeScriptResourceMs: 1310,
-      cloudflareChallengeScriptBytes: 60000,
+      cloudflareChallengeScriptCount: 2,
+      cloudflareChallengeScriptResourceMs: 1275,
+      cloudflareChallengeScriptBytes: 25133,
+      cloudflareChallengeScriptStartMs: 2360,
+      cloudflareChallengeScriptEndMs: 3636,
       longTaskCount: 2,
       longTaskTotalMs: 734,
       longTaskMaxMs: 659,
@@ -117,6 +125,10 @@ test("builds carrier-specific RUM logs from trusted edge ASN and sanitized brows
   assert.equal(parsed.pageAsnMatches, true);
   assert.equal(parsed.lcpMs, 2642);
   assert.equal(parsed.lcpTransferBytes, 34500);
+  assert.equal(parsed.lcpElementRenderDelayMs, 620);
+  assert.equal(parsed.cloudflareChallengeScriptCount, 2);
+  assert.ok(parsed.cloudflareChallengeScriptStartMs < parsed.lcpMs);
+  assert.ok(parsed.cloudflareChallengeScriptEndMs > parsed.lcpMs);
   assert.equal(parsed.pageNetwork.rttMs, 207);
   assert.equal(parsed.beaconDeliveryRateBps, 11066);
   assert.doesNotMatch(diagnostic, /must-not-be-logged|private=value|fullUrl|secret|challengeScriptUrl|cdn-cgi/);
@@ -204,6 +216,8 @@ test("logs one sanitized RUM record for a valid Iranian mobile beacon", async ()
     const logged = JSON.parse(loggedArgs[1]);
     assert.equal(logged.carrier, "MCI");
     assert.equal(logged.lcpMs, 2642);
+    assert.equal(logged.lcpElementRenderDelayMs, 620);
+    assert.equal(logged.cloudflareChallengeScriptCount, 2);
     assert.equal(logged.pageAsnMatches, true);
     assert.doesNotMatch(loggedArgs[1], /private=value|must-not-be-logged|cdn-cgi|challengeScriptUrl/);
     assert.equal(logged.cloudflareChallengeScriptCount, 1);
