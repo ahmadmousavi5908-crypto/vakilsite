@@ -60,9 +60,29 @@ export function buildBrowserPerformancePayload({
     if (!Number.isFinite(entry?.interactionId) || entry.interactionId <= 0) return maximum;
     return Math.max(maximum, Number.isFinite(entry.duration) ? entry.duration : 0);
   }, 0);
-  const clsValue = layoutShiftEntries.reduce((total, entry) => (
-    entry?.hadRecentInput ? total : total + (Number.isFinite(entry?.value) ? entry.value : 0)
-  ), 0);
+  const layoutShifts = [...layoutShiftEntries]
+    .filter((entry) => !entry?.hadRecentInput && Number.isFinite(entry?.startTime) && Number.isFinite(entry?.value))
+    .sort((left, right) => left.startTime - right.startTime);
+  let clsValue = 0;
+  let sessionValue = 0;
+  let sessionStart = null;
+  let lastShiftTime = null;
+
+  for (const entry of layoutShifts) {
+    if (
+      sessionStart === null ||
+      entry.startTime - lastShiftTime >= 1000 ||
+      entry.startTime - sessionStart >= 5000
+    ) {
+      sessionStart = entry.startTime;
+      sessionValue = entry.value;
+    } else {
+      sessionValue += entry.value;
+    }
+
+    lastShiftTime = entry.startTime;
+    clsValue = Math.max(clsValue, sessionValue);
+  }
   const fcpEntry = paintEntries.find((entry) => entry?.name === "first-contentful-paint");
   const tlsStart = Number.isFinite(navigationEntry?.secureConnectionStart)
     && navigationEntry.secureConnectionStart > 0
