@@ -29,8 +29,10 @@ export function buildCloudflareNetworkTiming(cf) {
 
 const IRANIAN_MOBILE_CARRIERS = new Map([
   [197207, "MCI"],
+  [43358, "MCI"],
   [44244, "IRANCELL"],
   [57218, "RIGHTEL"],
+  [62140, "RIGHTEL"],
 ]);
 
 export function buildIranianMobileNetworkDiagnostic(request, response, { setEdgeCacheControl = false } = {}) {
