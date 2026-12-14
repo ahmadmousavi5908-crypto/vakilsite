@@ -51,6 +51,7 @@ export function buildBrowserPerformancePayload({
   paintEntries = [],
   layoutShiftEntries = [],
   eventEntries = [],
+  longTaskEntries = [],
   resourceEntries = [],
 } = {}) {
   const lcpResource = lcpEntry?.url
@@ -83,6 +84,23 @@ export function buildBrowserPerformancePayload({
     lastShiftTime = entry.startTime;
     clsValue = Math.max(clsValue, sessionValue);
   }
+  const challengeScriptEntries = resourceEntries.filter((entry) => (
+    typeof entry?.name === "string" &&
+    entry.name.includes("/cdn-cgi/challenge-platform/")
+  ));
+  const challengeScriptDurationMs = challengeScriptEntries.reduce(
+    (total, entry) => total + (Number.isFinite(entry?.duration) && entry.duration > 0 ? entry.duration : 0),
+    0,
+  );
+  const challengeScriptTransferBytes = challengeScriptEntries.reduce(
+    (total, entry) => total + (Number.isFinite(entry?.transferSize) && entry.transferSize > 0 ? entry.transferSize : 0),
+    0,
+  );
+  const longTaskDurations = longTaskEntries
+    .map((entry) => entry?.duration)
+    .filter((duration) => Number.isFinite(duration) && duration >= 50);
+  const longTaskTotalMs = longTaskDurations.reduce((total, duration) => total + duration, 0);
+  const longTaskMaxMs = longTaskDurations.length ? Math.max(...longTaskDurations) : null;
   const fcpEntry = paintEntries.find((entry) => entry?.name === "first-contentful-paint");
   const tlsStart = Number.isFinite(navigationEntry?.secureConnectionStart)
     && navigationEntry.secureConnectionStart > 0
@@ -105,6 +123,12 @@ export function buildBrowserPerformancePayload({
       lcpTransferBytes: safeDuration(lcpResource?.transferSize, 20000000),
       lcpElement: safeTagName(lcpEntry?.element?.tagName),
       lcpResourceType: lcpEntry?.url ? "image" : "text",
+      cloudflareChallengeScriptCount: safeDuration(Math.min(challengeScriptEntries.length, 10), 10),
+      cloudflareChallengeScriptResourceMs: safeDuration(challengeScriptDurationMs),
+      cloudflareChallengeScriptBytes: safeDuration(challengeScriptTransferBytes, 20000000),
+      longTaskCount: safeDuration(Math.min(longTaskDurations.length, 100), 100),
+      longTaskTotalMs: safeDuration(longTaskTotalMs),
+      longTaskMaxMs: safeDuration(longTaskMaxMs),
     },
     network: parseCloudflareNetworkTiming(navigationEntry?.serverTiming),
   };
@@ -127,6 +151,7 @@ export function startNetworkPerformanceDiagnostics() {
   let fallbackTimer = null;
   const layoutShiftEntries = [];
   const eventEntries = [];
+  const longTaskEntries = [];
   const observers = [];
   let sent = false;
 
@@ -148,6 +173,7 @@ export function startNetworkPerformanceDiagnostics() {
       paintEntries: performanceApi.getEntriesByType("paint"),
       layoutShiftEntries,
       eventEntries,
+      longTaskEntries,
       resourceEntries: performanceApi.getEntriesByType("resource"),
     });
     if (payload.metrics.lcpMs === null && payload.metrics.ttfbMs === null) return;
@@ -190,6 +216,9 @@ export function startNetworkPerformanceDiagnostics() {
   });
   observe("event", { type: "event", buffered: true, durationThreshold: 40 }, (entries) => {
     eventEntries.push(...entries);
+  });
+  observe("longtask", { type: "longtask", buffered: true }, (entries) => {
+    longTaskEntries.push(...entries);
   });
 
   fallbackTimer = window.setTimeout(send, 30000);
