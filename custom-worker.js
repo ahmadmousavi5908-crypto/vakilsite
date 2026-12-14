@@ -3,6 +3,7 @@ import { default as handler } from "./.open-next/worker.js";
 import { isCacheableMavisAsset, isCacheablePublicApi, isCacheablePublicImage, isCacheablePublicPage, isPublicHtmlPage } from "./src/lib/cache/public-route-policy.mjs";
 import { withPublicImageCacheHeaders } from "./src/lib/cache/optimized-image-headers.mjs";
 import { buildCloudflareNetworkTiming, buildIranianMobileNetworkDiagnostic } from "./src/lib/performance/cloudflare-network-timing.mjs";
+import { handleIranianMobileRumRequest, stripPerformanceDiagnosticParam } from "./src/lib/performance/network-rum.mjs";
 
 const CANONICAL_HOST = "vakilahmadmousavi.ir";
 const WWW_HOST = "www.vakilahmadmousavi.ir";
@@ -78,7 +79,7 @@ export class OpenNextApp extends WorkerEntrypoint {
     }
 
     const response = await handler.fetch(request, this.env, this.ctx);
-    return isCacheablePublicImage(request)
+    return isCacheablePublicImage(cacheRequest)
       ? withPublicImageCacheHeaders(response)
       : response;
   }
@@ -97,6 +98,11 @@ export default {
       return rejectUnknownHost();
     }
 
+    if (new URL(request.url).pathname === "/_edge/rum") {
+      return handleIranianMobileRumRequest(request);
+    }
+
+    const cacheRequest = stripPerformanceDiagnosticParam(request);
     const app = ctx.exports.OpenNextApp({ props: { host: hostname } });
     const isRscRequest =
       request.headers.get("RSC") === "1" ||
@@ -104,7 +110,7 @@ export default {
       request.headers.has("Next-Router-Segment-Prefetch");
 
     if (isRscRequest) {
-      const response = await app.fetch(request, { cache: "no-store" });
+      const response = await app.fetch(cacheRequest, { cache: "no-store" });
       const headers = new Headers(response.headers);
       headers.set("Cache-Control", "private, no-store");
       headers.set("Cloudflare-CDN-Cache-Control", "no-store");
@@ -117,9 +123,9 @@ export default {
     }
 
 
-    if (isCacheableMavisAsset(request)) {
+    if (isCacheableMavisAsset(cacheRequest)) {
       // Public offline-first MAVIS assets are safe to share at the edge; keep the CDN TTL short for prompt releases.
-      return app.fetch(request, {
+      return app.fetch(cacheRequest, {
         cf: {
           cacheControl: "public, max-age=0, s-maxage=300, stale-while-revalidate=3600",
         },
@@ -129,24 +135,24 @@ export default {
     if (isCacheablePublicImage(request)) {
       // The optimizer only reads public local images. Workers Cache honors the
       // image response's Vary: Accept header to keep format variants isolated.
-      return app.fetch(request, {
+      return app.fetch(cacheRequest, {
         cf: {
           cacheControl: "public, max-age=3600, s-maxage=604800, stale-while-revalidate=86400",
         },
       });
     }
 
-    if (isCacheablePublicApi(request)) {
+    if (isCacheablePublicApi(cacheRequest)) {
       // The route's own public max-age and stale-while-revalidate headers control
       // successful responses; no-store fallbacks remain uncached automatically.
-      return app.fetch(request);
+      return app.fetch(cacheRequest);
     }
 
-    if (isCacheablePublicPage(request)) {
+    if (isCacheablePublicPage(cacheRequest)) {
       // Keep explicitly public HTML fresh at the edge for ten minutes, then refresh
       // stale content in the background. Browser caching remains controlled by
       // the route response headers, and private/RSC requests bypass this branch.
-      const response = await app.fetch(request, {
+      const response = await app.fetch(cacheRequest, {
         cf: {
           cacheControl: "public, max-age=600, stale-while-revalidate=86400",
         },
@@ -157,8 +163,8 @@ export default {
     // Everything else bypasses the inner entrypoint cache by default.
     // Allowlisted public HTML still receives per-request network diagnostics,
     // even when a session cookie or Authorization header correctly bypasses cache.
-    const response = await app.fetch(request, { cache: "no-store" });
-    return isPublicHtmlPage(request)
+    const response = await app.fetch(cacheRequest, { cache: "no-store" });
+    return isPublicHtmlPage(cacheRequest)
       ? withCloudflareNetworkTiming(response, request)
       : response;
   },
