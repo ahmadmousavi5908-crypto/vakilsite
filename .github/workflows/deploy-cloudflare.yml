@@ -483,7 +483,12 @@ jobs:
 
             status="${metrics[2]%% *}"
             cache_status="$(awk 'tolower($0) ~ /^cf-cache-status:/ { sub(/^[^:]*:[[:space:]]*/, ""); value=$0 } END { print value }' "$headers_file" | tr -d '\015' | tr '[:upper:]' '[:lower:]')"
+            cache_status_sequence="$(awk 'tolower($0) ~ /^cf-cache-status:/ { sub(/^[^:]*:[[:space:]]*/, ""); print tolower($0) }' "$headers_file" | tr -d '\015' | paste -sd '|' -)"
+            age_sequence="$(awk 'tolower($0) ~ /^age:/ { sub(/^[^:]*:[[:space:]]*/, ""); print tolower($0) }' "$headers_file" | tr -d '\015' | paste -sd '|' -)"
             cache_control="$(awk 'tolower($0) ~ /^cache-control:/ { sub(/^[^:]*:[[:space:]]*/, ""); value=$0 } END { print value }' "$headers_file" | tr -d '\015' | tr '[:upper:]' '[:lower:]')"
+            cache_control_sequence="$(awk 'tolower($0) ~ /^cache-control:/ { sub(/^[^:]*:[[:space:]]*/, ""); print tolower($0) }' "$headers_file" | tr -d '\015' | paste -sd '|' -)"
+            cloudflare_cdn_cache_control_sequence="$(awk 'tolower($0) ~ /^cloudflare-cdn-cache-control:/ { sub(/^[^:]*:[[:space:]]*/, ""); print tolower($0) }' "$headers_file" | tr -d '\015' | paste -sd '|' -)"
+            cdn_cache_control_sequence="$(awk 'tolower($0) ~ /^cdn-cache-control:/ { sub(/^[^:]*:[[:space:]]*/, ""); print tolower($0) }' "$headers_file" | tr -d '\015' | paste -sd '|' -)"
             cdn_cache_control="$(awk 'tolower($0) ~ /^cdn-cache-control:/ { sub(/^[^:]*:[[:space:]]*/, ""); value=$0 } END { print value }' "$headers_file" | tr -d '\015' | tr '[:upper:]' '[:lower:]')"
             ray="$(awk 'tolower($0) ~ /^cf-ray:/ { sub(/^[^:]*:[[:space:]]*/, ""); value=$0 } END { print value }' "$headers_file" | tr -d '\015')"
             colo="${ray##*-}"
@@ -533,7 +538,7 @@ jobs:
               fi
             fi
 
-            echo "Edge cache request $path cold_ttfb_seconds=${metrics[0]#* } warm_ttfb_seconds=${metrics[2]#* } status=$status cache=${cache_status:-missing} colo=${colo:-unknown} cf_ray=${ray:-missing} vary=${vary:-none} set_cookie=$has_set_cookie"
+            echo "Edge cache request $path cold_ttfb_seconds=${metrics[0]#* } warm_ttfb_seconds=${metrics[2]#* } status=$status cache=${cache_status:-missing} cache_sequence=${cache_status_sequence:-missing} age_sequence=${age_sequence:-missing} cache_control=${cache_control:-missing} cache_control_sequence=${cache_control_sequence:-missing} cloudflare_cdn_cache_control_sequence=${cloudflare_cdn_cache_control_sequence:-missing} cdn_cache_control_sequence=${cdn_cache_control_sequence:-missing} colo=${colo:-unknown} cf_ray=${ray:-missing} vary=${vary:-none} set_cookie=$has_set_cookie"
             if [[ "$cache_status" != "hit" && "$cache_status" != "updating" && "$cache_status" != "revalidated" ]]; then
               echo "Expected a warm edge cache hit for $path on the same persistent Cloudflare connection; got ${cache_status:-missing}."
               return 1
