@@ -1,4 +1,5 @@
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { getArticleSearchMetadata, getArticleSearchMetadataBySlug } from "../../src/lib/mavis/article-search-metadata.mjs";
 
@@ -125,4 +126,18 @@ test("provides early canonical search metadata for legacy public articles", () =
   }
 
   assert.equal(getArticleSearchMetadataBySlug("unknown-article"), null);
+});
+
+
+test("returns reviewed metadata before the dynamic CMS lookup for legacy article routes", () => {
+  const page = readFileSync(new URL("../../src/app/articles/[slug]/page.js", import.meta.url), "utf8");
+  const metadataLookup = page.indexOf("const staticMetadata = getArticleSearchMetadataBySlug(slug);");
+  const cmsLookup = page.indexOf("const article = await getPublicArticleBySlug(slug);", metadataLookup);
+
+  assert.notEqual(metadataLookup, -1);
+  assert.ok(cmsLookup > metadataLookup);
+  assert.match(
+    page.slice(metadataLookup, cmsLookup),
+    /if \(staticMetadata\) return buildArticlePageMetadata\(slug, staticMetadata\)/,
+  );
 });
