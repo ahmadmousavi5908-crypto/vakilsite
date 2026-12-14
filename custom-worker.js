@@ -168,7 +168,7 @@ export default {
     // Allowlisted public HTML still receives per-request network diagnostics,
     // even when a session cookie or Authorization header correctly bypasses cache.
     const response = await app.fetch(request, { cache: "no-store" });
-    return isPublicHtmlPage(cacheRequest)
+    return isPublicHtmlPage(request)
       ? withCloudflareNetworkTiming(response, request)
       : response;
   },
