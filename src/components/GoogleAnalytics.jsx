@@ -3,7 +3,6 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { getContactClickSource, getGoogleAnalyticsMeasurementId, getLeadMethodFromHref, getRequestCtaLocation, isProductionAnalyticsHost, trackLeadContact, trackRequestCtaClick, trackNetworkQualitySample } from "../lib/google-analytics.mjs";
-import { startNetworkPerformanceDiagnostics } from "../lib/performance/network-quality-analytics.mjs";
 
 export default function GoogleAnalytics({ measurementId }) {
   const id = getGoogleAnalyticsMeasurementId(measurementId);
@@ -11,7 +10,21 @@ export default function GoogleAnalytics({ measurementId }) {
 
   useEffect(() => {
     if (!pathname || pathname !== "/" || !isProductionAnalyticsHost(window.location.hostname)) return undefined;
-    return startNetworkPerformanceDiagnostics();
+    if (new URLSearchParams(window.location.search).get("perfdiag") !== "1") return undefined;
+
+    let active = true;
+    let cleanup = null;
+
+    import("../lib/performance/network-quality-analytics.mjs")
+      .then(({ startNetworkPerformanceDiagnostics }) => {
+        if (active) cleanup = startNetworkPerformanceDiagnostics();
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+      cleanup?.();
+    };
   }, [pathname]);
 
   useEffect(() => {
