@@ -96,6 +96,24 @@ export function buildBrowserPerformancePayload({
     (total, entry) => total + (Number.isFinite(entry?.transferSize) && entry.transferSize > 0 ? entry.transferSize : 0),
     0,
   );
+  const challengeScriptStartMs = challengeScriptEntries.length
+    ? Math.min(...challengeScriptEntries.map((entry) => entry.startTime).filter(Number.isFinite))
+    : null;
+  const challengeScriptEndMs = challengeScriptEntries.length
+    ? Math.max(...challengeScriptEntries.map((entry) => entry.responseEnd).filter(Number.isFinite))
+    : null;
+  const lcpResourceStartMs = Number.isFinite(lcpResource?.startTime) ? lcpResource.startTime : null;
+  const lcpResourceEndMs = Number.isFinite(lcpResource?.responseEnd)
+    ? lcpResource.responseEnd
+    : (Number.isFinite(lcpResourceStartMs) && Number.isFinite(lcpResource?.duration)
+      ? lcpResourceStartMs + lcpResource.duration
+      : null);
+  const lcpLoadDelayMs = lcpResourceStartMs !== null && Number.isFinite(navigationEntry?.responseStart)
+    ? Math.max(0, lcpResourceStartMs - navigationEntry.responseStart)
+    : null;
+  const lcpRenderDelayMs = lcpResourceEndMs !== null && Number.isFinite(lcpEntry?.startTime)
+    ? Math.max(0, lcpEntry.startTime - lcpResourceEndMs)
+    : null;
   const longTaskDurations = longTaskEntries
     .map((entry) => entry?.duration)
     .filter((duration) => Number.isFinite(duration) && duration >= 50);
@@ -119,13 +137,17 @@ export function buildBrowserPerformancePayload({
       tlsMs: tlsStart === null ? null : safeDuration(navigationEntry.connectEnd - tlsStart, 30000),
       inpMs: inpDuration > 0 ? safeDuration(inpDuration) : null,
       cls: Number.isFinite(clsValue) ? Math.round(clsValue * 1000) / 1000 : null,
+      lcpResourceLoadDelayMs: safeDuration(lcpLoadDelayMs),
       lcpResourceDurationMs: safeDuration(lcpResource?.duration),
+      lcpElementRenderDelayMs: safeDuration(lcpRenderDelayMs),
       lcpTransferBytes: safeDuration(lcpResource?.transferSize, 20000000),
       lcpElement: safeTagName(lcpEntry?.element?.tagName),
       lcpResourceType: lcpEntry?.url ? "image" : "text",
       cloudflareChallengeScriptCount: safeDuration(Math.min(challengeScriptEntries.length, 10), 10),
       cloudflareChallengeScriptResourceMs: safeDuration(challengeScriptDurationMs),
       cloudflareChallengeScriptBytes: safeDuration(challengeScriptTransferBytes, 20000000),
+      cloudflareChallengeScriptStartMs: safeDuration(challengeScriptStartMs),
+      cloudflareChallengeScriptEndMs: safeDuration(challengeScriptEndMs),
       longTaskCount: safeDuration(Math.min(longTaskDurations.length, 100), 100),
       longTaskTotalMs: safeDuration(longTaskTotalMs),
       longTaskMaxMs: safeDuration(longTaskMaxMs),
