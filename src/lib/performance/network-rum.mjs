@@ -1,10 +1,4 @@
-const IRANIAN_MOBILE_CARRIERS = new Map([
-  [197207, "MCI"],
-  [43358, "MCI"],
-  [44244, "IRANCELL"],
-  [57218, "RIGHTEL"],
-  [62140, "RIGHTEL"],
-]);
+import { getIranianMobileCarrierName } from "./cloudflare-network-timing.mjs";
 
 const ALLOWED_PROTOCOLS = new Set(["HTTP/1.1", "HTTP/2", "HTTP/3"]);
 const ALLOWED_PAGE_TYPES = new Set(["home"]);
@@ -90,7 +84,7 @@ export function sanitizePerformanceRumPayload(payload) {
 
 export function buildIranianMobileRumDiagnostic(cf, payload) {
   const asn = Number(cf?.asn);
-  const carrier = IRANIAN_MOBILE_CARRIERS.get(asn);
+  const carrier = getIranianMobileCarrierName(asn);
   if (!carrier || cf?.country !== "IR") return null;
 
   const sanitized = sanitizePerformanceRumPayload(payload);
