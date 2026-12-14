@@ -103,35 +103,24 @@ export function startNetworkPerformanceDiagnostics() {
   if (!performanceApi || typeof window.fetch !== "function") return undefined;
 
   let lcpEntry = null;
+  let lcpStableTimer = null;
+  let fallbackTimer = null;
   const layoutShiftEntries = [];
   const eventEntries = [];
   const observers = [];
   let sent = false;
 
-  const observe = (type, options, onEntries) => {
-    const Observer = window.PerformanceObserver;
-    if (typeof Observer !== "function") return;
-    if (Array.isArray(Observer.supportedEntryTypes) && !Observer.supportedEntryTypes.includes(type)) return;
-
-    try {
-      const observer = new Observer((list) => onEntries(list.getEntries()));
-      observer.observe(options);
-      observers.push(observer);
-    } catch {}
+  const clearTimers = () => {
+    if (lcpStableTimer !== null) window.clearTimeout(lcpStableTimer);
+    if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
+    lcpStableTimer = null;
+    fallbackTimer = null;
   };
-
-  observe("largest-contentful-paint", { type: "largest-contentful-paint", buffered: true }, (entries) => {
-    if (entries.length) lcpEntry = entries[entries.length - 1];
-  });
-  observe("layout-shift", { type: "layout-shift", buffered: true }, (entries) => {
-    layoutShiftEntries.push(...entries);
-  });
-  observe("event", { type: "event", buffered: true, durationThreshold: 40 }, (entries) => {
-    eventEntries.push(...entries);
-  });
 
   const send = () => {
     if (sent) return;
+    clearTimers();
+
     const navigationEntry = performanceApi.getEntriesByType("navigation")[0] ?? null;
     const payload = buildBrowserPerformancePayload({
       navigationEntry,
@@ -155,25 +144,45 @@ export function startNetworkPerformanceDiagnostics() {
       redirect: "error",
       referrerPolicy: "no-referrer",
     }).catch(() => {});
+    observers.forEach((observer) => observer.disconnect());
   };
 
-  const timer = window.setTimeout(send, 8000);
-  const onPageHide = () => {
-    window.clearTimeout(timer);
-    send();
+  const observe = (type, options, onEntries) => {
+    const Observer = window.PerformanceObserver;
+    if (typeof Observer !== "function") return;
+    if (Array.isArray(Observer.supportedEntryTypes) && !Observer.supportedEntryTypes.includes(type)) return;
+
+    try {
+      const observer = new Observer((list) => onEntries(list.getEntries()));
+      observer.observe(options);
+      observers.push(observer);
+    } catch {}
   };
+
+  observe("largest-contentful-paint", { type: "largest-contentful-paint", buffered: true }, (entries) => {
+    if (!entries.length || sent) return;
+    lcpEntry = entries[entries.length - 1];
+    if (lcpStableTimer !== null) window.clearTimeout(lcpStableTimer);
+    lcpStableTimer = window.setTimeout(send, 2500);
+  });
+  observe("layout-shift", { type: "layout-shift", buffered: true }, (entries) => {
+    layoutShiftEntries.push(...entries);
+  });
+  observe("event", { type: "event", buffered: true, durationThreshold: 40 }, (entries) => {
+    eventEntries.push(...entries);
+  });
+
+  fallbackTimer = window.setTimeout(send, 30000);
+  const onPageHide = () => send();
   const onVisibilityChange = () => {
-    if (document.visibilityState === "hidden") {
-      window.clearTimeout(timer);
-      send();
-    }
+    if (document.visibilityState === "hidden") send();
   };
 
   window.addEventListener("pagehide", onPageHide, { once: true });
   document.addEventListener("visibilitychange", onVisibilityChange);
 
   return () => {
-    window.clearTimeout(timer);
+    clearTimers();
     window.removeEventListener("pagehide", onPageHide);
     document.removeEventListener("visibilitychange", onVisibilityChange);
     if (!sent) send();
