@@ -68,10 +68,19 @@ test("builds privacy-safe LCP, TTFB, connection, and resource timing snapshots",
       { interactionId: 1, duration: 150 },
       { interactionId: 0, duration: 80 },
     ],
+    longTaskEntries: [
+      { duration: 659 },
+      { duration: 75 },
+      { duration: 30 },
+    ],
     resourceEntries: [{
       name: "https://vakilahmadmousavi.ir/images/lawyer.avif",
       duration: 1510,
       transferSize: 34500,
+    }, {
+      name: "https://vakilahmadmousavi.ir/cdn-cgi/challenge-platform/scripts/precursor/main.js",
+      duration: 1310,
+      transferSize: 60000,
     }],
   });
 
@@ -91,6 +100,12 @@ test("builds privacy-safe LCP, TTFB, connection, and resource timing snapshots",
       lcpTransferBytes: 34500,
       lcpElement: "IMG",
       lcpResourceType: "image",
+      cloudflareChallengeScriptCount: 1,
+      cloudflareChallengeScriptResourceMs: 1310,
+      cloudflareChallengeScriptBytes: 60000,
+      longTaskCount: 2,
+      longTaskTotalMs: 734,
+      longTaskMaxMs: 659,
     },
     network: {
       carrier_asn: 197207,
