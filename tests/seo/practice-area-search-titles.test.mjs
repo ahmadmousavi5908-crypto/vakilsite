@@ -4,96 +4,101 @@ import test from "node:test";
 import {
   getPracticeAreaMetaTitle,
   getPracticeAreaSearchTitle,
-  PRACTICE_AREA_KEYWORDS,
   PRACTICE_AREA_META_TITLES,
-  PRACTICE_AREA_SEARCH_TITLES
+  PRACTICE_AREA_SEARCH_TITLES,
+  PRACTICE_AREA_TARGET_QUERIES,
 } from "../../src/lib/seo/practice-area-search-titles.mjs";
 
-const expectedTitles = {
-  "family-law": "بهترین وکیل خانواده در اهواز؟ معیار انتخاب",
-  "criminal-law": "بهترین وکیل کیفری در اهواز؟ معیار انتخاب",
-  "property-law": "بهترین وکیل ملکی در اهواز؟ خلع ید و تخلیه",
-  "registration-law": "بهترین وکیل ثبتی در اهواز؟ معیار انتخاب",
-  "contracts-and-obligations": "بهترین وکیل قرارداد در اهواز؟ معیار انتخاب",
-  "claims-and-enforcement": "بهترین وکیل چک در اهواز؟ معیار انتخاب",
-  "legal-consultation": "بهترین وکیل حقوقی در اهواز؟ معیار انتخاب",
-  "labor-social-security": "بهترین وکیل کار در اهواز؟ معیار انتخاب",
-  "administrative-law": "بهترین وکیل اداری در اهواز؟ معیار انتخاب",
-  "tax-law": "بهترین وکیل مالیاتی در اهواز؟ برگ تشخیص",
-  "insurance-liability": "بهترین وکیل بیمه در اهواز؟ معیار انتخاب",
-  "commercial-law": "بهترین وکیل تجاری در اهواز؟ معیار انتخاب",
-  "inheritance-estate": "بهترین وکیل ارث در اهواز؟ انحصار وراثت",
+const expectedSearchTitles = {
+  "family-law": "وکیل خانواده اهواز | طلاق، مهریه و حضانت",
+  "criminal-law": "وکیل کیفری اهواز | دفاع در دادسرا و دادگاه",
+  "property-law": "وکیل ملکی اهواز | خلع ید، تخلیه و سند رسمی",
+  "registration-law": "وکیل ثبتی اهواز | اسناد رسمی و ثبت ملک",
+  "contracts-and-obligations": "وکیل قرارداد اهواز | تنظیم، فسخ و تعهدات",
+  "claims-and-enforcement": "وکیل چک برگشتی اهواز | مطالبه وجه و سفته",
+  "legal-consultation": "مشاوره حقوقی اهواز | بررسی پرونده و مسیر قانونی",
+  "labor-social-security": "وکیل اداره کار اهواز | حقوق و مزایای کار",
+  "administrative-law": "وکیل دیوان عدالت اداری اهواز | دعاوی اداری",
+  "tax-law": "وکیل مالیاتی اهواز | اعتراض به برگ تشخیص و اختلاف مالیاتی",
+  "insurance-liability": "وکیل بیمه اهواز | مطالبه خسارت و مسئولیت",
+  "commercial-law": "وکیل دعاوی تجاری اهواز | اختلافات شرکت و قرارداد",
+  "inheritance-estate": "وکیل ارث اهواز | انحصار وراثت و تقسیم ترکه",
 };
 
-const expectedMetaTitles = Object.fromEntries(
-  Object.entries(expectedTitles).map(([slug, title]) => [slug, title])
-);
+const expectedMetaTitles = {
+  "family-law": "وکیل خانواده اهواز",
+  "criminal-law": "وکیل کیفری اهواز",
+  "property-law": "وکیل ملکی اهواز",
+  "registration-law": "وکیل ثبتی اهواز",
+  "contracts-and-obligations": "وکیل قرارداد اهواز",
+  "claims-and-enforcement": "وکیل چک برگشتی اهواز",
+  "legal-consultation": "مشاوره حقوقی اهواز",
+  "labor-social-security": "وکیل اداره کار اهواز",
+  "administrative-law": "وکیل دیوان عدالت اداری اهواز",
+  "tax-law": "وکیل مالیاتی اهواز",
+  "insurance-liability": "وکیل بیمه اهواز",
+  "commercial-law": "وکیل دعاوی تجاری اهواز",
+  "inheritance-estate": "وکیل ارث اهواز",
+};
 
-test("uses best-lawyer query language as a question-led selection title, not a superiority claim", () => {
-  assert.deepEqual(PRACTICE_AREA_SEARCH_TITLES, expectedTitles);
+test("uses direct local service intent in H1 and concise branded metadata titles", () => {
+  assert.deepEqual(PRACTICE_AREA_SEARCH_TITLES, expectedSearchTitles);
   assert.deepEqual(PRACTICE_AREA_META_TITLES, expectedMetaTitles);
+
+  for (const [slug, title] of Object.entries(PRACTICE_AREA_SEARCH_TITLES)) {
+    assert.ok(title.includes("اهواز"), `H1 must preserve local intent for ${slug}`);
+    assert.doesNotMatch(title, /حرفه‌ای‌ترین|متخصص‌ترین|بهترین وکیل/);
+  }
   for (const title of Object.values(PRACTICE_AREA_META_TITLES)) {
-    assert.match(title, /^بهترین وکیل .+ اهواز؟ .+$/);
-    assert.ok(title.includes("اهواز"), `Title must preserve the local intent: ${title}`);
+    assert.ok(title.includes("اهواز"));
     assert.ok(`${title} | سید احمد موسوی`.length <= 60, `Service title exceeds 60 characters: ${title}`);
+    assert.doesNotMatch(title, /بهترین|متخصص|حرفه‌ای/);
   }
 });
 
-test("unknown practice areas keep their existing neutral title", () => {
+test("keeps a curated, page-specific local query cluster for all 13 services", () => {
+  assert.deepEqual(Object.keys(PRACTICE_AREA_TARGET_QUERIES).sort(), Object.keys(expectedSearchTitles).sort());
+
+  for (const [slug, cluster] of Object.entries(PRACTICE_AREA_TARGET_QUERIES)) {
+    assert.ok(cluster.primary.includes("اهواز"), `Missing local primary query for ${slug}`);
+    assert.ok(cluster.supporting.length >= 3, `Not enough supporting queries for ${slug}`);
+    assert.ok(["SERP", "GSC+SERP"].includes(cluster.evidence), `Missing evidence label for ${slug}`);
+    assert.ok(cluster.supporting.every((query) => query.includes("اهواز")), `Non-local supporting query in ${slug}`);
+  }
+});
+
+test("maps Search Console-observed service queries to the matching landing pages", () => {
+  assert.ok(PRACTICE_AREA_TARGET_QUERIES["property-law"].observed.includes("بهترین وکیل خلع ید و تخلیه در اهواز"));
+  assert.ok(PRACTICE_AREA_TARGET_QUERIES["tax-law"].observed.includes("بهترین وکیل مالیاتی در اهواز"));
+  assert.ok(PRACTICE_AREA_TARGET_QUERIES["tax-law"].observed.includes("مشاور مالیاتی در اهواز"));
+  assert.ok(PRACTICE_AREA_TARGET_QUERIES["inheritance-estate"].observed.includes("بهترین وکیل ارث در اهواز"));
+  assert.ok(PRACTICE_AREA_TARGET_QUERIES["legal-consultation"].observed.includes("بهترین موسسه حقوقی در اهواز"));
+});
+
+test("unknown practice areas keep their neutral fallback titles", () => {
   assert.equal(getPracticeAreaSearchTitle("unknown-area", "عنوان حوزه"), "عنوان حوزه");
   assert.equal(getPracticeAreaMetaTitle("unknown-area", "وکیل در اهواز"), "وکیل در اهواز");
 });
 
-test("all legal practice clusters have dedicated metadata and intent terms", () => {
-  const required = {
-    "registration-law": ["بهترین وکیل ثبتی اهواز", "وکیل ابطال سند رسمی اهواز"],
-    "labor-social-security": ["بهترین وکیل اداره کار اهواز", "وکیل متخصص تأمین اجتماعی اهواز"],
-    "administrative-law": ["بهترین وکیل دیوان عدالت اداری اهواز", "وکیل اعتراض به رأی کمیسیون شهرداری اهواز"],
-    "tax-law": ["بهترین وکیل مالیاتی اهواز", "بهترین وکیل مالیاتی در اهواز", "بهترین مشاوره مالیاتی در اهواز", "مشاور مالیاتی در اهواز", "وکیل اعتراض به برگ تشخیص مالیات اهواز"],
-    "insurance-liability": ["بهترین وکیل بیمه اهواز", "وکیل مطالبه خسارت بیمه شخص ثالث"],
-    "commercial-law": ["بهترین وکیل تجاری اهواز", "وکیل دعاوی شرکت‌ها اهواز"],
-    "inheritance-estate": ["بهترین وکیل ارث اهواز", "بهترین وکیل ارث در اهواز", "وکیل تقسیم ترکه اهواز"]
-  };
-  for (const [slug, phrases] of Object.entries(required)) {
-    assert.ok(PRACTICE_AREA_KEYWORDS[slug], `Missing keyword metadata for ${slug}`);
-    for (const phrase of phrases) {
-      assert.ok(PRACTICE_AREA_KEYWORDS[slug].includes(phrase), `Missing keyword: ${phrase}`);
-    }
-  }
-});
-
-test("criminal, property, family and commercial search terms remain assigned to their own pages", () => {
-  for (const phrase of [
-    "وکیل مواد مخدر اهواز", "وکیل قاچاق کالا اهواز", "وکیل جرایم رایانه‌ای اهواز",
-    "وکیل جرایم اینترنتی اهواز", "وکیل خیانت در امانت اهواز", "وکیل سرقت اهواز",
-    "وکیل ضرب و جرح اهواز", "وکیل دیه اهواز", "وکیل جرایم اقتصادی اهواز", "وکیل تهدید اهواز",
-    "وکیل توهین اهواز", "وکیل افترا اهواز", "وکیل نشر اکاذیب اهواز", "وکیل قذف اهواز",
-    "وکیل دادسرا اهواز", "وکیل تحقیقات مقدماتی اهواز", "وکیل تجدیدنظر اهواز", "وکیل اعتراض به قرار اهواز",
-    "وکیل فرجام‌خواهی اهواز", "وکیل لایحه دفاع اهواز", "وکیل اعاده دادرسی اهواز", "وکیل لایحه دفاعیه اهواز"
-  ]) assert.ok(PRACTICE_AREA_KEYWORDS["criminal-law"].includes(phrase), `Missing criminal keyword: ${phrase}`);
-  assert.ok(PRACTICE_AREA_KEYWORDS["registration-law"].includes("بهترین وکیل ثبتی اهواز"));
-  assert.ok(PRACTICE_AREA_KEYWORDS["property-law"].includes("بهترین وکیل خلع ید و تخلیه در اهواز"));
-  assert.ok(PRACTICE_AREA_KEYWORDS["contracts-and-obligations"].includes("وکیل الزام به انجام تعهد اهواز"));
-  assert.ok(PRACTICE_AREA_KEYWORDS["claims-and-enforcement"].includes("وکیل چک و سفته اهواز"));
-});
-
-test("all practice areas are generated as canonical service pages and sitemap entries", () => {
+test("all 13 practice areas are generated as canonical service pages and sitemap entries", () => {
   const practiceAreas = readFileSync(new URL("../../src/data/practice-areas.js", import.meta.url), "utf8");
   const serviceRoute = readFileSync(new URL("../../src/app/services/[slug]/page.js", import.meta.url), "utf8");
   const sitemap = readFileSync(new URL("../../src/app/sitemap.js", import.meta.url), "utf8");
-  const expectedSlugs = Object.keys(expectedTitles);
+  const expectedSlugs = Object.keys(expectedSearchTitles);
+
   for (const slug of expectedSlugs) {
     assert.match(practiceAreas, new RegExp(`["]?slug["]?: "${slug}"`), `Missing practice area content: ${slug}`);
   }
   assert.equal((practiceAreas.match(/["]?slug["]?: "/g) || []).length, expectedSlugs.length);
   assert.ok(serviceRoute.includes("return practiceAreas.map((area) => ({ slug: area.slug }));"));
-  assert.ok(sitemap.includes('...practiceAreas.map((area) => ({'));
+  assert.ok(sitemap.includes("...practiceAreas.map((area) => ({"));
 });
 
-test("service pages cross-link related practice areas without changing attorney identity", () => {
+test("service pages cross-link related areas and do not emit meta-keyword lists", () => {
   const route = readFileSync(new URL("../../src/app/services/[slug]/page.js", import.meta.url), "utf8");
   assert.ok(route.includes("RELATED_PRACTICE_AREA_SLUGS"));
   assert.ok(route.includes('aria-labelledby="practice-related-areas-title"'));
   assert.ok(route.includes('href={"/services/" + relatedArea.slug}'));
   assert.ok(route.includes('const fullTitle = `${metaTitle} | سید احمد موسوی`'));
+  assert.doesNotMatch(route, /\bkeywords\s*:/);
 });
