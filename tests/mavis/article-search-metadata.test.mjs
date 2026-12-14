@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getArticleSearchMetadata } from "../../src/lib/mavis/article-search-metadata.mjs";
+import { getArticleSearchMetadata, getArticleSearchMetadataBySlug } from "../../src/lib/mavis/article-search-metadata.mjs";
 
 test("uses the reviewed short metadata for the long criminal-property article", () => {
   const result = getArticleSearchMetadata({
@@ -96,4 +96,33 @@ test("returns safe non-empty defaults for invalid input", () => {
     title: "مقاله حقوقی",
     description: "راهنمای حقوقی بر پایه قوانین ایران.",
   });
+});
+
+
+test("provides early canonical search metadata for legacy public articles", () => {
+  const expected = {
+    "inheritance-certificate-and-estate-division-1405": {
+      title: "گواهی انحصار وراثت ۱۴۰۵؛ مراحل و مهلت اعتراض",
+      description: "از صدور خودکار گواهی توسط ثبت احوال تا مهلت اعتراض، تحریر ترکه و تفاوت گواهی با تقسیم اموال؛ مقررات جاری را بشناسید.",
+    },
+    "civil-claim-checklist": {
+      title: "پیش از طرح دعوای حقوقی چه آماده کنیم؟",
+      description: "از روشن کردن خواسته تا مرتب‌سازی اسناد؛ چک‌لیستی کاربردی برای اینکه پیش از مراجعه به مرجع قضایی، تصویر منظم‌تری از اختلاف خود داشته باشید.",
+    },
+    "criminal-investigation-lawyer": {
+      title: "احضاریه دادسرا؛ حقوق و نکات مهم",
+      description: "احضاریه را دقیق بخوانید، موضوع اتهام و زمان حضور را بررسی کنید و پیش از بیان مطالب مهم، از حقوق قانونی خود آگاه شوید.",
+    },
+    "contract-before-signing": {
+      title: "بررسی قرارداد پیش از امضا؛ بندهای مهم",
+      description: "موضوع قرارداد، تعهدات، زمان اجرا، مبلغ، ضمانت اجرا و شیوه حل اختلاف؛ نکاتی که بهتر است پیش از امضا روشن باشند.",
+    },
+  };
+
+  for (const [slug, metadata] of Object.entries(expected)) {
+    assert.deepEqual(getArticleSearchMetadataBySlug(slug), metadata);
+    assert.deepEqual(getArticleSearchMetadata({ slug, title: "CMS title", excerpt: "CMS excerpt" }), metadata);
+  }
+
+  assert.equal(getArticleSearchMetadataBySlug("unknown-article"), null);
 });
