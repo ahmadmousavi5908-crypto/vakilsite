@@ -294,7 +294,7 @@ test("uses intent-led service titles while preserving observed search phrases in
     assert.equal(PRACTICE_AREA_META_TITLES[slug], title, `Unexpected concise local title for ${slug}`);
     assert.ok(title.includes("اهواز"), `Title must preserve local intent for ${slug}`);
     assert.equal(PRACTICE_AREA_TARGET_QUERIES[slug].primary.includes("اهواز"), true);
-    assert.ok(seoKeywordLibrary.userResearchExpansion.exactPhrases.includes(keyword), `Missing research phrase for ${slug}`);
+    assert.ok(seoKeywordLibrary.userResearchExpansion.priorityClusters[slug].includes(keyword), `Missing research phrase for ${slug}`);
   }
 });
 
