@@ -62,6 +62,12 @@ export function sanitizePerformanceRumPayload(payload) {
     lcpResourceType: ["image", "text", "other"].includes(source.lcpResourceType)
       ? source.lcpResourceType
       : null,
+    cloudflareChallengeScriptCount: safeMetric(source.cloudflareChallengeScriptCount, 10),
+    cloudflareChallengeScriptResourceMs: safeMetric(source.cloudflareChallengeScriptResourceMs),
+    cloudflareChallengeScriptBytes: safeMetric(source.cloudflareChallengeScriptBytes, 20000000),
+    longTaskCount: safeMetric(source.longTaskCount, 100),
+    longTaskTotalMs: safeMetric(source.longTaskTotalMs),
+    longTaskMaxMs: safeMetric(source.longTaskMaxMs),
   };
 
   const sourceNetwork = payload.network && typeof payload.network === "object" ? payload.network : {};
