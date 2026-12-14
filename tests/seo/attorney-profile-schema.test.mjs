@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { buildAttorneyProfileSchema } from "../../src/lib/seo/attorney-profile-schema.mjs";
-import { ATTORNEY_VERIFIED_PROFILE_URLS, buildLegalServiceSchema } from "../../src/lib/seo/structured-content-schema.mjs";
+import { ATTORNEY_OFFICIAL_SOCIAL_PROFILE_URL, buildLegalServiceSchema } from "../../src/lib/seo/structured-content-schema.mjs";
 
 test("builds a ProfilePage linked to the canonical attorney entity and portrait", () => {
   const schema = buildAttorneyProfileSchema("https://vakilahmadmousavi.ir/");
@@ -46,7 +46,7 @@ test("returns null when the site URL is missing or invalid", () => {
 });
 
 
-test("uses the same verified profiles on the public LegalService entity", () => {
+test("keeps the LegalService entity tied to the official business profile", () => {
   const schema = buildLegalServiceSchema("https://vakilahmadmousavi.ir/", {
     is_location_public: true,
     office_name: "وکیل سیداحمدموسوی",
@@ -54,5 +54,5 @@ test("uses the same verified profiles on the public LegalService entity", () => 
     province: "خوزستان",
   });
 
-  assert.deepEqual(schema.sameAs, [...ATTORNEY_VERIFIED_PROFILE_URLS]);
+  assert.deepEqual(schema.sameAs, [ATTORNEY_OFFICIAL_SOCIAL_PROFILE_URL]);
 });
