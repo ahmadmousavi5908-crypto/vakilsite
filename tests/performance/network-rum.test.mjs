@@ -13,7 +13,7 @@ const payload = {
   v: 1,
   pageType: "home",
   metrics: {
-    lcpMs: 2642,
+    lcpMs: 2842,
     fcpMs: 1024,
     ttfbMs: 550,
     dnsMs: 30,
@@ -21,10 +21,21 @@ const payload = {
     tlsMs: 40,
     inpMs: 150,
     cls: 0.02,
+    lcpResourceLoadDelayMs: 62,
     lcpResourceDurationMs: 1510,
+    lcpElementRenderDelayMs: 620,
     lcpTransferBytes: 34500,
     lcpElement: "IMG",
     lcpResourceType: "image",
+    cloudflareChallengeScriptCount: 2,
+    cloudflareChallengeScriptResourceMs: 1275,
+    cloudflareChallengeScriptBytes: 25133,
+    cloudflareChallengeScriptStartMs: 2360,
+    cloudflareChallengeScriptEndMs: 3636,
+    longTaskCount: 2,
+    longTaskTotalMs: 734,
+    longTaskMaxMs: 659,
+    challengeScriptUrl: "https://vakilahmadmousavi.ir/cdn-cgi/challenge-platform/scripts/precursor/main.js",
     secret: "must-not-be-logged",
   },
   network: {
@@ -64,7 +75,7 @@ test("sanitizes browser performance metrics and drops unexpected payload fields"
   assert.deepEqual(sanitizePerformanceRumPayload(payload), {
     pageType: "home",
     metrics: {
-      lcpMs: 2642,
+      lcpMs: 2842,
       fcpMs: 1024,
       ttfbMs: 550,
       dnsMs: 30,
@@ -72,10 +83,20 @@ test("sanitizes browser performance metrics and drops unexpected payload fields"
       tlsMs: 40,
       inpMs: 150,
       cls: 0.02,
+      lcpResourceLoadDelayMs: 62,
       lcpResourceDurationMs: 1510,
+      lcpElementRenderDelayMs: 620,
       lcpTransferBytes: 34500,
       lcpElement: "IMG",
       lcpResourceType: "image",
+      cloudflareChallengeScriptCount: 2,
+      cloudflareChallengeScriptResourceMs: 1275,
+      cloudflareChallengeScriptBytes: 25133,
+      cloudflareChallengeScriptStartMs: 2360,
+      cloudflareChallengeScriptEndMs: 3636,
+      longTaskCount: 2,
+      longTaskTotalMs: 734,
+      longTaskMaxMs: 659,
     },
     pageNetwork: {
       asn: 197207,
@@ -102,11 +123,15 @@ test("builds carrier-specific RUM logs from trusted edge ASN and sanitized brows
   assert.equal(parsed.carrier, "MCI");
   assert.equal(parsed.asn, 197207);
   assert.equal(parsed.pageAsnMatches, true);
-  assert.equal(parsed.lcpMs, 2642);
+  assert.equal(parsed.lcpMs, 2842);
   assert.equal(parsed.lcpTransferBytes, 34500);
+  assert.equal(parsed.lcpElementRenderDelayMs, 620);
+  assert.equal(parsed.cloudflareChallengeScriptCount, 2);
+  assert.ok(parsed.cloudflareChallengeScriptStartMs < parsed.lcpMs);
+  assert.ok(parsed.cloudflareChallengeScriptEndMs > parsed.lcpMs);
   assert.equal(parsed.pageNetwork.rttMs, 207);
   assert.equal(parsed.beaconDeliveryRateBps, 11066);
-  assert.doesNotMatch(diagnostic, /must-not-be-logged|private=value|fullUrl|secret/);
+  assert.doesNotMatch(diagnostic, /must-not-be-logged|private=value|fullUrl|secret|challengeScriptUrl|cdn-cgi/);
 
   const irancell = JSON.parse(buildIranianMobileRumDiagnostic({
     asn: 44244,
@@ -190,9 +215,13 @@ test("logs one sanitized RUM record for a valid Iranian mobile beacon", async ()
     assert.equal(loggedArgs?.[0], "[IR_MOBILE_RUM]");
     const logged = JSON.parse(loggedArgs[1]);
     assert.equal(logged.carrier, "MCI");
-    assert.equal(logged.lcpMs, 2642);
+    assert.equal(logged.lcpMs, 2842);
+    assert.equal(logged.lcpElementRenderDelayMs, 620);
+    assert.equal(logged.cloudflareChallengeScriptCount, 2);
     assert.equal(logged.pageAsnMatches, true);
-    assert.doesNotMatch(loggedArgs[1], /private=value|must-not-be-logged/);
+    assert.doesNotMatch(loggedArgs[1], /private=value|must-not-be-logged|cdn-cgi|challengeScriptUrl/);
+    assert.equal(logged.cloudflareChallengeScriptCount, 1);
+    assert.equal(logged.longTaskMaxMs, 659);
   } finally {
     console.info = originalInfo;
   }

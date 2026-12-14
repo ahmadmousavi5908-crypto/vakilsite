@@ -51,6 +51,7 @@ export function buildBrowserPerformancePayload({
   paintEntries = [],
   layoutShiftEntries = [],
   eventEntries = [],
+  longTaskEntries = [],
   resourceEntries = [],
 } = {}) {
   const lcpResource = lcpEntry?.url
@@ -83,6 +84,41 @@ export function buildBrowserPerformancePayload({
     lastShiftTime = entry.startTime;
     clsValue = Math.max(clsValue, sessionValue);
   }
+  const challengeScriptEntries = resourceEntries.filter((entry) => (
+    typeof entry?.name === "string" &&
+    entry.name.includes("/cdn-cgi/challenge-platform/")
+  ));
+  const challengeScriptDurationMs = challengeScriptEntries.reduce(
+    (total, entry) => total + (Number.isFinite(entry?.duration) && entry.duration > 0 ? entry.duration : 0),
+    0,
+  );
+  const challengeScriptTransferBytes = challengeScriptEntries.reduce(
+    (total, entry) => total + (Number.isFinite(entry?.transferSize) && entry.transferSize > 0 ? entry.transferSize : 0),
+    0,
+  );
+  const challengeScriptStartMs = challengeScriptEntries.length
+    ? Math.min(...challengeScriptEntries.map((entry) => entry.startTime).filter(Number.isFinite))
+    : null;
+  const challengeScriptEndMs = challengeScriptEntries.length
+    ? Math.max(...challengeScriptEntries.map((entry) => entry.responseEnd).filter(Number.isFinite))
+    : null;
+  const lcpResourceStartMs = Number.isFinite(lcpResource?.startTime) ? lcpResource.startTime : null;
+  const lcpResourceEndMs = Number.isFinite(lcpResource?.responseEnd)
+    ? lcpResource.responseEnd
+    : (Number.isFinite(lcpResourceStartMs) && Number.isFinite(lcpResource?.duration)
+      ? lcpResourceStartMs + lcpResource.duration
+      : null);
+  const lcpLoadDelayMs = lcpResourceStartMs !== null && Number.isFinite(navigationEntry?.responseStart)
+    ? Math.max(0, lcpResourceStartMs - navigationEntry.responseStart)
+    : null;
+  const lcpRenderDelayMs = lcpResourceEndMs !== null && Number.isFinite(lcpEntry?.startTime)
+    ? Math.max(0, lcpEntry.startTime - lcpResourceEndMs)
+    : null;
+  const longTaskDurations = longTaskEntries
+    .map((entry) => entry?.duration)
+    .filter((duration) => Number.isFinite(duration) && duration >= 50);
+  const longTaskTotalMs = longTaskDurations.reduce((total, duration) => total + duration, 0);
+  const longTaskMaxMs = longTaskDurations.length ? Math.max(...longTaskDurations) : null;
   const fcpEntry = paintEntries.find((entry) => entry?.name === "first-contentful-paint");
   const tlsStart = Number.isFinite(navigationEntry?.secureConnectionStart)
     && navigationEntry.secureConnectionStart > 0
@@ -101,10 +137,20 @@ export function buildBrowserPerformancePayload({
       tlsMs: tlsStart === null ? null : safeDuration(navigationEntry.connectEnd - tlsStart, 30000),
       inpMs: inpDuration > 0 ? safeDuration(inpDuration) : null,
       cls: Number.isFinite(clsValue) ? Math.round(clsValue * 1000) / 1000 : null,
+      lcpResourceLoadDelayMs: safeDuration(lcpLoadDelayMs),
       lcpResourceDurationMs: safeDuration(lcpResource?.duration),
+      lcpElementRenderDelayMs: safeDuration(lcpRenderDelayMs),
       lcpTransferBytes: safeDuration(lcpResource?.transferSize, 20000000),
       lcpElement: safeTagName(lcpEntry?.element?.tagName),
       lcpResourceType: lcpEntry?.url ? "image" : "text",
+      cloudflareChallengeScriptCount: safeDuration(Math.min(challengeScriptEntries.length, 10), 10),
+      cloudflareChallengeScriptResourceMs: safeDuration(challengeScriptDurationMs),
+      cloudflareChallengeScriptBytes: safeDuration(challengeScriptTransferBytes, 20000000),
+      cloudflareChallengeScriptStartMs: safeDuration(challengeScriptStartMs),
+      cloudflareChallengeScriptEndMs: safeDuration(challengeScriptEndMs),
+      longTaskCount: safeDuration(Math.min(longTaskDurations.length, 100), 100),
+      longTaskTotalMs: safeDuration(longTaskTotalMs),
+      longTaskMaxMs: safeDuration(longTaskMaxMs),
     },
     network: parseCloudflareNetworkTiming(navigationEntry?.serverTiming),
   };
@@ -127,6 +173,7 @@ export function startNetworkPerformanceDiagnostics() {
   let fallbackTimer = null;
   const layoutShiftEntries = [];
   const eventEntries = [];
+  const longTaskEntries = [];
   const observers = [];
   let sent = false;
 
@@ -148,6 +195,7 @@ export function startNetworkPerformanceDiagnostics() {
       paintEntries: performanceApi.getEntriesByType("paint"),
       layoutShiftEntries,
       eventEntries,
+      longTaskEntries,
       resourceEntries: performanceApi.getEntriesByType("resource"),
     });
     if (payload.metrics.lcpMs === null && payload.metrics.ttfbMs === null) return;
@@ -190,6 +238,9 @@ export function startNetworkPerformanceDiagnostics() {
   });
   observe("event", { type: "event", buffered: true, durationThreshold: 40 }, (entries) => {
     eventEntries.push(...entries);
+  });
+  observe("longtask", { type: "longtask", buffered: true }, (entries) => {
+    longTaskEntries.push(...entries);
   });
 
   fallbackTimer = window.setTimeout(send, 30000);

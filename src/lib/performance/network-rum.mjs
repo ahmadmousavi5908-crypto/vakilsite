@@ -54,7 +54,9 @@ export function sanitizePerformanceRumPayload(payload) {
     tlsMs: safeMetric(source.tlsMs, 30000),
     inpMs: safeMetric(source.inpMs),
     cls: safeDecimal(source.cls),
+    lcpResourceLoadDelayMs: safeMetric(source.lcpResourceLoadDelayMs),
     lcpResourceDurationMs: safeMetric(source.lcpResourceDurationMs),
+    lcpElementRenderDelayMs: safeMetric(source.lcpElementRenderDelayMs),
     lcpTransferBytes: safeMetric(source.lcpTransferBytes, 20000000),
     lcpElement: typeof source.lcpElement === "string" && /^[A-Z]{1,10}$/.test(source.lcpElement)
       ? source.lcpElement
@@ -62,6 +64,14 @@ export function sanitizePerformanceRumPayload(payload) {
     lcpResourceType: ["image", "text", "other"].includes(source.lcpResourceType)
       ? source.lcpResourceType
       : null,
+    cloudflareChallengeScriptCount: safeMetric(source.cloudflareChallengeScriptCount, 10),
+    cloudflareChallengeScriptResourceMs: safeMetric(source.cloudflareChallengeScriptResourceMs),
+    cloudflareChallengeScriptBytes: safeMetric(source.cloudflareChallengeScriptBytes, 20000000),
+    cloudflareChallengeScriptStartMs: safeMetric(source.cloudflareChallengeScriptStartMs),
+    cloudflareChallengeScriptEndMs: safeMetric(source.cloudflareChallengeScriptEndMs),
+    longTaskCount: safeMetric(source.longTaskCount, 100),
+    longTaskTotalMs: safeMetric(source.longTaskTotalMs),
+    longTaskMaxMs: safeMetric(source.longTaskMaxMs),
   };
 
   const sourceNetwork = payload.network && typeof payload.network === "object" ? payload.network : {};
