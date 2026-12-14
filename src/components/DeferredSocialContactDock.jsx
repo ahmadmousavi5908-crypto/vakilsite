@@ -32,8 +32,7 @@ const DynamicSocialContactDock = dynamic(loadSocialContactDock, {
   loading: LoadingContactDock,
 });
 
-function preloadContactDock() {
-  loadSocialContactDock().catch(() => {});
+function preloadContactData() {
   loadPublicSocialLinks().catch(() => {});
 }
 
@@ -44,13 +43,40 @@ export default function DeferredSocialContactDock() {
   useEffect(() => {
     const launcher = launcherRef.current;
     let cancelled = false;
-    let preloaded = false;
+    let dockPreloaded = false;
+    let dataPreloaded = false;
+    let idleCallbackId = null;
+    let idleTimeoutId = null;
+
+    const preloadData = () => {
+      if (cancelled || dataPreloaded) return;
+      dataPreloaded = true;
+      preloadContactData();
+    };
 
     const preload = () => {
-      if (cancelled || preloaded) return;
-      preloaded = true;
-      preloadContactDock();
+      if (cancelled) return;
+      if (!dockPreloaded) {
+        dockPreloaded = true;
+        loadSocialContactDock().catch(() => {});
+      }
+      preloadData();
     };
+
+    const scheduleIdleDataPreload = () => {
+      if (cancelled || dataPreloaded) return;
+      if (typeof window.requestIdleCallback === "function") {
+        idleCallbackId = window.requestIdleCallback(preloadData, { timeout: 2000 });
+      } else {
+        idleTimeoutId = window.setTimeout(preloadData, 1000);
+      }
+    };
+
+    if (document.readyState === "complete") {
+      scheduleIdleDataPreload();
+    } else {
+      window.addEventListener("load", scheduleIdleDataPreload, { once: true });
+    }
 
     launcher?.addEventListener("pointerenter", preload, { once: true });
     launcher?.addEventListener("focusin", preload, { once: true });
@@ -58,6 +84,11 @@ export default function DeferredSocialContactDock() {
 
     return () => {
       cancelled = true;
+      window.removeEventListener("load", scheduleIdleDataPreload);
+      if (idleCallbackId !== null && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleCallbackId);
+      }
+      if (idleTimeoutId !== null) window.clearTimeout(idleTimeoutId);
       launcher?.removeEventListener("pointerenter", preload);
       launcher?.removeEventListener("focusin", preload);
       launcher?.removeEventListener("touchstart", preload);
