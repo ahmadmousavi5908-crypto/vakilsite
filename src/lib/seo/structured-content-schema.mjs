@@ -1,3 +1,5 @@
+import { KHUZESTAN_SERVICE_AREAS } from "../../data/khuzestan-service-areas.js";
+
 export const ATTORNEY_OFFICIAL_SOCIAL_PROFILE_URL = "https://www.instagram.com/vakilahmadmousavi/";
 
 function getOrigin(siteUrl) {
@@ -44,26 +46,9 @@ export function normalizePublicOfficeName(value) {
   return compact === "وکیلسیداحمدموسوی" ? "وکیل سید احمد موسوی" : normalized;
 }
 
-const KHUZESTAN_SERVICE_CITIES = Object.freeze([
-  "اهواز",
-  "آبادان",
-  "خرمشهر",
-  "دزفول",
-  "شوشتر",
-  "اندیمشک",
-  "ماهشهر",
-  "بندر امام خمینی",
-  "بهبهان",
-  "رامهرمز",
-  "ایذه",
-  "مسجدسلیمان",
-  "شوش",
-  "هویزه",
-]);
-
 function buildKhuzestanAreaServed() {
   return [
-    ...KHUZESTAN_SERVICE_CITIES.map((name) => ({ "@type": "City", name })),
+    ...KHUZESTAN_SERVICE_AREAS.map((name) => ({ "@type": "Place", name })),
     { "@type": "AdministrativeArea", name: "استان خوزستان" },
   ];
 }
@@ -117,6 +102,26 @@ export function buildPracticeAreaServiceSchema(siteUrl, area) {
     name: area.title + " در اهواز و خوزستان",
     serviceType: area.title,
     description: area.description,
+    url,
+    inLanguage: "fa-IR",
+    provider: { "@id": origin + "/#attorney" },
+    areaServed: buildKhuzestanAreaServed(),
+  };
+}
+
+export function buildKhuzestanRegionalServiceSchema(siteUrl) {
+  const origin = getOrigin(siteUrl);
+  if (!origin) return null;
+
+  const url = new URL("/locations/khuzestan", origin).href;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "@id": url + "#regional-legal-services",
+    name: "خدمات حقوقی در اهواز و خوزستان",
+    serviceType: "خدمات حقوقی",
+    description: "بررسی اولیه درخواست‌های حقوقی از شهرهای خوزستان؛ دفتر فعالیت در اهواز مستقر است و امکان پذیرش و شیوه ارائه خدمت پس از بررسی موضوع و مرجع رسیدگی مشخص می‌شود.",
     url,
     inLanguage: "fa-IR",
     provider: { "@id": origin + "/#attorney" },

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import { practiceAreas } from "../../src/data/practice-areas.js";
+import { AHVAZ_NEIGHBORHOODS, KHUZESTAN_SERVICE_AREAS } from "../../src/data/khuzestan-service-areas.js";
 import { normalizePersianSearchText } from "../../src/lib/mavis/persian-text-normalization.mjs";
 import { PRACTICE_AREA_META_TITLES, PRACTICE_AREA_KEYWORDS } from "../../src/lib/seo/practice-area-search-titles.mjs";
 import { seoKeywordLibrary } from "../../src/data/seo-keyword-library.js";
@@ -283,7 +284,7 @@ test("keeps service titles neutral while preserving best-lawyer phrases in page 
   const expected = {
     "family-law": { title: "بهترین وکیل خانواده در اهواز؟ معیار انتخاب", keyword: "بهترین وکیل خانواده اهواز" },
     "criminal-law": { title: "بهترین وکیل کیفری در اهواز؟ معیار انتخاب", keyword: "بهترین وکیل کیفری اهواز" },
-    "property-law": { title: "بهترین وکیل ملکی اهواز؟ خلع ید و تخلیه", keyword: "بهترین وکیل ملکی اهواز" },
+    "property-law": { title: "بهترین وکیل ملکی در اهواز؟ خلع ید و تخلیه", keyword: "بهترین وکیل ملکی اهواز" },
     "contracts-and-obligations": { title: "بهترین وکیل قرارداد در اهواز؟ معیار انتخاب", keyword: "بهترین وکیل قرارداد اهواز" },
     "claims-and-enforcement": { title: "بهترین وکیل چک در اهواز؟ معیار انتخاب", keyword: "بهترین وکیل چک اهواز" },
     "legal-consultation": { title: "بهترین وکیل حقوقی در اهواز؟ معیار انتخاب", keyword: "بهترین وکیل حقوقی اهواز" }
@@ -302,7 +303,7 @@ test("keeps service titles neutral while preserving best-lawyer phrases in page 
   }
 });
 
-test("publishes Ahvaz neighborhood and Khuzestan city coverage as visible regional guidance", () => {
+test("publishes useful Ahvaz and Khuzestan coverage without public keyword stuffing", () => {
   const source = readFileSync(
     new URL("../../src/app/locations/khuzestan/page.js", import.meta.url),
     "utf8",
@@ -311,39 +312,54 @@ test("publishes Ahvaz neighborhood and Khuzestan city coverage as visible region
   for (const phrase of [
     "وکیل کیانپارس اهواز",
     "وکیل کیان پارس",
-    "وکیل امانیه",
-    "وکیل زیتون",
-    "وکیل زیتون کارمندی",
-    "وکیل گلستان",
+    "وکیل امانیه اهواز",
+    "وکیل زیتون اهواز",
+    "وکیل زیتون کارمندی اهواز",
+    "وکیل گلستان اهواز",
+    "وکیل پایه یک اهواز",
+    "وکیل ملکی اهواز",
+    "وکیل کیفری اهواز",
+    "وکیل خانواده اهواز",
     "بهترین وکیل اهواز",
     "وکیل خوب در اهواز",
-    "وکیل حرفه‌ای اهواز",
     "وکیل متخصص اهواز",
-    "وکیل برتر اهواز",
-    "حرفه‌ای‌ترین وکیل اهواز",
-    "متخصص‌ترین وکیل اهواز",
     "وکیل باتجربه در اهواز",
     "بهترین وکیل خرمشهر",
     "بهترین وکیل آبادان",
-    "آبادان",
-    "خرمشهر",
-    "دزفول",
-    "شوشتر",
-    "ماهشهر",
-    "دفتر مستقل در هر محله نیست"
+    "دفتر فیزیکی در اهواز",
+    "به معنی وجود دفتر مستقل در هر محله نیست",
+    "مرجع رسیدگی",
+    "تاریخ ابلاغ",
+    "اسناد محرمانه",
   ]) {
-    assert.ok(visibleSource.includes(normalizePersianSearchText(phrase)), `Missing regional search coverage: ${phrase}`);
+    assert.ok(visibleSource.includes(normalizePersianSearchText(phrase)), `Missing useful regional guidance: ${phrase}`);
   }
+
+  assert.equal(KHUZESTAN_SERVICE_AREAS.length, 30);
+  assert.equal(new Set(KHUZESTAN_SERVICE_AREAS).size, 30);
+  assert.equal(AHVAZ_NEIGHBORHOODS.length, 9);
+  assert.equal(new Set(AHVAZ_NEIGHBORHOODS).size, 9);
+  for (const area of KHUZESTAN_SERVICE_AREAS) assert.ok(area.trim());
+  for (const neighborhood of AHVAZ_NEIGHBORHOODS) assert.ok(neighborhood.trim());
+
+  assert.ok(source.includes("KHUZESTAN_SERVICE_AREAS.map"));
+  assert.ok(source.includes("AHVAZ_NEIGHBORHOODS.map"));
+  assert.ok(source.includes("buildKhuzestanRegionalServiceSchema"));
+  assert.ok(source.includes("buildSchemaGraph(structuredBreadcrumb, structuredService)"));
+  const homepageSource = readFileSync(new URL("../../src/app/page.js", import.meta.url), "utf8");
+  assert.ok(homepageSource.includes('import { KHUZESTAN_SERVICE_AREAS } from "../data/khuzestan-service-areas.js";'));
+  assert.ok(homepageSource.includes("const cities = KHUZESTAN_SERVICE_AREAS;"));
+  assert.doesNotMatch(source, /وکیل برتر اهواز|حرفه‌ای‌ترین وکیل اهواز|متخصص‌ترین وکیل اهواز/u);
   assert.ok(source.includes("openGraph: {"));
   assert.ok(source.includes('url: "/locations/khuzestan"'));
-  assert.ok(source.includes('title: "وکیل در اهواز و خوزستان | سید احمد موسوی، وکیل پایه یک"'));
   assert.ok(source.includes('title: { absolute: "وکیل در اهواز و خوزستان | سید احمد موسوی" }'));
   assert.ok(source.includes("شماره پروانه وکالت ۷۴۵۱۶"));
   assert.ok(source.includes("مرکز وکلای قوه قضائیه"));
   assert.ok(!source.includes("سید ایمان موسوی"));
   assert.ok(source.includes("twitter: {"));
+  const description = source.match(/const regionalDescription = "([^"]+)"/u)?.[1];
+  assert.ok(description && description.length <= 160, "Regional meta description must fit the snippet budget");
 });
-
 
 test("preserves superlative phrases as publishable search intent without making unsupported self-claims", () => {
   const expansion = seoKeywordLibrary.userResearchExpansion;

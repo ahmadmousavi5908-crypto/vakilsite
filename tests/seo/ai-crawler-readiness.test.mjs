@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { HTML_LIMITED_BOT_USER_AGENT } from "../../src/lib/seo/html-limited-bots.mjs";
 import { practiceAreas } from "../../src/data/practice-areas.js";
+import { KHUZESTAN_SERVICE_AREAS } from "../../src/data/khuzestan-service-areas.js";
 import { articles } from "../../src/data/articles.js";
 import { getArticleSearchMetadata } from "../../src/lib/mavis/article-search-metadata.mjs";
 import { mapPublishedEditorialRecord } from "../../src/lib/mavis/editorial-content-core.mjs";
@@ -134,6 +135,9 @@ test("describes only public, canonical site resources in llms.txt", () => {
   assert.doesNotMatch(llms, /\/admin(?:\/|$)|\/api\/|supabase\.co|\+989\d{10}/i);
   assert.match(llms, /نشانی خیابانی دفتر عمداً/);
   assert.doesNotMatch(llms, /دفتر در اهواز، محدوده امانیه/);
+  for (const area of KHUZESTAN_SERVICE_AREAS) {
+    assert.ok(llms.includes(area), `Missing Khuzestan area from llms.txt: ${area}`);
+  }
   for (const neighborhoodQuery of ["وکیل کیانپارس اهواز", "وکیل امانیه اهواز", "وکیل زیتون اهواز", "وکیل زیتون کارمندی اهواز", "وکیل گلستان اهواز"]) {
     assert.ok(llms.includes(neighborhoodQuery), `Missing local search phrase ${neighborhoodQuery}`);
   }
@@ -178,7 +182,7 @@ test("builds a page-specific Service entity without inventing a public office ad
   assert.equal(schema["@type"], "Service");
   assert.equal(schema.url, "https://vakilahmadmousavi.ir/services/property-law");
   assert.equal(schema.provider["@id"], "https://vakilahmadmousavi.ir/#attorney");
-  assert.deepEqual(schema.areaServed.map((area) => area.name), ["اهواز", "آبادان", "خرمشهر", "دزفول", "شوشتر", "اندیمشک", "ماهشهر", "بندر امام خمینی", "بهبهان", "رامهرمز", "ایذه", "مسجدسلیمان", "شوش", "هویزه", "استان خوزستان"]);
+  assert.deepEqual(schema.areaServed.map((area) => area.name), [...KHUZESTAN_SERVICE_AREAS, "استان خوزستان"]);
   assert.equal("address" in schema, false);
   assert.equal("geo" in schema, false);
   assert.equal(buildPracticeAreaServiceSchema("not-a-url", {}), null);
