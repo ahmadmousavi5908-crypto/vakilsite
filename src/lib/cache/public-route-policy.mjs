@@ -27,7 +27,7 @@ const CACHEABLE_PUBLIC_PATHS = new Set([
 
 // Cloudflare clearance proves challenge completion; it does not personalize public HTML.
 const NON_PERSONAL_PUBLIC_COOKIE_NAME = /^(?:_ga(?:_[a-z0-9]+)?|_gid|_gat(?:_[a-z0-9]+)?|_gcl_(?:au|aw|dc|gb|gs)|__utm[a-z]+|cf_clearance)$/i;
-const PUBLIC_SUPABASE_SESSION_COOKIE_NAME = /^sb-jroflcmiczfwtmiaxmpd-auth-token(?:\\.\\d+)?$/i;
+const PUBLIC_SUPABASE_SESSION_COOKIE_NAME = /^sb-jroflcmiczfwtmiaxmpd-auth-token(?:\.\d+)?$/i;
 
 function hasUnknownOrPrivateCookies(request, { allowPublicSupabaseSession = false } = {}) {
   const cookieHeader = request.headers.get("Cookie");
@@ -71,7 +71,7 @@ export function isPublicHtmlPage(request) {
     return false;
   }
 
-  return CACHEABLE_PUBLIC_PATHS.has(url.pathname);
+  return CACHEABLE_PUBLIC_PATHS.has(new URL(request.url).pathname);
 }
 
 export function isCacheablePublicPage(request) {
@@ -87,7 +87,7 @@ export function isCacheablePublicPage(request) {
     return false;
   }
 
-  return CACHEABLE_PUBLIC_PATHS.has(new URL(request.url).pathname);
+  return CACHEABLE_PUBLIC_PATHS.has(url.pathname);
 }
 
 const PUBLIC_IMAGE_QUALITIES = new Set(["75", "82"]);
