@@ -1,4 +1,4 @@
-import { parseCloudflareNetworkTiming } from "./performance/network-quality-analytics.mjs";
+import { parseCloudflareNetworkTiming } from "./performance/client-network-timing.mjs";
 
 const MEASUREMENT_ID_PATTERN = /^G-[A-Z0-9]{6,20}$/;
 const WHATSAPP_HOSTS = new Set(["wa.me", "api.whatsapp.com", "web.whatsapp.com", "whatsapp.com"]);

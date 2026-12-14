@@ -303,3 +303,15 @@ test("tracks privacy-safe real visitor network quality samples", () => {
     else globalThis.window = originalWindow;
   }
 });
+
+test("keeps full browser performance diagnostics out of the shared analytics module", () => {
+  const analyticsLibrary = readFileSync(new URL("../../src/lib/google-analytics.mjs", import.meta.url), "utf8");
+  const lightweightParser = readFileSync(new URL("../../src/lib/performance/client-network-timing.mjs", import.meta.url), "utf8");
+  const diagnostics = readFileSync(new URL("../../src/lib/performance/network-quality-analytics.mjs", import.meta.url), "utf8");
+
+  assert.match(analyticsLibrary, /from "\.\/performance\/client-network-timing\.mjs"/);
+  assert.doesNotMatch(analyticsLibrary, /network-quality-analytics\.mjs/);
+  assert.match(diagnostics, /from "\.\/client-network-timing\.mjs"/);
+  assert.match(analyticsComponent, /import\("\.\.\/lib\/performance\/network-quality-analytics\.mjs"\)/);
+  assert.match(lightweightParser, /export function parseCloudflareNetworkTiming/);
+});
