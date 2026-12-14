@@ -142,4 +142,47 @@ test("keeps the RUM endpoint private and rejects unsupported methods and content
     }),
   );
   assert.equal(wrongType.status, 415);
+
+  const oversized = await handleIranianMobileRumRequest(
+    new Request("https://vakilahmadmousavi.ir/_edge/rum", {
+      method: "POST",
+      headers: { Origin: "https://vakilahmadmousavi.ir", "Content-Type": "application/json" },
+      body: JSON.stringify({ value: "x".repeat(3000) }),
+    }),
+  );
+  assert.equal(oversized.status, 413);
+});
+
+test("logs one sanitized RUM record for a valid Iranian mobile beacon", async () => {
+  const request = new Request("https://vakilahmadmousavi.ir/_edge/rum", {
+    method: "POST",
+    headers: { Origin: "https://vakilahmadmousavi.ir", "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  Object.defineProperty(request, "cf", {
+    value: {
+      asn: 197207,
+      country: "IR",
+      colo: "FRA",
+      httpProtocol: "HTTP/2",
+      clientTcpRtt: 207,
+      edgeL4: { deliveryRate: 11066 },
+    },
+  });
+
+  const originalInfo = console.info;
+  let loggedArgs = null;
+  console.info = (...args) => { loggedArgs = args; };
+  try {
+    const response = await handleIranianMobileRumRequest(request);
+    assert.equal(response.status, 204);
+    assert.equal(loggedArgs?.[0], "[IR_MOBILE_RUM]");
+    const logged = JSON.parse(loggedArgs[1]);
+    assert.equal(logged.carrier, "MCI");
+    assert.equal(logged.lcpMs, 2642);
+    assert.equal(logged.pageAsnMatches, true);
+    assert.doesNotMatch(loggedArgs[1], /private=value|must-not-be-logged/);
+  } finally {
+    console.info = originalInfo;
+  }
 });
