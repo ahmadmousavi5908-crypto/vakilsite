@@ -79,6 +79,8 @@ export function sanitizePerformanceRumPayload(payload) {
     deliveryRateBps: safeMetric(sourceNetwork.delivery_rate_bps, 1000000000),
   };
 
+  if (metrics.lcpMs === null && metrics.ttfbMs === null) return null;
+
   return {
     pageType: "home",
     metrics,
@@ -118,12 +120,16 @@ export async function handleIranianMobileRumRequest(request) {
   };
 
   if (request.method !== "POST") return new Response(null, { status: 405, headers });
+  if (request.headers.get("Origin") !== "https://vakilahmadmousavi.ir") {
+    return new Response(null, { status: 204, headers });
+  }
   if (!request.headers.get("Content-Type")?.toLowerCase().startsWith("application/json")) {
     return new Response(null, { status: 415, headers });
   }
 
-  const contentLength = Number(request.headers.get("Content-Length"));
-  if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
+  const contentLengthHeader = request.headers.get("Content-Length");
+  const contentLength = contentLengthHeader === null ? null : Number(contentLengthHeader);
+  if (contentLength !== null && (!Number.isFinite(contentLength) || contentLength > MAX_BODY_BYTES)) {
     return new Response(null, { status: 413, headers });
   }
 
