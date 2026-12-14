@@ -44,7 +44,7 @@ test("publishes the December 14 content update for all 13 service pages and thei
 
   const sitemapSource = readFileSync(new URL("../../src/app/sitemap.js", import.meta.url), "utf8");
   assert.match(sitemapSource, /\.\.\.practiceAreas\.map\(\(area\) => \(\{/u);
-  assert.match(sitemapSource, /\.\.\.getStaticPageSearchSignals\("\/services" \+ area\.slug, siteUrl\)/u);
+  assert.match(sitemapSource, /\.\.\.getStaticPageSearchSignals\("\/services\/" \+ area\.slug, siteUrl\)/u);
 });
 
 test("does not invent image or update metadata for unrelated pages", () => {
