@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { practiceAreas } from "../../../data/practice-areas";
-import { getPracticeAreaMetaTitle, getPracticeAreaSearchTitle, PRACTICE_AREA_KEYWORDS } from "../../../lib/seo/practice-area-search-titles.mjs";
+import { getPracticeAreaMetaTitle, getPracticeAreaSearchTitle } from "../../../lib/seo/practice-area-search-titles.mjs";
 import { getRelatedArticlesForPracticeArea } from "../../../lib/seo/article-related-practice-area.mjs";
 import JsonLd from "../../../components/JsonLd";
 import { getSiteUrl } from "../../../lib/site-url.mjs";
@@ -38,7 +38,6 @@ export async function generateMetadata({ params }) {
   return {
     title: { absolute: fullTitle },
     description: area.description,
-    keywords: PRACTICE_AREA_KEYWORDS[slug] || [],
     alternates: { canonical: "/services/" + area.slug },
     openGraph: { type: "website", locale: "fa_IR", title: fullTitle, description: area.description, images: [{ url: "/images/lawyer.jpg", alt: "تصویر سید احمد موسوی، وکیل پایه یک دادگستری در اهواز" }] },
     twitter: { card: "summary_large_image", title: fullTitle, description: area.description, images: ["/images/lawyer.jpg"] },
