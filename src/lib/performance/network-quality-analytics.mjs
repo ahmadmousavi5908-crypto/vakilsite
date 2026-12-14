@@ -35,3 +35,148 @@ export function parseCloudflareNetworkTiming(entries) {
 
   return Object.keys(result).length ? result : null;
 }
+
+
+function safeDuration(value, max = 120000) {
+  return Number.isFinite(value) && value >= 0 && value <= max ? Math.round(value) : null;
+}
+
+function safeTagName(value) {
+  return typeof value === "string" && /^[A-Za-z]{1,10}$/.test(value) ? value.toUpperCase() : null;
+}
+
+export function buildBrowserPerformancePayload({
+  navigationEntry = null,
+  lcpEntry = null,
+  paintEntries = [],
+  layoutShiftEntries = [],
+  eventEntries = [],
+  resourceEntries = [],
+} = {}) {
+  const lcpResource = lcpEntry?.url
+    ? resourceEntries.filter((entry) => entry?.name === lcpEntry.url).at(-1)
+    : null;
+  const inpDuration = eventEntries.reduce((maximum, entry) => {
+    if (!Number.isFinite(entry?.interactionId) || entry.interactionId <= 0) return maximum;
+    return Math.max(maximum, Number.isFinite(entry.duration) ? entry.duration : 0);
+  }, 0);
+  const clsValue = layoutShiftEntries.reduce((total, entry) => (
+    entry?.hadRecentInput ? total : total + (Number.isFinite(entry?.value) ? entry.value : 0)
+  ), 0);
+  const fcpEntry = paintEntries.find((entry) => entry?.name === "first-contentful-paint");
+  const tlsStart = Number.isFinite(navigationEntry?.secureConnectionStart)
+    && navigationEntry.secureConnectionStart > 0
+    ? navigationEntry.secureConnectionStart
+    : null;
+
+  return {
+    v: 1,
+    pageType: "home",
+    metrics: {
+      lcpMs: safeDuration(lcpEntry?.startTime),
+      fcpMs: safeDuration(fcpEntry?.startTime),
+      ttfbMs: safeDuration(navigationEntry?.responseStart - navigationEntry?.requestStart),
+      dnsMs: safeDuration(navigationEntry?.domainLookupEnd - navigationEntry?.domainLookupStart, 30000),
+      connectMs: safeDuration(navigationEntry?.connectEnd - navigationEntry?.connectStart, 30000),
+      tlsMs: tlsStart === null ? null : safeDuration(navigationEntry.connectEnd - tlsStart, 30000),
+      inpMs: inpDuration > 0 ? safeDuration(inpDuration) : null,
+      cls: Number.isFinite(clsValue) ? Math.round(clsValue * 1000) / 1000 : null,
+      lcpResourceDurationMs: safeDuration(lcpResource?.duration),
+      lcpTransferBytes: safeDuration(lcpResource?.transferSize, 20000000),
+      lcpElement: safeTagName(lcpEntry?.element?.tagName),
+      lcpResourceType: lcpEntry?.url ? "image" : "text",
+    },
+    network: parseCloudflareNetworkTiming(navigationEntry?.serverTiming),
+  };
+}
+
+export function startNetworkPerformanceDiagnostics() {
+  if (typeof window === "undefined" || typeof document === "undefined") return undefined;
+  if (window.location.pathname !== "/" || new URLSearchParams(window.location.search).get("perfdiag") !== "1") {
+    return undefined;
+  }
+  if (window.navigator?.doNotTrack === "1" || window.navigator?.globalPrivacyControl === true) {
+    return undefined;
+  }
+
+  const performanceApi = window.performance;
+  if (!performanceApi || typeof window.fetch !== "function") return undefined;
+
+  let lcpEntry = null;
+  const layoutShiftEntries = [];
+  const eventEntries = [];
+  const observers = [];
+  let sent = false;
+
+  const observe = (type, options, onEntries) => {
+    const Observer = window.PerformanceObserver;
+    if (typeof Observer !== "function") return;
+    if (Array.isArray(Observer.supportedEntryTypes) && !Observer.supportedEntryTypes.includes(type)) return;
+
+    try {
+      const observer = new Observer((list) => onEntries(list.getEntries()));
+      observer.observe(options);
+      observers.push(observer);
+    } catch {}
+  };
+
+  observe("largest-contentful-paint", { type: "largest-contentful-paint", buffered: true }, (entries) => {
+    if (entries.length) lcpEntry = entries[entries.length - 1];
+  });
+  observe("layout-shift", { type: "layout-shift", buffered: true }, (entries) => {
+    layoutShiftEntries.push(...entries);
+  });
+  observe("event", { type: "event", buffered: true, durationThreshold: 40 }, (entries) => {
+    eventEntries.push(...entries);
+  });
+
+  const send = () => {
+    if (sent) return;
+    const navigationEntry = performanceApi.getEntriesByType("navigation")[0] ?? null;
+    const payload = buildBrowserPerformancePayload({
+      navigationEntry,
+      lcpEntry,
+      paintEntries: performanceApi.getEntriesByType("paint"),
+      layoutShiftEntries,
+      eventEntries,
+      resourceEntries: performanceApi.getEntriesByType("resource"),
+    });
+    if (payload.metrics.lcpMs === null && payload.metrics.ttfbMs === null) return;
+
+    sent = true;
+    void window.fetch("/_edge/rum", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      credentials: "omit",
+      keepalive: true,
+      cache: "no-store",
+      mode: "same-origin",
+      redirect: "error",
+      referrerPolicy: "no-referrer",
+    }).catch(() => {});
+  };
+
+  const timer = window.setTimeout(send, 8000);
+  const onPageHide = () => {
+    window.clearTimeout(timer);
+    send();
+  };
+  const onVisibilityChange = () => {
+    if (document.visibilityState === "hidden") {
+      window.clearTimeout(timer);
+      send();
+    }
+  };
+
+  window.addEventListener("pagehide", onPageHide, { once: true });
+  document.addEventListener("visibilitychange", onVisibilityChange);
+
+  return () => {
+    window.clearTimeout(timer);
+    window.removeEventListener("pagehide", onPageHide);
+    document.removeEventListener("visibilitychange", onVisibilityChange);
+    if (!sent) send();
+    observers.forEach((observer) => observer.disconnect());
+  };
+}
