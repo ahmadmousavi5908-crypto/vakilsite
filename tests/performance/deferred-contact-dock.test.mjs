@@ -20,14 +20,17 @@ test("the root layout mounts the deferred contact dock shell", () => {
   assert.doesNotMatch(layout, /import SocialContactDock from/);
 });
 
-test("the contact dock preloads only after explicit pointer, keyboard, or touch intent", () => {
+test("keeps dock code intent-gated and warms public contact data after page load and idle", () => {
   assert.ok(deferredDock.includes('const loadSocialContactDock = () => import("./SocialContactDock")'));
   assert.ok(deferredDock.includes("dynamic(loadSocialContactDock"));
-  assert.doesNotMatch(deferredDock, /requestIdleCallback|setTimeout/);
+  assert.ok(deferredDock.includes('window.addEventListener("load", scheduleIdleDataPreload'));
+  assert.ok(deferredDock.includes('window.requestIdleCallback(preloadData, { timeout: 2000 })'));
+  assert.ok(deferredDock.includes("window.setTimeout(preloadData, 1000)"));
   assert.ok(deferredDock.includes('"pointerenter"'));
   assert.ok(deferredDock.includes('"focusin"'));
   assert.ok(deferredDock.includes('"touchstart"'));
   assert.ok(deferredDock.includes("loadPublicSocialLinks"));
+  assert.ok(deferredDock.includes("if (!dockPreloaded)"));
   assert.ok(deferredDock.includes("return <DynamicSocialContactDock initialOpen />"));
   assert.ok(deferredDock.includes("<SocialContactDockToggle onClick={() => setActivated(true)} />"));
   assert.ok(socialLoader.includes("cachedResult"));
