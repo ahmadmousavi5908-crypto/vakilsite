@@ -39,7 +39,8 @@ function withCloudflareNetworkTiming(response, request, { setEdgeCacheControl = 
   }
 
   const headers = new Headers(response.headers);
-  if (new URL(request.url).searchParams.get("perfdiag") === "1") {
+  const requestUrl = new URL(request.url);
+  if (requestUrl.pathname === "/" && requestUrl.searchParams.get("perfdiag") === "1") {
     headers.set("X-Robots-Tag", "noindex, nofollow");
   }
 
