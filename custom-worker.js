@@ -129,7 +129,7 @@ export default {
 
     if (isCacheableMavisAsset(request)) {
       // Public offline-first MAVIS assets are safe to share at the edge; keep the CDN TTL short for prompt releases.
-      return app.fetch(cacheRequest, {
+      return app.fetch(request, {
         cf: {
           cacheControl: "public, max-age=0, s-maxage=300, stale-while-revalidate=3600",
         },
@@ -167,7 +167,7 @@ export default {
     // Everything else bypasses the inner entrypoint cache by default.
     // Allowlisted public HTML still receives per-request network diagnostics,
     // even when a session cookie or Authorization header correctly bypasses cache.
-    const response = await app.fetch(cacheRequest, { cache: "no-store" });
+    const response = await app.fetch(request, { cache: "no-store" });
     return isPublicHtmlPage(cacheRequest)
       ? withCloudflareNetworkTiming(response, request)
       : response;
