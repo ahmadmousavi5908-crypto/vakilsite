@@ -73,7 +73,7 @@ export function buildLegalServiceSchema(siteUrl, officeLocation) {
     "@id": origin + "/#legal-service-office",
     name: normalizePublicOfficeName(officeLocation.office_name),
     url: origin,
-    sameAs: [...ATTORNEY_VERIFIED_PROFILE_URLS],
+    sameAs: [ATTORNEY_OFFICIAL_SOCIAL_PROFILE_URL],
     address: {
       "@type": "PostalAddress",
       addressLocality: city,
