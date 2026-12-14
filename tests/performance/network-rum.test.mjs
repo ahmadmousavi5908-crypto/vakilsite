@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import {
@@ -35,6 +36,16 @@ const payload = {
     fullUrl: "https://vakilahmadmousavi.ir/?private=value",
   },
 };
+
+test("loads carrier RUM code only for explicit opt-in and never sends cookies", () => {
+  const component = readFileSync(new URL("../../src/components/GoogleAnalytics.jsx", import.meta.url), "utf8");
+  const analytics = readFileSync(new URL("../../src/lib/performance/network-quality-analytics.mjs", import.meta.url), "utf8");
+
+  assert.doesNotMatch(component, /^import .*network-quality-analytics/m);
+  assert.ok(component.includes('new URLSearchParams(window.location.search).get("perfdiag") !== "1"'));
+  assert.ok(component.includes('import("../lib/performance/network-quality-analytics.mjs")'));
+  assert.ok(analytics.includes('credentials: "omit"'));
+});
 
 test("removes only the opt-in diagnostic query from the cache request", () => {
   const request = new Request(
