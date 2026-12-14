@@ -12,17 +12,17 @@ import {
 const expectedTitles = {
   "family-law": "بهترین وکیل خانواده در اهواز؟ معیار انتخاب",
   "criminal-law": "بهترین وکیل کیفری در اهواز؟ معیار انتخاب",
-  "property-law": "بهترین وکیل ملکی اهواز؟ خلع ید و تخلیه",
+  "property-law": "بهترین وکیل ملکی در اهواز؟ خلع ید و تخلیه",
   "registration-law": "بهترین وکیل ثبتی در اهواز؟ معیار انتخاب",
   "contracts-and-obligations": "بهترین وکیل قرارداد در اهواز؟ معیار انتخاب",
   "claims-and-enforcement": "بهترین وکیل چک در اهواز؟ معیار انتخاب",
   "legal-consultation": "بهترین وکیل حقوقی در اهواز؟ معیار انتخاب",
   "labor-social-security": "بهترین وکیل کار در اهواز؟ معیار انتخاب",
   "administrative-law": "بهترین وکیل اداری در اهواز؟ معیار انتخاب",
-  "tax-law": "بهترین وکیل مالیاتی اهواز؟ برگ تشخیص",
+  "tax-law": "بهترین وکیل مالیاتی در اهواز؟ برگ تشخیص",
   "insurance-liability": "بهترین وکیل بیمه در اهواز؟ معیار انتخاب",
   "commercial-law": "بهترین وکیل تجاری در اهواز؟ معیار انتخاب",
-  "inheritance-estate": "بهترین وکیل ارث اهواز؟ انحصار وراثت",
+  "inheritance-estate": "بهترین وکیل ارث در اهواز؟ انحصار وراثت",
 };
 
 const expectedMetaTitles = Object.fromEntries(
@@ -49,10 +49,10 @@ test("all legal practice clusters have dedicated metadata and intent terms", () 
     "registration-law": ["بهترین وکیل ثبتی اهواز", "وکیل ابطال سند رسمی اهواز"],
     "labor-social-security": ["بهترین وکیل اداره کار اهواز", "وکیل متخصص تأمین اجتماعی اهواز"],
     "administrative-law": ["بهترین وکیل دیوان عدالت اداری اهواز", "وکیل اعتراض به رأی کمیسیون شهرداری اهواز"],
-    "tax-law": ["بهترین وکیل مالیاتی اهواز", "وکیل اعتراض به برگ تشخیص مالیات اهواز"],
+    "tax-law": ["بهترین وکیل مالیاتی اهواز", "بهترین وکیل مالیاتی در اهواز", "بهترین مشاوره مالیاتی در اهواز", "مشاور مالیاتی در اهواز", "وکیل اعتراض به برگ تشخیص مالیات اهواز"],
     "insurance-liability": ["بهترین وکیل بیمه اهواز", "وکیل مطالبه خسارت بیمه شخص ثالث"],
     "commercial-law": ["بهترین وکیل تجاری اهواز", "وکیل دعاوی شرکت‌ها اهواز"],
-    "inheritance-estate": ["بهترین وکیل ارث اهواز", "وکیل تقسیم ترکه اهواز"]
+    "inheritance-estate": ["بهترین وکیل ارث اهواز", "بهترین وکیل ارث در اهواز", "وکیل تقسیم ترکه اهواز"]
   };
   for (const [slug, phrases] of Object.entries(required)) {
     assert.ok(PRACTICE_AREA_KEYWORDS[slug], `Missing keyword metadata for ${slug}`);
@@ -72,6 +72,7 @@ test("criminal, property, family and commercial search terms remain assigned to 
     "وکیل فرجام‌خواهی اهواز", "وکیل لایحه دفاع اهواز", "وکیل اعاده دادرسی اهواز", "وکیل لایحه دفاعیه اهواز"
   ]) assert.ok(PRACTICE_AREA_KEYWORDS["criminal-law"].includes(phrase), `Missing criminal keyword: ${phrase}`);
   assert.ok(PRACTICE_AREA_KEYWORDS["registration-law"].includes("بهترین وکیل ثبتی اهواز"));
+  assert.ok(PRACTICE_AREA_KEYWORDS["property-law"].includes("بهترین وکیل خلع ید و تخلیه در اهواز"));
   assert.ok(PRACTICE_AREA_KEYWORDS["contracts-and-obligations"].includes("وکیل الزام به انجام تعهد اهواز"));
   assert.ok(PRACTICE_AREA_KEYWORDS["claims-and-enforcement"].includes("وکیل چک و سفته اهواز"));
 });
