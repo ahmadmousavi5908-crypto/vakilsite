@@ -45,8 +45,8 @@ function withCloudflareNetworkTiming(response, request, { setEdgeCacheControl = 
     headers.set("Cloudflare-CDN-Cache-Control", "public, max-age=600, stale-while-revalidate=86400");
   }
 
-  const mciDiagnostic = buildMciNetworkDiagnostic(request, response, { setEdgeCacheControl });
-  if (mciDiagnostic) console.info("[IR_MOBILE_NETWORK]", mciDiagnostic);
+  const mobileDiagnostic = buildIranianMobileNetworkDiagnostic(request, response, { setEdgeCacheControl });
+  if (mobileDiagnostic) console.info("[IR_MOBILE_NETWORK]", mobileDiagnostic);
 
   const timing = buildCloudflareNetworkTiming(request.cf);
   if (timing) {
