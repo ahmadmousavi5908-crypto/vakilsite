@@ -85,6 +85,7 @@ test("keeps the homepage meta description within the search snippet budget", () 
   assert.ok(description.length <= 160, `Homepage meta description is too long: ${description.length}`);
   assert.match(description, /سید احمد موسوی/u);
   assert.match(description, /اهواز/u);
+  assert.doesNotMatch(layoutSource, /^\\s*keywords:/mu);
 });
 
 
