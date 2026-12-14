@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 const worker = readFileSync(new URL("../../custom-worker.js", import.meta.url), "utf8");
 
 test("sets a bounded Cloudflare edge TTL only on allowlisted public HTML responses", () => {
-  const pageBranch = worker.indexOf("if (isCacheablePublicPage(request))");
+  const pageBranch = worker.indexOf("if (isCacheablePublicPage(cacheRequest))");
   const noStoreFallback = worker.indexOf("// Everything else bypasses the inner entrypoint cache by default.", pageBranch);
   assert.notEqual(pageBranch, -1);
   assert.notEqual(noStoreFallback, -1);

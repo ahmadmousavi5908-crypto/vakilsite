@@ -9,6 +9,25 @@ export default function GoogleAnalytics({ measurementId }) {
   const pathname = usePathname();
 
   useEffect(() => {
+    if (!pathname || pathname !== "/" || !isProductionAnalyticsHost(window.location.hostname)) return undefined;
+    if (new URLSearchParams(window.location.search).get("perfdiag") !== "1") return undefined;
+
+    let active = true;
+    let cleanup = null;
+
+    import("../lib/performance/network-quality-analytics.mjs")
+      .then(({ startNetworkPerformanceDiagnostics }) => {
+        if (active) cleanup = startNetworkPerformanceDiagnostics();
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+      cleanup?.();
+    };
+  }, [pathname]);
+
+  useEffect(() => {
     if (!isProductionAnalyticsHost(window.location.hostname) || !id || !pathname || pathname.startsWith("/admin")) return undefined;
 
     window.dataLayer = window.dataLayer || [];

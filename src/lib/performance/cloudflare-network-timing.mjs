@@ -35,6 +35,10 @@ const IRANIAN_MOBILE_CARRIERS = new Map([
   [62140, "RIGHTEL"],
 ]);
 
+export function getIranianMobileCarrierName(asn) {
+  return IRANIAN_MOBILE_CARRIERS.get(Number(asn)) ?? null;
+}
+
 export function buildIranianMobileNetworkDiagnostic(request, response, { setEdgeCacheControl = false } = {}) {
   if (
     !request ||
@@ -55,7 +59,7 @@ export function buildIranianMobileNetworkDiagnostic(request, response, { setEdge
 
   const cf = request.cf;
   const asn = Number(cf?.asn);
-  const carrier = IRANIAN_MOBILE_CARRIERS.get(asn);
+  const carrier = getIranianMobileCarrierName(asn);
   if (!carrier) return null;
 
   const safeMetric = (value) => Number.isFinite(value) && value >= 0 ? Math.round(value) : null;

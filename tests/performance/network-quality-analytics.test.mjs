@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { parseCloudflareNetworkTiming } from "../../src/lib/performance/network-quality-analytics.mjs";
+import { buildBrowserPerformancePayload, parseCloudflareNetworkTiming } from "../../src/lib/performance/network-quality-analytics.mjs";
 
 test("parses safe carrier, edge, protocol, RTT, and delivery-rate metrics", () => {
   assert.deepEqual(
@@ -34,4 +34,71 @@ test("ignores missing, malformed, and unrelated Server-Timing entries", () => {
   assert.equal(parseCloudflareNetworkTiming([]), null);
   assert.equal(parseCloudflareNetworkTiming([{ name: "cfnet", description: "asn=999999999999999999999" }]), null);
   assert.equal(parseCloudflareNetworkTiming([{ name: "other", description: "asn=197207" }]), null);
+});
+
+
+test("builds privacy-safe LCP, TTFB, connection, and resource timing snapshots", () => {
+  const payload = buildBrowserPerformancePayload({
+    navigationEntry: {
+      requestStart: 100,
+      responseStart: 650,
+      domainLookupStart: 20,
+      domainLookupEnd: 50,
+      connectStart: 50,
+      connectEnd: 120,
+      secureConnectionStart: 80,
+      serverTiming: [{
+        name: "cfnet",
+        description: "asn=197207|proto=HTTP/2|colo=FRA|tcp=207|rate=11066",
+      }],
+    },
+    lcpEntry: {
+      startTime: 2642,
+      url: "https://vakilahmadmousavi.ir/images/lawyer.avif",
+      element: { tagName: "IMG" },
+    },
+    paintEntries: [{ name: "first-contentful-paint", startTime: 1024 }],
+    layoutShiftEntries: [
+      { value: 0.02, startTime: 100, hadRecentInput: false },
+      { value: 0.01, startTime: 900, hadRecentInput: false },
+      { value: 0.5, startTime: 1000, hadRecentInput: true },
+      { value: 0.04, startTime: 6000, hadRecentInput: false },
+    ],
+    eventEntries: [
+      { interactionId: 1, duration: 150 },
+      { interactionId: 0, duration: 80 },
+    ],
+    resourceEntries: [{
+      name: "https://vakilahmadmousavi.ir/images/lawyer.avif",
+      duration: 1510,
+      transferSize: 34500,
+    }],
+  });
+
+  assert.deepEqual(payload, {
+    v: 1,
+    pageType: "home",
+    metrics: {
+      lcpMs: 2642,
+      fcpMs: 1024,
+      ttfbMs: 550,
+      dnsMs: 30,
+      connectMs: 70,
+      tlsMs: 40,
+      inpMs: 150,
+      cls: 0.04,
+      lcpResourceDurationMs: 1510,
+      lcpTransferBytes: 34500,
+      lcpElement: "IMG",
+      lcpResourceType: "image",
+    },
+    network: {
+      carrier_asn: 197207,
+      edge_colo: "FRA",
+      transport_protocol: "HTTP/2",
+      client_rtt_ms: 207,
+      delivery_rate_bps: 11066,
+    },
+  });
+  assert.doesNotMatch(JSON.stringify(payload), /images\/lawyer|vakilahmadmousavi\.ir/);
 });

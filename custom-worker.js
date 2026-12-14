@@ -3,6 +3,7 @@ import { default as handler } from "./.open-next/worker.js";
 import { isCacheableMavisAsset, isCacheablePublicApi, isCacheablePublicImage, isCacheablePublicPage, isPublicHtmlPage } from "./src/lib/cache/public-route-policy.mjs";
 import { withPublicImageCacheHeaders } from "./src/lib/cache/optimized-image-headers.mjs";
 import { buildCloudflareNetworkTiming, buildIranianMobileNetworkDiagnostic } from "./src/lib/performance/cloudflare-network-timing.mjs";
+import { handleIranianMobileRumRequest, stripPerformanceDiagnosticParam } from "./src/lib/performance/network-rum.mjs";
 
 const CANONICAL_HOST = "vakilahmadmousavi.ir";
 const WWW_HOST = "www.vakilahmadmousavi.ir";
@@ -38,6 +39,10 @@ function withCloudflareNetworkTiming(response, request, { setEdgeCacheControl = 
   }
 
   const headers = new Headers(response.headers);
+  const requestUrl = new URL(request.url);
+  if (requestUrl.pathname === "/" && requestUrl.searchParams.get("perfdiag") === "1") {
+    headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
 
   // Only cache-eligible public pages receive a shared edge-cache policy.
   // Cache-bypassed public HTML still gets per-request network diagnostics below.
@@ -97,6 +102,11 @@ export default {
       return rejectUnknownHost();
     }
 
+    if (new URL(request.url).pathname === "/_edge/rum") {
+      return handleIranianMobileRumRequest(request);
+    }
+
+    const cacheRequest = stripPerformanceDiagnosticParam(request);
     const app = ctx.exports.OpenNextApp({ props: { host: hostname } });
     const isRscRequest =
       request.headers.get("RSC") === "1" ||
@@ -129,7 +139,7 @@ export default {
     if (isCacheablePublicImage(request)) {
       // The optimizer only reads public local images. Workers Cache honors the
       // image response's Vary: Accept header to keep format variants isolated.
-      return app.fetch(request, {
+      return app.fetch(cacheRequest, {
         cf: {
           cacheControl: "public, max-age=3600, s-maxage=604800, stale-while-revalidate=86400",
         },
@@ -142,11 +152,11 @@ export default {
       return app.fetch(request);
     }
 
-    if (isCacheablePublicPage(request)) {
+    if (isCacheablePublicPage(cacheRequest)) {
       // Keep explicitly public HTML fresh at the edge for ten minutes, then refresh
       // stale content in the background. Browser caching remains controlled by
       // the route response headers, and private/RSC requests bypass this branch.
-      const response = await app.fetch(request, {
+      const response = await app.fetch(cacheRequest, {
         cf: {
           cacheControl: "public, max-age=600, stale-while-revalidate=86400",
         },

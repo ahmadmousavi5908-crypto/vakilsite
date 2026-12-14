@@ -1,0 +1,199 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+
+import {
+  buildIranianMobileRumDiagnostic,
+  handleIranianMobileRumRequest,
+  sanitizePerformanceRumPayload,
+  stripPerformanceDiagnosticParam,
+} from "../../src/lib/performance/network-rum.mjs";
+
+const payload = {
+  v: 1,
+  pageType: "home",
+  metrics: {
+    lcpMs: 2642,
+    fcpMs: 1024,
+    ttfbMs: 550,
+    dnsMs: 30,
+    connectMs: 70,
+    tlsMs: 40,
+    inpMs: 150,
+    cls: 0.02,
+    lcpResourceDurationMs: 1510,
+    lcpTransferBytes: 34500,
+    lcpElement: "IMG",
+    lcpResourceType: "image",
+    secret: "must-not-be-logged",
+  },
+  network: {
+    carrier_asn: 197207,
+    edge_colo: "FRA",
+    transport_protocol: "HTTP/2",
+    client_rtt_ms: 207,
+    delivery_rate_bps: 11066,
+    fullUrl: "https://vakilahmadmousavi.ir/?private=value",
+  },
+};
+
+test("loads carrier RUM code only for explicit opt-in and never sends cookies", () => {
+  const component = readFileSync(new URL("../../src/components/GoogleAnalytics.jsx", import.meta.url), "utf8");
+  const analytics = readFileSync(new URL("../../src/lib/performance/network-quality-analytics.mjs", import.meta.url), "utf8");
+
+  assert.doesNotMatch(component, /^import .*network-quality-analytics/m);
+  assert.ok(component.includes('new URLSearchParams(window.location.search).get("perfdiag") !== "1"'));
+  assert.ok(component.includes('import("../lib/performance/network-quality-analytics.mjs")'));
+  assert.ok(analytics.includes('credentials: "omit"'));
+});
+
+test("removes only the opt-in diagnostic query from the cache request", () => {
+  const request = new Request(
+    "https://vakilahmadmousavi.ir/?perfdiag=1&service=property&from=%2Fservices%2Fproperty-law",
+    { method: "GET", headers: { Accept: "text/html" } },
+  );
+  const cacheRequest = stripPerformanceDiagnosticParam(request);
+
+  assert.equal(new URL(cacheRequest.url).searchParams.has("perfdiag"), false);
+  assert.equal(new URL(cacheRequest.url).searchParams.get("service"), "property");
+  assert.equal(new URL(cacheRequest.url).searchParams.get("from"), "/services/property-law");
+  assert.equal(new URL(request.url).searchParams.get("perfdiag"), "1");
+});
+
+test("sanitizes browser performance metrics and drops unexpected payload fields", () => {
+  assert.deepEqual(sanitizePerformanceRumPayload(payload), {
+    pageType: "home",
+    metrics: {
+      lcpMs: 2642,
+      fcpMs: 1024,
+      ttfbMs: 550,
+      dnsMs: 30,
+      connectMs: 70,
+      tlsMs: 40,
+      inpMs: 150,
+      cls: 0.02,
+      lcpResourceDurationMs: 1510,
+      lcpTransferBytes: 34500,
+      lcpElement: "IMG",
+      lcpResourceType: "image",
+    },
+    pageNetwork: {
+      asn: 197207,
+      colo: "FRA",
+      protocol: "HTTP/2",
+      rttMs: 207,
+      deliveryRateBps: 11066,
+    },
+  });
+});
+
+test("builds carrier-specific RUM logs from trusted edge ASN and sanitized browser metrics", () => {
+  const diagnostic = buildIranianMobileRumDiagnostic({
+    asn: 197207,
+    country: "IR",
+    colo: "FRA",
+    httpProtocol: "HTTP/2",
+    clientTcpRtt: 207,
+    clientQuicRtt: 0,
+    edgeL4: { deliveryRate: 11066 },
+  }, payload);
+
+  const parsed = JSON.parse(diagnostic);
+  assert.equal(parsed.carrier, "MCI");
+  assert.equal(parsed.asn, 197207);
+  assert.equal(parsed.pageAsnMatches, true);
+  assert.equal(parsed.lcpMs, 2642);
+  assert.equal(parsed.lcpTransferBytes, 34500);
+  assert.equal(parsed.pageNetwork.rttMs, 207);
+  assert.equal(parsed.beaconDeliveryRateBps, 11066);
+  assert.doesNotMatch(diagnostic, /must-not-be-logged|private=value|fullUrl|secret/);
+
+  const irancell = JSON.parse(buildIranianMobileRumDiagnostic({
+    asn: 44244,
+    country: "IR",
+    colo: "ARN",
+    httpProtocol: "HTTP/3",
+    clientQuicRtt: 48,
+    edgeL4: { deliveryRate: 245760 },
+  }, payload));
+  assert.equal(irancell.carrier, "IRANCELL");
+  assert.equal(irancell.asn, 44244);
+});
+
+test("does not log unknown carriers, non-Iran requests, or invalid RUM payloads", () => {
+  const cf = { asn: 197207, country: "IR", colo: "FRA" };
+  assert.equal(buildIranianMobileRumDiagnostic({ ...cf, asn: 58224 }, payload), null);
+  assert.equal(buildIranianMobileRumDiagnostic({ ...cf, country: "DE" }, payload), null);
+  assert.equal(buildIranianMobileRumDiagnostic(cf, { ...payload, pageType: "article" }), null);
+  assert.equal(buildIranianMobileRumDiagnostic(cf, { ...payload, metrics: {} }), null);
+  assert.equal(buildIranianMobileRumDiagnostic(cf, { ...payload, v: 2 }), null);
+});
+
+test("keeps the RUM endpoint private and rejects unsupported methods and content types", async () => {
+  const getResponse = await handleIranianMobileRumRequest(
+    new Request("https://vakilahmadmousavi.ir/_edge/rum", { method: "GET" }),
+  );
+  assert.equal(getResponse.status, 405);
+  assert.equal(getResponse.headers.get("Cache-Control"), "private, no-store");
+
+  const wrongOrigin = await handleIranianMobileRumRequest(
+    new Request("https://vakilahmadmousavi.ir/_edge/rum", {
+      method: "POST",
+      headers: { Origin: "https://example.com", "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }),
+  );
+  assert.equal(wrongOrigin.status, 204);
+
+  const wrongType = await handleIranianMobileRumRequest(
+    new Request("https://vakilahmadmousavi.ir/_edge/rum", {
+      method: "POST",
+      headers: { Origin: "https://vakilahmadmousavi.ir", "Content-Type": "text/plain" },
+      body: JSON.stringify(payload),
+    }),
+  );
+  assert.equal(wrongType.status, 415);
+
+  const oversized = await handleIranianMobileRumRequest(
+    new Request("https://vakilahmadmousavi.ir/_edge/rum", {
+      method: "POST",
+      headers: { Origin: "https://vakilahmadmousavi.ir", "Content-Type": "application/json" },
+      body: JSON.stringify({ value: "x".repeat(3000) }),
+    }),
+  );
+  assert.equal(oversized.status, 413);
+});
+
+test("logs one sanitized RUM record for a valid Iranian mobile beacon", async () => {
+  const request = new Request("https://vakilahmadmousavi.ir/_edge/rum", {
+    method: "POST",
+    headers: { Origin: "https://vakilahmadmousavi.ir", "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  Object.defineProperty(request, "cf", {
+    value: {
+      asn: 197207,
+      country: "IR",
+      colo: "FRA",
+      httpProtocol: "HTTP/2",
+      clientTcpRtt: 207,
+      edgeL4: { deliveryRate: 11066 },
+    },
+  });
+
+  const originalInfo = console.info;
+  let loggedArgs = null;
+  console.info = (...args) => { loggedArgs = args; };
+  try {
+    const response = await handleIranianMobileRumRequest(request);
+    assert.equal(response.status, 204);
+    assert.equal(loggedArgs?.[0], "[IR_MOBILE_RUM]");
+    const logged = JSON.parse(loggedArgs[1]);
+    assert.equal(logged.carrier, "MCI");
+    assert.equal(logged.lcpMs, 2642);
+    assert.equal(logged.pageAsnMatches, true);
+    assert.doesNotMatch(loggedArgs[1], /private=value|must-not-be-logged/);
+  } finally {
+    console.info = originalInfo;
+  }
+});
