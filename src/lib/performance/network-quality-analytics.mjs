@@ -148,7 +148,7 @@ export function startNetworkPerformanceDiagnostics() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
-      credentials: "omit",
+      credentials: "same-origin",
       keepalive: true,
       cache: "no-store",
       mode: "same-origin",
