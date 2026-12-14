@@ -3,10 +3,16 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { getContactClickSource, getGoogleAnalyticsMeasurementId, getLeadMethodFromHref, getRequestCtaLocation, isProductionAnalyticsHost, trackLeadContact, trackRequestCtaClick, trackNetworkQualitySample } from "../lib/google-analytics.mjs";
+import { startNetworkPerformanceDiagnostics } from "../lib/performance/network-quality-analytics.mjs";
 
 export default function GoogleAnalytics({ measurementId }) {
   const id = getGoogleAnalyticsMeasurementId(measurementId);
   const pathname = usePathname();
+
+  useEffect(() => {
+    if (!pathname || pathname !== "/" || !isProductionAnalyticsHost(window.location.hostname)) return undefined;
+    return startNetworkPerformanceDiagnostics();
+  }, [pathname]);
 
   useEffect(() => {
     if (!isProductionAnalyticsHost(window.location.hostname) || !id || !pathname || pathname.startsWith("/admin")) return undefined;
