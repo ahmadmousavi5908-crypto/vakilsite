@@ -27,6 +27,7 @@ test("indexable site sections provide the branded default social image", async (
     source("../../src/app/locations/khuzestan/page.js"),
     source("../../src/app/legal-glossary/page.js"),
     source("../../src/app/legal-library/page.js"),
+    source("../../src/app/legal-navigator/page.js"),
     source("../../src/app/services/[slug]/page.js"),
   ]);
 
