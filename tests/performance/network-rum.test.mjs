@@ -13,7 +13,7 @@ const payload = {
   v: 1,
   pageType: "home",
   metrics: {
-    lcpMs: 2642,
+    lcpMs: 2842,
     fcpMs: 1024,
     ttfbMs: 550,
     dnsMs: 30,
@@ -75,7 +75,7 @@ test("sanitizes browser performance metrics and drops unexpected payload fields"
   assert.deepEqual(sanitizePerformanceRumPayload(payload), {
     pageType: "home",
     metrics: {
-      lcpMs: 2642,
+      lcpMs: 2842,
       fcpMs: 1024,
       ttfbMs: 550,
       dnsMs: 30,
@@ -123,7 +123,7 @@ test("builds carrier-specific RUM logs from trusted edge ASN and sanitized brows
   assert.equal(parsed.carrier, "MCI");
   assert.equal(parsed.asn, 197207);
   assert.equal(parsed.pageAsnMatches, true);
-  assert.equal(parsed.lcpMs, 2642);
+  assert.equal(parsed.lcpMs, 2842);
   assert.equal(parsed.lcpTransferBytes, 34500);
   assert.equal(parsed.lcpElementRenderDelayMs, 620);
   assert.equal(parsed.cloudflareChallengeScriptCount, 2);
@@ -215,7 +215,7 @@ test("logs one sanitized RUM record for a valid Iranian mobile beacon", async ()
     assert.equal(loggedArgs?.[0], "[IR_MOBILE_RUM]");
     const logged = JSON.parse(loggedArgs[1]);
     assert.equal(logged.carrier, "MCI");
-    assert.equal(logged.lcpMs, 2642);
+    assert.equal(logged.lcpMs, 2842);
     assert.equal(logged.lcpElementRenderDelayMs, 620);
     assert.equal(logged.cloudflareChallengeScriptCount, 2);
     assert.equal(logged.pageAsnMatches, true);
