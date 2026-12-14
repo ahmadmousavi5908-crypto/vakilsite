@@ -41,7 +41,7 @@ test("returns null when Cloudflare network metadata is unavailable", () => {
 
 
 test("logs privacy-safe network diagnostics for MCI and Irancell homepage HTML responses", () => {
-  const createRequest = (asn, protocol = "HTTP/2") => {
+  const createRequest = (asn, { protocol = "HTTP/2", tcpRtt = 207.4, quicRtt = 0 } = {}) => {
     const request = new Request("https://vakilahmadmousavi.ir/?utm_source=test", {
       method: "GET",
       headers: {
@@ -56,8 +56,8 @@ test("logs privacy-safe network diagnostics for MCI and Irancell homepage HTML r
         colo: "FRA",
         country: "IR",
         httpProtocol: protocol,
-        clientTcpRtt: 207.4,
-        clientQuicRtt: 0,
+        clientTcpRtt: tcpRtt,
+        clientQuicRtt: quicRtt,
         edgeL4: { deliveryRate: 11066 },
       },
     });
@@ -79,15 +79,15 @@ test("logs privacy-safe network diagnostics for MCI and Irancell homepage HTML r
     edgeCachePolicy: "public",
   });
 
-  const irancell = buildIranianMobileNetworkDiagnostic(createRequest(44244, "HTTP/3"), response);
+  const irancell = buildIranianMobileNetworkDiagnostic(createRequest(44244, { protocol: "HTTP/3", tcpRtt: null, quicRtt: 18.6 }), response);
   assert.deepEqual(JSON.parse(irancell), {
     asn: 44244,
     carrier: "IRANCELL",
     colo: "FRA",
     country: "IR",
     protocol: "HTTP/3",
-    tcpRttMs: 207,
-    quicRttMs: 0,
+    tcpRttMs: null,
+    quicRttMs: 19,
     deliveryRateBps: 11066,
     responseStatus: 200,
     edgeCachePolicy: "bypass",
