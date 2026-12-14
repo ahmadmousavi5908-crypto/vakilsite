@@ -1,6 +1,6 @@
 const ALLOWED_PROTOCOLS = new Set(["HTTP/1.1", "HTTP/2", "HTTP/3"]);
 const SAFE_COLO = /^[A-Z]{3}$/;
-const SAFE_INTEGER = /^\\d{1,12}$/;
+const SAFE_INTEGER = /^\d{1,12}$/;
 
 function readSafeInteger(value) {
   if (typeof value !== "string" || !SAFE_INTEGER.test(value)) return null;
