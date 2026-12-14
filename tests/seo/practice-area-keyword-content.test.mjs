@@ -116,7 +116,7 @@ test("keeps keyword research separate from people-first service guidance", () =>
     const guidance = normalizePersianSearchText(area.searchIntentGuidance);
     assert.doesNotMatch(guidance, /بهترین وکیل|حرفه ای ترین وکیل|متخصص ترین وکیل|وکیل برتر/);
     for (const phrase of phrases) {
-      assert.ok(seoKeywordLibrary.userResearchExpansion.exactPhrases.includes(phrase), `Keyword research phrase was deleted: ${phrase}`);
+      assert.ok(seoKeywordLibrary.userResearchExpansion.priorityClusters[slug].includes(phrase), `Keyword research phrase was deleted: ${phrase}`);
     }
   }
 
