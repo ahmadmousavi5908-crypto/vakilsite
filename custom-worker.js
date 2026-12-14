@@ -114,7 +114,7 @@ export default {
       request.headers.has("Next-Router-Segment-Prefetch");
 
     if (isRscRequest) {
-      const response = await app.fetch(cacheRequest, { cache: "no-store" });
+      const response = await app.fetch(request, { cache: "no-store" });
       const headers = new Headers(response.headers);
       headers.set("Cache-Control", "private, no-store");
       headers.set("Cloudflare-CDN-Cache-Control", "no-store");
@@ -127,7 +127,7 @@ export default {
     }
 
 
-    if (isCacheableMavisAsset(cacheRequest)) {
+    if (isCacheableMavisAsset(request)) {
       // Public offline-first MAVIS assets are safe to share at the edge; keep the CDN TTL short for prompt releases.
       return app.fetch(cacheRequest, {
         cf: {
@@ -136,7 +136,7 @@ export default {
       });
     }
 
-    if (isCacheablePublicImage(cacheRequest)) {
+    if (isCacheablePublicImage(request)) {
       // The optimizer only reads public local images. Workers Cache honors the
       // image response's Vary: Accept header to keep format variants isolated.
       return app.fetch(cacheRequest, {
@@ -146,10 +146,10 @@ export default {
       });
     }
 
-    if (isCacheablePublicApi(cacheRequest)) {
+    if (isCacheablePublicApi(request)) {
       // The route's own public max-age and stale-while-revalidate headers control
       // successful responses; no-store fallbacks remain uncached automatically.
-      return app.fetch(cacheRequest);
+      return app.fetch(request);
     }
 
     if (isCacheablePublicPage(cacheRequest)) {
