@@ -36,11 +36,6 @@ function preloadContactData() {
   loadPublicSocialLinks().catch(() => {});
 }
 
-function preloadContactDock() {
-  loadSocialContactDock().catch(() => {});
-  preloadContactData();
-}
-
 export default function DeferredSocialContactDock() {
   const [activated, setActivated] = useState(false);
   const launcherRef = useRef(null);
