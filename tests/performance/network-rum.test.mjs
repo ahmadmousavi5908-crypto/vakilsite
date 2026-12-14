@@ -25,6 +25,13 @@ const payload = {
     lcpTransferBytes: 34500,
     lcpElement: "IMG",
     lcpResourceType: "image",
+    cloudflareChallengeScriptCount: 1,
+    cloudflareChallengeScriptResourceMs: 1310,
+    cloudflareChallengeScriptBytes: 60000,
+    longTaskCount: 2,
+    longTaskTotalMs: 734,
+    longTaskMaxMs: 659,
+    challengeScriptUrl: "https://vakilahmadmousavi.ir/cdn-cgi/challenge-platform/scripts/precursor/main.js",
     secret: "must-not-be-logged",
   },
   network: {
@@ -76,6 +83,12 @@ test("sanitizes browser performance metrics and drops unexpected payload fields"
       lcpTransferBytes: 34500,
       lcpElement: "IMG",
       lcpResourceType: "image",
+      cloudflareChallengeScriptCount: 1,
+      cloudflareChallengeScriptResourceMs: 1310,
+      cloudflareChallengeScriptBytes: 60000,
+      longTaskCount: 2,
+      longTaskTotalMs: 734,
+      longTaskMaxMs: 659,
     },
     pageNetwork: {
       asn: 197207,
@@ -106,7 +119,7 @@ test("builds carrier-specific RUM logs from trusted edge ASN and sanitized brows
   assert.equal(parsed.lcpTransferBytes, 34500);
   assert.equal(parsed.pageNetwork.rttMs, 207);
   assert.equal(parsed.beaconDeliveryRateBps, 11066);
-  assert.doesNotMatch(diagnostic, /must-not-be-logged|private=value|fullUrl|secret/);
+  assert.doesNotMatch(diagnostic, /must-not-be-logged|private=value|fullUrl|secret|challengeScriptUrl|cdn-cgi/);
 
   const irancell = JSON.parse(buildIranianMobileRumDiagnostic({
     asn: 44244,
@@ -192,7 +205,9 @@ test("logs one sanitized RUM record for a valid Iranian mobile beacon", async ()
     assert.equal(logged.carrier, "MCI");
     assert.equal(logged.lcpMs, 2642);
     assert.equal(logged.pageAsnMatches, true);
-    assert.doesNotMatch(loggedArgs[1], /private=value|must-not-be-logged/);
+    assert.doesNotMatch(loggedArgs[1], /private=value|must-not-be-logged|cdn-cgi|challengeScriptUrl/);
+    assert.equal(logged.cloudflareChallengeScriptCount, 1);
+    assert.equal(logged.longTaskMaxMs, 659);
   } finally {
     console.info = originalInfo;
   }
