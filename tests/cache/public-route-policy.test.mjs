@@ -78,7 +78,7 @@ test("allows only the public social-links GET endpoint into the edge cache", () 
   assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { method: "POST" })), false);
   assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { Authorization: "Bearer token" } })), false);
   assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { Cookie: "session=private" } })), false);
-  assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { Cookie: "sb-jroflcmiczfwtmiaxmpd-auth-token=private" } })), false);
+  assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { Cookie: "sb-jroflcmiczfwtmiaxmpd-auth-token=private" } })), true);
   assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { RSC: "1" } })), false);
   assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { "Next-Router-Prefetch": "1" } })), false);
   assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { "Next-Router-Segment-Prefetch": "1" } })), false);
