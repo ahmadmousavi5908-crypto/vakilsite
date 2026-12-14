@@ -39,6 +39,9 @@ function withCloudflareNetworkTiming(response, request, { setEdgeCacheControl = 
   }
 
   const headers = new Headers(response.headers);
+  if (new URL(request.url).searchParams.get("perfdiag") === "1") {
+    headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
 
   // Only cache-eligible public pages receive a shared edge-cache policy.
   // Cache-bypassed public HTML still gets per-request network diagnostics below.
