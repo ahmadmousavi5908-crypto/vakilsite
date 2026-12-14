@@ -78,7 +78,7 @@ test("allows only the public social-links GET endpoint into the edge cache", () 
   assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { method: "POST" })), false);
   assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { Authorization: "Bearer token" } })), false);
   assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { Cookie: "session=private" } })), false);
-  assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { Cookie: "sb-jroflcmiczfwtmiaxmpd-auth-token=private" } })), false);
+  assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { Cookie: "sb-jroflcmiczfwtmiaxmpd-auth-token=private" } })), true);
   assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { RSC: "1" } })), false);
   assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { "Next-Router-Prefetch": "1" } })), false);
   assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { "Next-Router-Segment-Prefetch": "1" } })), false);
@@ -87,6 +87,20 @@ test("allows only the public social-links GET endpoint into the edge cache", () 
     true,
   );
   assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { Cookie: "cf_clearance=security-token" } })), true);
+});
+
+test("keeps the non-personalized homepage and public contact API cacheable with the site's Supabase session cookie", () => {
+  const sessionCookie = "sb-jroflcmiczfwtmiaxmpd-auth-token=private-session";
+  const chunkedSessionCookie = "sb-jroflcmiczfwtmiaxmpd-auth-token.0=private-session";
+
+  assert.equal(isCacheablePublicPage(createRequest("/", { headers: { Cookie: sessionCookie } })), true);
+  assert.equal(isCacheablePublicPage(createRequest("/", { headers: { Cookie: chunkedSessionCookie } })), true);
+  assert.equal(isCacheablePublicPage(createRequest("/services/property-law", { headers: { Cookie: sessionCookie } })), false);
+
+  assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { Cookie: sessionCookie } })), true);
+  assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { Cookie: chunkedSessionCookie } })), true);
+  assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { Cookie: sessionCookie + "; unknown_cookie=value" } })), false);
+  assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { Cookie: sessionCookie, Authorization: "Bearer token" } })), false);
 });
 
 test("allows analytics and Cloudflare clearance cookies but bypasses session and unknown cookies on public HTML", () => {
