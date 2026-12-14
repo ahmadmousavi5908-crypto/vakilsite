@@ -63,7 +63,7 @@ export function buildIranianMobileNetworkDiagnostic(request, response, { setEdge
     carrier,
     colo: safeToken(cf.colo, /^[A-Z]{3}$/),
     country: safeToken(cf.country, /^[A-Z]{2}$/),
-    protocol: safeToken(cf.httpProtocol, /^HTTP\\/(?:1\\.1|2|3)$/),
+    protocol: safeToken(cf.httpProtocol, /^HTTP\/(?:1\.1|2|3)$/),
     tcpRttMs: safeMetric(cf.clientTcpRtt),
     quicRttMs: safeMetric(cf.clientQuicRtt),
     deliveryRateBps: safeMetric(cf.edgeL4?.deliveryRate),
