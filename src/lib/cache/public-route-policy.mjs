@@ -27,21 +27,26 @@ const CACHEABLE_PUBLIC_PATHS = new Set([
 
 // Cloudflare clearance proves challenge completion; it does not personalize public HTML.
 const NON_PERSONAL_PUBLIC_COOKIE_NAME = /^(?:_ga(?:_[a-z0-9]+)?|_gid|_gat(?:_[a-z0-9]+)?|_gcl_(?:au|aw|dc|gb|gs)|__utm[a-z]+|cf_clearance)$/i;
+const PUBLIC_SUPABASE_SESSION_COOKIE_NAME = /^sb-jroflcmiczfwtmiaxmpd-auth-token(?:\\.\\d+)?$/i;
 
-function hasUnknownOrPrivateCookies(request) {
+function hasUnknownOrPrivateCookies(request, { allowPublicSupabaseSession = false } = {}) {
   const cookieHeader = request.headers.get("Cookie");
   if (!cookieHeader?.trim()) return false;
 
   return cookieHeader.split(";").some((part) => {
     const separator = part.indexOf("=");
     const name = (separator < 0 ? part : part.slice(0, separator)).trim();
-    return !name || !NON_PERSONAL_PUBLIC_COOKIE_NAME.test(name);
+    if (!name || NON_PERSONAL_PUBLIC_COOKIE_NAME.test(name)) return false;
+    if (allowPublicSupabaseSession && PUBLIC_SUPABASE_SESSION_COOKIE_NAME.test(name)) return false;
+    return true;
   });
 }
 
 export function isCacheablePublicApi(request) {
   if (!request || request.method !== "GET" || !request.headers) return false;
-  if (hasUnknownOrPrivateCookies(request) || request.headers.has("Authorization")) return false;
+  const url = new URL(request.url);
+  if (url.pathname !== "/api/social-links" || url.search !== "") return false;
+  if (hasUnknownOrPrivateCookies(request, { allowPublicSupabaseSession: true }) || request.headers.has("Authorization")) return false;
 
   if (
     request.headers.get("RSC") === "1" ||
@@ -51,8 +56,7 @@ export function isCacheablePublicApi(request) {
     return false;
   }
 
-  const url = new URL(request.url);
-  return url.pathname === "/api/social-links" && url.search === "";
+  return true;
 }
 
 export function isPublicHtmlPage(request) {
@@ -67,12 +71,13 @@ export function isPublicHtmlPage(request) {
     return false;
   }
 
-  return CACHEABLE_PUBLIC_PATHS.has(new URL(request.url).pathname);
+  return CACHEABLE_PUBLIC_PATHS.has(url.pathname);
 }
 
 export function isCacheablePublicPage(request) {
   if (!request || request.method !== "GET" || !request.headers) return false;
-  if (hasUnknownOrPrivateCookies(request) || request.headers.has("Authorization")) return false;
+  const url = new URL(request.url);
+  if (hasUnknownOrPrivateCookies(request, { allowPublicSupabaseSession: url.pathname === "/" }) || request.headers.has("Authorization")) return false;
 
   if (
     request.headers.get("RSC") === "1" ||
