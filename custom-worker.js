@@ -2,7 +2,7 @@ import { WorkerEntrypoint } from "cloudflare:workers";
 import { default as handler } from "./.open-next/worker.js";
 import { isCacheableMavisAsset, isCacheablePublicApi, isCacheablePublicImage, isCacheablePublicPage, isPublicHtmlPage } from "./src/lib/cache/public-route-policy.mjs";
 import { withPublicImageCacheHeaders } from "./src/lib/cache/optimized-image-headers.mjs";
-import { buildCloudflareNetworkTiming } from "./src/lib/performance/cloudflare-network-timing.mjs";
+import { buildCloudflareNetworkTiming, buildMciNetworkDiagnostic } from "./src/lib/performance/cloudflare-network-timing.mjs";
 
 const CANONICAL_HOST = "vakilahmadmousavi.ir";
 const WWW_HOST = "www.vakilahmadmousavi.ir";
@@ -44,6 +44,9 @@ function withCloudflareNetworkTiming(response, request, { setEdgeCacheControl = 
   if (setEdgeCacheControl) {
     headers.set("Cloudflare-CDN-Cache-Control", "public, max-age=600, stale-while-revalidate=86400");
   }
+
+  const mciDiagnostic = buildMciNetworkDiagnostic(request, response, { setEdgeCacheControl });
+  if (mciDiagnostic) console.info("[MCI_NETWORK]", mciDiagnostic);
 
   const timing = buildCloudflareNetworkTiming(request.cf);
   if (timing) {
