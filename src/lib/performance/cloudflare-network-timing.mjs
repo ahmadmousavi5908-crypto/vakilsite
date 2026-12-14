@@ -48,14 +48,16 @@ export function buildMciNetworkDiagnostic(request, response, { setEdgeCacheContr
   const cf = request.cf;
   if (!cf || Number(cf.asn) !== 197207) return null;
 
+  const safeMetric = (value) => Number.isFinite(value) && value >= 0 ? Math.round(value) : null;
+
   const diagnostic = {
     asn: 197207,
     colo: safeToken(cf.colo, /^[A-Z]{3}$/),
     country: safeToken(cf.country, /^[A-Z]{2}$/),
     protocol: safeToken(cf.httpProtocol, /^HTTP\/(?:1\.1|2|3)$/),
-    tcpRttMs: safeInteger(cf.clientTcpRtt),
-    quicRttMs: safeInteger(cf.clientQuicRtt),
-    deliveryRateBps: safeInteger(cf.edgeL4?.deliveryRate),
+    tcpRttMs: safeMetric(cf.clientTcpRtt),
+    quicRttMs: safeMetric(cf.clientQuicRtt),
+    deliveryRateBps: safeMetric(cf.edgeL4?.deliveryRate),
     responseStatus: Number.isInteger(response?.status) ? response.status : null,
     edgeCachePolicy: setEdgeCacheControl ? "public" : "bypass",
   };
