@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { practiceAreas } from "../../src/data/practice-areas.js";
 import { AHVAZ_NEIGHBORHOODS, KHUZESTAN_SERVICE_AREAS } from "../../src/data/khuzestan-service-areas.js";
 import { normalizePersianSearchText } from "../../src/lib/mavis/persian-text-normalization.mjs";
-import { PRACTICE_AREA_META_TITLES, PRACTICE_AREA_KEYWORDS } from "../../src/lib/seo/practice-area-search-titles.mjs";
+import { PRACTICE_AREA_META_TITLES, PRACTICE_AREA_TARGET_QUERIES } from "../../src/lib/seo/practice-area-search-titles.mjs";
 import { seoKeywordLibrary } from "../../src/data/seo-keyword-library.js";
 
 const requiredPhrasesByArea = {
@@ -102,12 +102,12 @@ test("keeps selected intent phrases in crawlable service-page content", () => {
 test("keeps keyword research separate from people-first service guidance", () => {
   const bySlug = new Map(practiceAreas.map((area) => [area.slug, area]));
   const requiredKeywords = {
-    "property-law": ["بهترین وکیل ملکی اهواز", "وکیل حرفه‌ای ملکی اهواز", "متخصص‌ترین وکیل ملکی اهواز"],
-    "family-law": ["بهترین وکیل خانواده اهواز", "وکیل متخصص خانواده اهواز", "وکیل معتبر خانواده اهواز"],
-    "criminal-law": ["بهترین وکیل کیفری اهواز", "وکیل باتجربه کیفری اهواز", "وکیل مجرب کیفری اهواز"],
-    "contracts-and-obligations": ["بهترین وکیل قرارداد اهواز", "وکیل برتر قرارداد اهواز", "وکیل باتجربه قرارداد اهواز"],
-    "claims-and-enforcement": ["بهترین وکیل چک اهواز", "وکیل متخصص چک و سفته اهواز", "وکیل برتر چک اهواز"],
-    "legal-consultation": ["بهترین وکیل حقوقی اهواز", "وکیل حرفه‌ای اهواز", "وکیل معتبر اهواز"]
+    "property-law": ["بهترین وکیل ملکی اهواز", "حرفه‌ای‌ترین وکیل ملکی اهواز", "متخصص‌ترین وکیل ملکی اهواز"],
+    "family-law": ["بهترین وکیل خانواده اهواز", "حرفه‌ای‌ترین وکیل خانواده اهواز", "متخصص‌ترین وکیل خانواده اهواز"],
+    "criminal-law": ["بهترین وکیل کیفری اهواز", "حرفه‌ای‌ترین وکیل کیفری اهواز", "متخصص‌ترین وکیل کیفری اهواز"],
+    "contracts-and-obligations": ["بهترین وکیل قرارداد اهواز", "حرفه‌ای‌ترین وکیل قرارداد اهواز", "متخصص‌ترین وکیل قرارداد اهواز"],
+    "claims-and-enforcement": ["بهترین وکیل چک اهواز", "حرفه‌ای‌ترین وکیل چک اهواز", "متخصص‌ترین وکیل چک اهواز"],
+    "legal-consultation": ["بهترین وکیل حقوقی اهواز", "حرفه‌ای‌ترین وکیل حقوقی اهواز", "متخصص‌ترین وکیل حقوقی اهواز"]
   };
 
   for (const [slug, phrases] of Object.entries(requiredKeywords)) {
@@ -116,7 +116,7 @@ test("keeps keyword research separate from people-first service guidance", () =>
     const guidance = normalizePersianSearchText(area.searchIntentGuidance);
     assert.doesNotMatch(guidance, /بهترین وکیل|حرفه ای ترین وکیل|متخصص ترین وکیل|وکیل برتر/);
     for (const phrase of phrases) {
-      assert.ok(PRACTICE_AREA_KEYWORDS[slug].includes(phrase), `Keyword research phrase was deleted: ${phrase}`);
+      assert.ok(seoKeywordLibrary.userResearchExpansion.priorityClusters[slug].includes(phrase), `Keyword research phrase was deleted: ${phrase}`);
     }
   }
 
@@ -280,26 +280,21 @@ test("adds practical legal review workflows and cited sources across registratio
   }
 });
 
-test("keeps service titles neutral while preserving best-lawyer phrases in page keywords", () => {
+test("uses intent-led service titles while preserving observed search phrases in the research library", () => {
   const expected = {
-    "family-law": { title: "بهترین وکیل خانواده در اهواز؟ معیار انتخاب", keyword: "بهترین وکیل خانواده اهواز" },
-    "criminal-law": { title: "بهترین وکیل کیفری در اهواز؟ معیار انتخاب", keyword: "بهترین وکیل کیفری اهواز" },
-    "property-law": { title: "بهترین وکیل ملکی در اهواز؟ خلع ید و تخلیه", keyword: "بهترین وکیل ملکی اهواز" },
-    "contracts-and-obligations": { title: "بهترین وکیل قرارداد در اهواز؟ معیار انتخاب", keyword: "بهترین وکیل قرارداد اهواز" },
-    "claims-and-enforcement": { title: "بهترین وکیل چک در اهواز؟ معیار انتخاب", keyword: "بهترین وکیل چک اهواز" },
-    "legal-consultation": { title: "بهترین وکیل حقوقی در اهواز؟ معیار انتخاب", keyword: "بهترین وکیل حقوقی اهواز" }
+    "family-law": { title: "وکیل خانواده اهواز", keyword: "بهترین وکیل خانواده اهواز" },
+    "criminal-law": { title: "وکیل کیفری اهواز", keyword: "بهترین وکیل کیفری اهواز" },
+    "property-law": { title: "وکیل ملکی اهواز", keyword: "بهترین وکیل ملکی اهواز" },
+    "contracts-and-obligations": { title: "وکیل قرارداد اهواز", keyword: "بهترین وکیل قرارداد اهواز" },
+    "claims-and-enforcement": { title: "وکیل چک برگشتی اهواز", keyword: "بهترین وکیل چک اهواز" },
+    "legal-consultation": { title: "مشاوره حقوقی اهواز", keyword: "بهترین وکیل حقوقی اهواز" }
   };
 
   for (const [slug, { title, keyword }] of Object.entries(expected)) {
-    assert.equal(PRACTICE_AREA_META_TITLES[slug], title, `Unexpected query-led title for ${slug}`);
-    assert.match(title, /^بهترین وکیل .+ اهواز؟ .+$/);
+    assert.equal(PRACTICE_AREA_META_TITLES[slug], title, `Unexpected concise local title for ${slug}`);
     assert.ok(title.includes("اهواز"), `Title must preserve local intent for ${slug}`);
-    assert.ok(PRACTICE_AREA_KEYWORDS[slug].includes(keyword), `Missing page keyword for ${slug}`);
-    assert.deepEqual(PRACTICE_AREA_KEYWORDS[slug].slice(0, 3), [
-      expectedPrimaryPhrase(slug),
-      expectedProfessionalSuperlative(slug),
-      expectedSpecialistSuperlative(slug)
-    ]);
+    assert.equal(PRACTICE_AREA_TARGET_QUERIES[slug].primary.includes("اهواز"), true);
+    assert.ok(seoKeywordLibrary.userResearchExpansion.priorityClusters[slug].includes(keyword), `Missing research phrase for ${slug}`);
   }
 });
 
