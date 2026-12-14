@@ -17,25 +17,17 @@ test("publishes the homepage update date without associating the attorney portra
   assert.deepEqual(getStaticPageSearchSignals("/locations/khuzestan", origin), {
     lastModified: "2026-12-14",
   });
-  assert.deepEqual(getStaticPageSearchSignals("/services", origin), { lastModified: "2026-11-29" });
+  assert.deepEqual(getStaticPageSearchSignals("/services", origin), { lastModified: "2026-12-14" });
 });
 
-test("publishes accurate last-modified dates for service pages by their latest content change", () => {
-  const pathsUpdatedOnNovember27 = [
+test("publishes the December 14 content update for all 13 service pages and their hub", () => {
+  const servicePaths = [
     "/services/family-law",
     "/services/criminal-law",
+    "/services/property-law",
     "/services/contracts-and-obligations",
     "/services/claims-and-enforcement",
     "/services/legal-consultation",
-  ];
-  for (const path of pathsUpdatedOnNovember27) {
-    assert.equal(getStaticPageSearchSignals(path, origin).lastModified, "2026-11-27");
-  }
-  assert.equal(getStaticPageSearchSignals("/services/property-law", origin).lastModified, "2026-12-05");
-});
-
-test("publishes sitemap last-modified dates for every newly launched legal service page", () => {
-  const newServicePaths = [
     "/services/registration-law",
     "/services/labor-social-security",
     "/services/administrative-law",
@@ -44,9 +36,15 @@ test("publishes sitemap last-modified dates for every newly launched legal servi
     "/services/commercial-law",
     "/services/inheritance-estate",
   ];
-  for (const path of newServicePaths) {
-    assert.equal(getStaticPageSearchSignals(path, origin).lastModified, "2026-12-05");
+
+  assert.equal(getStaticPageSearchSignals("/services", origin).lastModified, "2026-12-14");
+  for (const path of servicePaths) {
+    assert.equal(getStaticPageSearchSignals(path, origin).lastModified, "2026-12-14", path);
   }
+
+  const sitemapSource = readFileSync(new URL("../../src/app/sitemap.js", import.meta.url), "utf8");
+  assert.match(sitemapSource, /\.\.\.practiceAreas\.map\(\(area\) => \(\{/u);
+  assert.match(sitemapSource, /\.\.\.getStaticPageSearchSignals\("\/services\/" \+ area\.slug, siteUrl\)/u);
 });
 
 test("does not invent image or update metadata for unrelated pages", () => {
@@ -215,23 +213,6 @@ test("keeps small non-homepage text at WCAG AA contrast against its actual surfa
       contrastRatio(item.foreground, item.background) >= 4.5,
       `${item.name} contrast ratio is below WCAG AA`,
     );
-  }
-});
-
-
-test("marks all eight service pages with their December 5 content update in the sitemap", () => {
-  const updatedServicePaths = [
-    "/services/property-law",
-    "/services/inheritance-estate",
-    "/services/registration-law",
-    "/services/labor-social-security",
-    "/services/tax-law",
-    "/services/insurance-liability",
-    "/services/commercial-law",
-    "/services/administrative-law",
-  ];
-  for (const path of updatedServicePaths) {
-    assert.equal(getStaticPageSearchSignals(path, origin).lastModified, "2026-12-05");
   }
 });
 
