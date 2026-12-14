@@ -1,6 +1,10 @@
 import { KHUZESTAN_SERVICE_AREAS } from "../../data/khuzestan-service-areas.js";
 
 export const ATTORNEY_OFFICIAL_SOCIAL_PROFILE_URL = "https://www.instagram.com/vakilahmadmousavi/";
+export const ATTORNEY_VERIFIED_PROFILE_URLS = Object.freeze([
+  ATTORNEY_OFFICIAL_SOCIAL_PROFILE_URL,
+  "https://amagestate.com/account/01KE3WMK1252K2M1YX81AN5VDP/",
+]);
 
 function getOrigin(siteUrl) {
   if (typeof siteUrl !== "string" || !siteUrl.trim()) return null;
@@ -69,7 +73,7 @@ export function buildLegalServiceSchema(siteUrl, officeLocation) {
     "@id": origin + "/#legal-service-office",
     name: normalizePublicOfficeName(officeLocation.office_name),
     url: origin,
-    sameAs: [ATTORNEY_OFFICIAL_SOCIAL_PROFILE_URL],
+    sameAs: [...ATTORNEY_VERIFIED_PROFILE_URLS],
     address: {
       "@type": "PostalAddress",
       addressLocality: city,
