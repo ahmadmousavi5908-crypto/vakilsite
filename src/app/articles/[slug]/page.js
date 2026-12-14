@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getPublicArticleBySlug } from "../../../lib/mavis/published-editorial";
 import JsonLd from "../../../components/JsonLd";
 import { getSiteUrl } from "../../../lib/site-url.mjs";
-import { getArticleSearchMetadata } from "../../../lib/mavis/article-search-metadata.mjs";
+import { getArticleSearchMetadata, getArticleSearchMetadataBySlug } from "../../../lib/mavis/article-search-metadata.mjs";
 import { buildBreadcrumbSchema } from "../../../lib/seo/breadcrumb-schema.mjs";
 import { buildArticleAuthorSchema } from "../../../lib/seo/article-author-schema.mjs";
 import { getRelatedPracticeAreaForArticle } from "../../../lib/seo/article-related-practice-area.mjs";
@@ -12,28 +12,20 @@ import { getRelatedPracticeAreaForArticle } from "../../../lib/seo/article-relat
 export const dynamic = "force-dynamic";
 export const dynamicParams = true;
 
-export async function generateMetadata({ params }) {
-  const { slug } = await params;
-  const article = await getPublicArticleBySlug(slug);
-  if (!article) {
-    return {
-      title: "مطلب پیدا نشد",
-      robots: { index: false, follow: false },
-    };
-  }
-  const canonicalPath = "/articles/" + article.slug;
-  const searchMetadata = getArticleSearchMetadata(article);
-  const hasSeoCoverImage = article.coverImageUseForSeo === true && Boolean(article.coverImageUrl);
+function buildArticlePageMetadata(slug, searchMetadata, article = null) {
+  const canonicalPath = "/articles/" + encodeURIComponent(slug);
+  const hasSeoCoverImage = article?.coverImageUseForSeo === true && Boolean(article?.coverImageUrl);
   const imageForSearch = hasSeoCoverImage
     ? article.coverImageOgUrl || article.coverImageUrl
     : "/images/lawyer.jpg";
   const imageAlt = hasSeoCoverImage
     ? article.coverImageAlt || article.title
     : "تصویر سید احمد موسوی، وکیل پایه یک دادگستری در اهواز";
+
   return {
     title: searchMetadata.title,
     description: searchMetadata.description,
-    ...(article.isIndexable === false ? { robots: { index: false, follow: false } } : {}),
+    ...(article?.isIndexable === false ? { robots: { index: false, follow: false } } : {}),
     alternates: { canonical: canonicalPath },
     openGraph: {
       type: "article",
@@ -49,6 +41,25 @@ export async function generateMetadata({ params }) {
     },
     twitter: { card: "summary_large_image", images: [{ url: imageForSearch, alt: imageAlt }] },
   };
+}
+
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const staticMetadata = getArticleSearchMetadataBySlug(slug);
+
+  // Known legacy articles have reviewed metadata that does not need a CMS lookup.
+  // Emit their title, description and canonical before the dynamic article body loads.
+  if (staticMetadata) return buildArticlePageMetadata(slug, staticMetadata);
+
+  const article = await getPublicArticleBySlug(slug);
+  if (!article) {
+    return {
+      title: "مطلب پیدا نشد",
+      robots: { index: false, follow: false },
+    };
+  }
+
+  return buildArticlePageMetadata(article.slug, getArticleSearchMetadata(article), article);
 }
 
 export default async function ArticleDetailPage({ params }) {
