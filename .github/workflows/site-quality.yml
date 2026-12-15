@@ -114,9 +114,9 @@ jobs:
       - name: Test public HTML edge cache policy
         run: node --test tests/performance/public-html-edge-cache.test.mjs
       - name: Test real visitor network quality analytics
-        run: node --test tests/performance/network-quality-analytics.test.mjs tests/seo/google-analytics.test.mjs
+        run: node --test tests/performance/network-quality-analytics.test.mjs tests/performance/network-rum.test.mjs tests/seo/google-analytics.test.mjs
       - name: Test deferred contact dock hydration
-        run: node --test tests/performance/deferred-contact-dock.test.mjs
+        run: node --test tests/performance/deferred-contact-dock.test.mjs tests/seo/public-social-links-client.test.mjs
       - name: Run ESLint
         run: npm run lint
       - name: Build production site
