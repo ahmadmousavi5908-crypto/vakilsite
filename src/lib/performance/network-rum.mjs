@@ -58,6 +58,11 @@ export function sanitizePerformanceRumPayload(payload) {
     lcpResourceDurationMs: safeMetric(source.lcpResourceDurationMs),
     lcpElementRenderDelayMs: safeMetric(source.lcpElementRenderDelayMs),
     lcpTransferBytes: safeMetric(source.lcpTransferBytes, 20000000),
+    contactDataRequestMs: safeMetric(source.contactDataRequestMs),
+    contactDataTtfbMs: safeMetric(source.contactDataTtfbMs),
+    contactDataDownloadMs: safeMetric(source.contactDataDownloadMs),
+    contactDataTransferBytes: safeMetric(source.contactDataTransferBytes, 20000000),
+    contactDataResponseStatus: safeMetric(source.contactDataResponseStatus, 599),
     lcpElement: typeof source.lcpElement === "string" && /^[A-Z]{1,10}$/.test(source.lcpElement)
       ? source.lcpElement
       : null,

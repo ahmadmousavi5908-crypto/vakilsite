@@ -3,6 +3,8 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { getContactClickSource, getGoogleAnalyticsMeasurementId, getLeadMethodFromHref, getRequestCtaLocation, isProductionAnalyticsHost, trackLeadContact, trackRequestCtaClick, trackNetworkQualitySample } from "../lib/google-analytics.mjs";
+import { getIranianMobileCarrierName } from "../lib/performance/cloudflare-network-timing.mjs";
+import { parseCloudflareNetworkTiming } from "../lib/performance/client-network-timing.mjs";
 
 export default function GoogleAnalytics({ measurementId }) {
   const id = getGoogleAnalyticsMeasurementId(measurementId);
@@ -10,19 +12,44 @@ export default function GoogleAnalytics({ measurementId }) {
 
   useEffect(() => {
     if (!pathname || pathname !== "/" || !isProductionAnalyticsHost(window.location.hostname)) return undefined;
-    if (new URLSearchParams(window.location.search).get("perfdiag") !== "1") return undefined;
+    if (window.navigator?.doNotTrack === "1" || window.navigator?.globalPrivacyControl === true) return undefined;
+
+    const navigationEntry = window.performance?.getEntriesByType?.("navigation")?.[0];
+    const navigationUrl = navigationEntry?.name;
+    if (typeof navigationUrl !== "string") return undefined;
+    try {
+      if (new URL(navigationUrl).pathname !== "/") return undefined;
+    } catch {
+      return undefined;
+    }
+
+    const network = parseCloudflareNetworkTiming(navigationEntry.serverTiming);
+    if (!getIranianMobileCarrierName(network?.carrier_asn)) return undefined;
 
     let active = true;
     let cleanup = null;
+    let idleHandle = null;
+    let fallbackTimer = null;
 
-    import("../lib/performance/network-quality-analytics.mjs")
-      .then(({ startNetworkPerformanceDiagnostics }) => {
-        if (active) cleanup = startNetworkPerformanceDiagnostics();
-      })
-      .catch(() => {});
+    const start = () => {
+      if (!active) return;
+      import("../lib/performance/network-quality-analytics.mjs")
+        .then(({ startNetworkPerformanceDiagnostics }) => {
+          if (active) cleanup = startNetworkPerformanceDiagnostics();
+        })
+        .catch(() => {});
+    };
+
+    if (typeof window.requestIdleCallback === "function") {
+      idleHandle = window.requestIdleCallback(start, { timeout: 2000 });
+    } else {
+      fallbackTimer = window.setTimeout(start, 1500);
+    }
 
     return () => {
       active = false;
+      if (idleHandle !== null) window.cancelIdleCallback?.(idleHandle);
+      if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
       cleanup?.();
     };
   }, [pathname]);

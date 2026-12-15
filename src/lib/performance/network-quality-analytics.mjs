@@ -1,4 +1,5 @@
 import { parseCloudflareNetworkTiming } from "./client-network-timing.mjs";
+import { getIranianMobileCarrierName } from "./cloudflare-network-timing.mjs";
 export { parseCloudflareNetworkTiming } from "./client-network-timing.mjs";
 
 function safeDuration(value, max = 120000) {
@@ -21,6 +22,9 @@ export function buildBrowserPerformancePayload({
   const lcpResource = lcpEntry?.url
     ? resourceEntries.filter((entry) => entry?.name === lcpEntry.url).at(-1)
     : null;
+  const socialLinksResource = resourceEntries
+    .filter((entry) => typeof entry?.name === "string" && /\/api\/social-links(?:\?|$)/.test(entry.name))
+    .at(-1);
   const inpDuration = eventEntries.reduce((maximum, entry) => {
     if (!Number.isFinite(entry?.interactionId) || entry.interactionId <= 0) return maximum;
     return Math.max(maximum, Number.isFinite(entry.duration) ? entry.duration : 0);
@@ -105,6 +109,11 @@ export function buildBrowserPerformancePayload({
       lcpResourceDurationMs: safeDuration(lcpResource?.duration),
       lcpElementRenderDelayMs: safeDuration(lcpRenderDelayMs),
       lcpTransferBytes: safeDuration(lcpResource?.transferSize, 20000000),
+      contactDataRequestMs: safeDuration(socialLinksResource?.duration),
+      contactDataTtfbMs: safeDuration(socialLinksResource?.responseStart - socialLinksResource?.requestStart),
+      contactDataDownloadMs: safeDuration(socialLinksResource?.responseEnd - socialLinksResource?.responseStart),
+      contactDataTransferBytes: safeDuration(socialLinksResource?.transferSize, 20000000),
+      contactDataResponseStatus: safeDuration(socialLinksResource?.responseStatus, 599),
       lcpElement: safeTagName(lcpEntry?.element?.tagName),
       lcpResourceType: lcpEntry?.url ? "image" : "text",
       cloudflareChallengeScriptCount: safeDuration(Math.min(challengeScriptEntries.length, 10), 10),
@@ -122,15 +131,16 @@ export function buildBrowserPerformancePayload({
 
 export function startNetworkPerformanceDiagnostics() {
   if (typeof window === "undefined" || typeof document === "undefined") return undefined;
-  if (window.location.pathname !== "/" || new URLSearchParams(window.location.search).get("perfdiag") !== "1") {
-    return undefined;
-  }
+  if (window.location.pathname !== "/") return undefined;
   if (window.navigator?.doNotTrack === "1" || window.navigator?.globalPrivacyControl === true) {
     return undefined;
   }
 
   const performanceApi = window.performance;
   if (!performanceApi || typeof window.fetch !== "function") return undefined;
+  const navigationEntry = performanceApi.getEntriesByType("navigation")[0] ?? null;
+  const network = parseCloudflareNetworkTiming(navigationEntry?.serverTiming);
+  if (!getIranianMobileCarrierName(network?.carrier_asn)) return undefined;
 
   let lcpEntry = null;
   let lcpStableTimer = null;

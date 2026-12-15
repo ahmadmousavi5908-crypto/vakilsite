@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 
 const responseHeaders = {
   "Cache-Control": "public, max-age=30, stale-while-revalidate=300",
+  "Cloudflare-CDN-Cache-Control": "public, max-age=120, stale-while-revalidate=300",
 };
 
 async function loadPublicSocialLinks() {
