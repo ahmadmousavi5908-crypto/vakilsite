@@ -87,8 +87,9 @@ test("resolves metadata in the initial HTML for allowed AI search crawlers and g
   ]) assert.match(agent, HTML_LIMITED_BOT_USER_AGENT);
 });
 
-test("keeps model-training crawlers blocked and private paths disallowed", () => {
-  assert.match(robots, /\["GPTBot",\s*"ClaudeBot",\s*"Google-Extended"\]/);
+test("allows Google-Extended for public grounding while keeping model-training crawlers blocked", () => {
+  assert.match(robots, /userAgent:\s*\["GPTBot",\s*"ClaudeBot"\]/);
+  assert.doesNotMatch(robots, /Google-Extended/);
   assert.match(robots, /privatePaths\s*=\s*\["\/admin",\s*"\/api"\]/);
 });
 
