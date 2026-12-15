@@ -30,7 +30,7 @@ test("loads the homepage service finder only when its section enters the viewpor
 
 
 test("does not preload or generate an unused local font on the critical path", () => {
-  assert.doesNotMatch(layout, /Vazirmatn-variable\\.woff2/);
+  assert.doesNotMatch(layout, /Vazirmatn-variable[.]woff2/);
   assert.doesNotMatch(packageJson.scripts.prebuild, /prepare-local-font/);
   assert.doesNotMatch(packageJson.scripts.predev, /prepare-local-font/);
 });
