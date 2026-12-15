@@ -36,7 +36,9 @@ export default function robots() {
         disallow: privatePaths,
       },
       {
-        userAgent: ["GPTBot", "ClaudeBot", "Google-Extended"],
+        // Keep model-training crawlers restricted; Google-Extended is allowed
+        // so public pages can be used for Gemini grounding and other Google AI features.
+        userAgent: ["GPTBot", "ClaudeBot"],
         disallow: "/",
       },
     ],
