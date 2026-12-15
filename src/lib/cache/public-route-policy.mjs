@@ -81,6 +81,7 @@ export function isCacheablePublicPage(request) {
 
   if (
     request.headers.get("RSC") === "1" ||
+    request.headers.has("Next-Router-State-Tree") ||
     request.headers.has("Next-Router-Prefetch") ||
     request.headers.has("Next-Router-Segment-Prefetch")
   ) {

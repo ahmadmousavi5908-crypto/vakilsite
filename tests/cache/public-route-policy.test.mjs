@@ -132,6 +132,7 @@ test("bypasses non-GET requests and requests carrying credentials or session coo
 
 test("bypasses Next.js RSC and prefetch requests", () => {
   assert.equal(isCacheablePublicPage(createRequest("/services/property-law", { headers: { RSC: "1" } })), false);
+  assert.equal(isCacheablePublicPage(createRequest("/services/property-law", { headers: { "Next-Router-State-Tree": "tree" } })), false);
   assert.equal(isCacheablePublicPage(createRequest("/services/property-law", { headers: { "Next-Router-Prefetch": "1" } })), false);
   assert.equal(isCacheablePublicPage(createRequest("/services/property-law", { headers: { "Next-Router-Segment-Prefetch": "1" } })), false);
 });
@@ -198,12 +199,9 @@ test("uses a bounded shared cache for public HTML while preserving the browser T
   assert.ok(!worker.includes("s-maxage=300, stale-while-revalidate=300"));
 });
 
-test("gives the stable public Vazirmatn font a bounded browser and edge cache lifetime", () => {
+test("does not publish cache headers for the unused local font asset", () => {
   const headers = readFileSync(new URL("../../public/_headers", import.meta.url), "utf8");
-  const fontRule = headers.split("/fonts/*")[1] || "";
-  assert.match(fontRule, /Cache-Control: public,max-age=86400/);
-  assert.match(fontRule, /CDN-Cache-Control: public,max-age=604800,stale-while-revalidate=86400/);
-  assert.ok(!fontRule.includes("immutable"), "the unversioned font URL must remain updateable");
+  assert.doesNotMatch(headers, /\/fonts\//);
 });
 
 test("caches generated public hero image variants in browsers and at the CDN", () => {
@@ -255,7 +253,7 @@ test("keeps all public cache smoke invocations inside the deployment run block",
   assert.notEqual(start, -1, "cache smoke section must exist");
   assert.notEqual(end, -1, "www smoke checks must follow the public route checks");
   const calls = workflow.slice(start, end).split("\n").filter((line) => line.includes("verify_edge_hit "));
-  assert.equal(calls.length, 30);
+  assert.equal(calls.length, 29);
   for (const line of calls) {
     assert.match(line, /^ {10}verify_edge_hit /);
   }

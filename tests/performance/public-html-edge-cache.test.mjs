@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
+import { stripNextRouterVaryHeaders } from "../../src/lib/cache/public-html-vary.mjs";
 
 const worker = readFileSync(new URL("../../custom-worker.js", import.meta.url), "utf8");
 
@@ -29,6 +30,7 @@ test("keeps viewer-specific network diagnostics separate from shared cache metad
   );
   assert.match(timingFunction, /if \(setEdgeCacheControl\)/);
   assert.match(timingFunction, /Cloudflare-CDN-Cache-Control/);
+  assert.match(timingFunction, /stripNextRouterVaryHeaders\(headers\)/);
   assert.match(timingFunction, /buildCloudflareNetworkTiming\(request\.cf\)/);
   assert.match(timingFunction, /Server-Timing/);
   assert.match(timingFunction, /request\.method !== "GET"/);
@@ -42,4 +44,24 @@ test("adds per-request network diagnostics to cache-bypassed public HTML without
   assert.match(fallback, /isPublicHtmlPage\(request\)/);
   assert.match(fallback, /withCloudflareNetworkTiming\(response, request\)/);
   assert.match(fallback, /: response;/);
+});
+
+test("removes only Next.js router headers from shared public HTML Vary", () => {
+  const headers = new Headers({
+    Vary: "RSC, Next-Router-State-Tree, Accept-Encoding, Next-Router-Prefetch, Next-Router-Segment-Prefetch",
+  });
+  stripNextRouterVaryHeaders(headers);
+  assert.equal(headers.get("Vary"), "Accept-Encoding");
+});
+
+test("deletes Vary when only Next.js router variants remain", () => {
+  const headers = new Headers({ Vary: "RSC, Next-Router-State-Tree, Next-Router-Prefetch" });
+  stripNextRouterVaryHeaders(headers);
+  assert.equal(headers.has("Vary"), false);
+});
+
+test("preserves wildcard Vary because it intentionally disables caching", () => {
+  const headers = new Headers({ Vary: "*" });
+  stripNextRouterVaryHeaders(headers);
+  assert.equal(headers.get("Vary"), "*");
 });
