@@ -40,7 +40,8 @@ export function isProductionAnalyticsHost(value) {
   return typeof value === "string" && PRODUCTION_ANALYTICS_HOSTS.includes(value.trim().toLowerCase());
 }
 
-const REQUEST_CTA_LOCATIONS = new Set(["hero", "header", "connection", "service_header", "service_aside", "city", "footer", "other"]);
+const REQUEST_CTA_LOCATIONS = new Set(["hero", "header", "connection", "service_header", "service_aside", "city", "contact", "footer", "other"]);
+const CLIENT_INTAKE_FORM_IDS = new Set(["mavis_legal_navigator", "consultation_callback"]);
 
 function getSafePagePath(pagePath) {
   return typeof pagePath === "string" && pagePath.startsWith("/")
@@ -63,6 +64,7 @@ export function getRequestCtaLocation(anchor) {
   if (anchor.closest(".article-header-cta")) return "service_header";
   if (anchor.closest(".practice-detail-aside")) return "service_aside";
   if (anchor.closest(".city-section")) return "city";
+  if (anchor.closest(".contact-copy")) return "contact";
   if (anchor.closest("footer")) return "footer";
   return "other";
 }
@@ -130,10 +132,29 @@ export function trackRequestPrepared(pagePath, method = "whatsapp") {
 }
 
 
-export function trackClientIntakeSubmitted() {
-  return trackFunnelEvent("client_intake_submitted", {
-    form_id: "mavis_legal_navigator",
+export function trackClientIntakeFormViewed(pagePath = "/", formId = "consultation_callback") {
+  if (!CLIENT_INTAKE_FORM_IDS.has(formId)) return false;
+  return trackFunnelEvent("client_intake_form_view", {
+    form_id: formId,
+    page_path: getSafePagePath(pagePath),
   });
+}
+
+export function trackClientIntakeFormStarted(pagePath = "/", formId = "consultation_callback") {
+  if (!CLIENT_INTAKE_FORM_IDS.has(formId)) return false;
+  return trackFunnelEvent("client_intake_form_start", {
+    form_id: formId,
+    page_path: getSafePagePath(pagePath),
+  });
+}
+
+export function trackClientIntakeSubmitted(pagePath, formId = "mavis_legal_navigator") {
+  if (!CLIENT_INTAKE_FORM_IDS.has(formId)) return false;
+  const parameters = { form_id: formId };
+  if (typeof pagePath === "string" && pagePath.trim()) {
+    parameters.page_path = getSafePagePath(pagePath);
+  }
+  return trackFunnelEvent("client_intake_submitted", parameters);
 }
 
 export function trackNetworkQualitySample(entries, pagePath = "/") {

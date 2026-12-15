@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DeferredRequestForm } from "../../components/DeferredHomepageWidgets";
+import CallbackIntakeForm from "../../components/CallbackIntakeForm";
 import { practiceAreas } from "../../data/practice-areas";
 import { getSiteUrl } from "../../lib/site-url.mjs";
 
@@ -53,7 +54,7 @@ export default function ConsultationLandingPage() {
           <Link href="/" className="article-brand">
             وکیل سید احمد موسوی <span>اهواز، خوزستان · ثبت درخواست از سراسر ایران</span>
           </Link>
-          <Link href="#contact" className="article-header-cta">ثبت درخواست اولیه ←</Link>
+          <Link href="#callback" className="article-header-cta">درخواست تماس تلفنی ←</Link>
         </div>
       </header>
 
@@ -62,7 +63,7 @@ export default function ConsultationLandingPage() {
           <span className="section-kicker">INITIAL CASE REVIEW</span>
           <h1>برای شروع، موضوع پرونده‌تان را مشخص کنید.</h1>
           <p>
-            حوزه نزدیک به مسئله خود را انتخاب کنید یا مستقیماً درخواست بررسی اولیه را ثبت کنید.
+            حوزه نزدیک به مسئله خود را انتخاب کنید، درخواست تماس تلفنی ثبت کنید یا از فرم پیام‌رسان استفاده کنید.
             پس از دریافت شرح کوتاه، امکان ارائه خدمت و قدم بعدی با توجه به وضعیت پرونده بررسی می‌شود.
           </p>
           <div className="hero-actions">
@@ -72,6 +73,17 @@ export default function ConsultationLandingPage() {
           <p className="consultation-location-note">
             دفتر فعالیت در اهواز مستقر است؛ درخواست اولیه از شهرهای خوزستان و سایر نقاط ایران قابل ثبت است.
           </p>
+        </div>
+      </section>
+
+      <section className="section consultation-callback-section" id="callback">
+        <div className="container">
+          <div className="center-heading">
+            <span className="section-kicker">CALLBACK REQUEST</span>
+            <h2>درخواست تماس <em>از دفتر</em></h2>
+            <p>نام، شماره تماس، شهر و حوزه حقوقی را وارد کنید. برای ثبت درخواست، شرح پرونده یا مدارک لازم نیست.</p>
+          </div>
+          <CallbackIntakeForm />
         </div>
       </section>
 

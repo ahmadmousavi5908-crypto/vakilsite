@@ -81,7 +81,7 @@ export default function GoogleAnalytics({ measurementId }) {
       if (typeof href === "string") {
         try {
           const target = new URL(href, window.location.href);
-          if (target.origin === window.location.origin && target.hash === "#contact") {
+          if (target.origin === window.location.origin && (target.hash === "#contact" || target.hash === "#callback")) {
             trackRequestCtaClick(window.location.pathname, getRequestCtaLocation(anchor));
           }
         } catch {}
