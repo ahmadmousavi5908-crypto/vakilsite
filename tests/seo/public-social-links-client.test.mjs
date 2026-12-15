@@ -44,7 +44,7 @@ test("shares one in-flight public contact request across homepage components", a
   const next = load();
   assert.notStrictEqual(next, first);
   await Promise.resolve();
-  assert.equal(calls, 2);
+  assert.equal(calls, 1);
 });
 
 test("clears a failed in-flight request so later calls can retry", async () => {
