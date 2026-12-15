@@ -12,7 +12,7 @@ test("attorney profile links directly to every canonical legal service page", ()
   assert.match(aboutPage, /حوزه‌های خدمات حقوقی در اهواز و خوزستان/);
   assert.match(aboutPage, /practiceAreas\.map\(\(area\) =>/);
   assert.match(aboutPage, /href=\{["']\/services\/["'] \+ area\.slug\}/);
-  assert.equal((practiceAreas.match(/[\\"']?slug[\\"']?:\s*"/g) || []).length, 13);
+  assert.equal((practiceAreas.match(/["']?slug["']?:\s*"/g) || []).length, 13);
 });
 
 test("homepage separates property and registration intent and links directly to the registration service", () => {
