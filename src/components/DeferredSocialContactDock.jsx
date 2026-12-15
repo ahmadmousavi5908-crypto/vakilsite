@@ -66,16 +66,16 @@ export default function DeferredSocialContactDock() {
     const scheduleIdleDataPreload = () => {
       if (cancelled || dataPreloaded) return;
       if (typeof window.requestIdleCallback === "function") {
-        idleCallbackId = window.requestIdleCallback(preloadData, { timeout: 2000 });
+        idleCallbackId = window.requestIdleCallback(preloadData, { timeout: 500 });
       } else {
-        idleTimeoutId = window.setTimeout(preloadData, 1000);
+        idleTimeoutId = window.setTimeout(preloadData, 300);
       }
     };
 
-    if (document.readyState === "complete") {
-      scheduleIdleDataPreload();
+    if (document.readyState === "loading") {
+      window.addEventListener("DOMContentLoaded", scheduleIdleDataPreload, { once: true });
     } else {
-      window.addEventListener("load", scheduleIdleDataPreload, { once: true });
+      scheduleIdleDataPreload();
     }
 
     launcher?.addEventListener("pointerenter", preload, { once: true });
@@ -84,7 +84,7 @@ export default function DeferredSocialContactDock() {
 
     return () => {
       cancelled = true;
-      window.removeEventListener("load", scheduleIdleDataPreload);
+      window.removeEventListener("DOMContentLoaded", scheduleIdleDataPreload);
       if (idleCallbackId !== null && typeof window.cancelIdleCallback === "function") {
         window.cancelIdleCallback(idleCallbackId);
       }
