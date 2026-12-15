@@ -78,6 +78,7 @@ test("does not cache a no-store contact response", async () => {
 test("footer contacts and the request form preload before entering the viewport without nested observers", () => {
   assert.equal((deferredWidgets.match(/rootMargin="1000px 0px"/g) || []).length, 2);
   assert.doesNotMatch(socialLinks, /new IntersectionObserver/);
+  assert.doesNotMatch(socialLinks, /rootRef/);
   assert.ok(socialLinks.includes("loadPublicSocialLinks()"));
   assert.match(socialLinksRoute, /"Cache-Control": "public, max-age=30, stale-while-revalidate=300"/);
   assert.match(socialLinksRoute, /"Cloudflare-CDN-Cache-Control": "public, max-age=120, stale-while-revalidate=300"/);
