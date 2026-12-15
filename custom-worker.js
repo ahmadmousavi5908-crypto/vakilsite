@@ -1,6 +1,7 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
 import { default as handler } from "./.open-next/worker.js";
 import { isCacheableMavisAsset, isCacheablePublicApi, isCacheablePublicImage, isCacheablePublicPage, isPublicHtmlPage } from "./src/lib/cache/public-route-policy.mjs";
+import { stripNextRouterVaryHeaders } from "./src/lib/cache/public-html-vary.mjs";
 import { withPublicImageCacheHeaders } from "./src/lib/cache/optimized-image-headers.mjs";
 import { buildCloudflareNetworkTiming, buildIranianMobileNetworkDiagnostic } from "./src/lib/performance/cloudflare-network-timing.mjs";
 import { handleIranianMobileRumRequest, stripPerformanceDiagnosticParam } from "./src/lib/performance/network-rum.mjs";
@@ -47,6 +48,8 @@ function withCloudflareNetworkTiming(response, request, { setEdgeCacheControl = 
   // Only cache-eligible public pages receive a shared edge-cache policy.
   // Cache-bypassed public HTML still gets per-request network diagnostics below.
   if (setEdgeCacheControl) {
+    // These Next.js router headers are bypassed before shared HTML caching, so they must not split public cache variants.
+    stripNextRouterVaryHeaders(headers);
     headers.set("Cloudflare-CDN-Cache-Control", "public, max-age=600, stale-while-revalidate=86400");
   }
 
