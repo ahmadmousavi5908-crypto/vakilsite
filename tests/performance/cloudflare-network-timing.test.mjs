@@ -41,12 +41,12 @@ test("returns null when Cloudflare network metadata is unavailable", () => {
 
 
 test("logs privacy-safe network diagnostics for MCI and Irancell homepage HTML responses", () => {
-  const createRequest = (asn, { protocol = "HTTP/2", tcpRtt = 207.4, quicRtt = 0 } = {}) => {
+  const createRequest = (asn, { protocol = "HTTP/2", tcpRtt = 207.4, quicRtt = 0, cookie = "session=private-value" } = {}) => {
     const request = new Request("https://vakilahmadmousavi.ir/?utm_source=test", {
       method: "GET",
       headers: {
         Accept: "text/html",
-        Cookie: "session=private-value",
+        Cookie: cookie,
         Authorization: "Bearer private-value",
       },
     });
@@ -77,9 +77,10 @@ test("logs privacy-safe network diagnostics for MCI and Irancell homepage HTML r
     deliveryRateBps: 11066,
     responseStatus: 200,
     edgeCachePolicy: "public",
+    cloudflareBotCookiePresent: false,
   });
 
-  const irancell = buildIranianMobileNetworkDiagnostic(createRequest(44244, { protocol: "HTTP/3", tcpRtt: null, quicRtt: 18.6 }), response);
+  const irancell = buildIranianMobileNetworkDiagnostic(createRequest(44244, { protocol: "HTTP/3", tcpRtt: null, quicRtt: 18.6, cookie: "__cf_bm=encrypted-bot-score" }), response, { setEdgeCacheControl: true });
   assert.deepEqual(JSON.parse(irancell), {
     asn: 44244,
     carrier: "IRANCELL",
@@ -90,7 +91,8 @@ test("logs privacy-safe network diagnostics for MCI and Irancell homepage HTML r
     quicRttMs: 19,
     deliveryRateBps: 11066,
     responseStatus: 200,
-    edgeCachePolicy: "bypass",
+    edgeCachePolicy: "public",
+    cloudflareBotCookiePresent: true,
   });
 
   assert.doesNotMatch(mci, /private-value|Cookie|Authorization|utm_source/);
