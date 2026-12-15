@@ -52,6 +52,10 @@ const requiredPhrasesByArea = {
     "اعسار از پرداخت محکوم‌به",
     "توقیف اموال"
   ],
+  "tax-law": [
+    "مشاوره مالیاتی اهواز",
+    "مشاوره مالیاتی در اهواز"
+  ],
   "legal-consultation": [
     "تنظیم دادخواست حقوقی",
     "تجدیدنظرخواهی",
@@ -107,6 +111,7 @@ test("keeps keyword research separate from people-first service guidance", () =>
     "criminal-law": ["بهترین وکیل کیفری اهواز", "حرفه‌ای‌ترین وکیل کیفری اهواز", "متخصص‌ترین وکیل کیفری اهواز"],
     "contracts-and-obligations": ["بهترین وکیل قرارداد اهواز", "حرفه‌ای‌ترین وکیل قرارداد اهواز", "متخصص‌ترین وکیل قرارداد اهواز"],
     "claims-and-enforcement": ["بهترین وکیل چک اهواز", "حرفه‌ای‌ترین وکیل چک اهواز", "متخصص‌ترین وکیل چک اهواز"],
+    "tax-law": ["بهترین مشاوره مالیاتی در اهواز", "مشاوره مالیاتی اهواز"],
     "legal-consultation": ["بهترین وکیل حقوقی اهواز", "حرفه‌ای‌ترین وکیل حقوقی اهواز", "متخصص‌ترین وکیل حقوقی اهواز"]
   };
 
@@ -132,6 +137,8 @@ test("keeps keyword research separate from people-first service guidance", () =>
   assert.ok(contracts.includes("شرایط فسخ"));
   assert.ok(claims.includes("گواهی عدم پرداخت"));
   assert.ok(consultation.includes("هزینه مشاوره"));
+  const tax = bySlug.get("tax-law");
+  assert.ok(tax.faqs.some((faq) => faq.question.includes("مشاوره مالیاتی در اهواز")));
 
   const template = readFileSync(new URL("../../src/app/services/[slug]/page.js", import.meta.url), "utf8");
   assert.ok(template.includes("پیش از انتخاب وکیل چه معیارهایی را بررسی کنید؟"));
@@ -384,7 +391,7 @@ test("preserves superlative phrases as publishable search intent without making 
     "registration-law": ["بهترین وکیل ثبتی اهواز", "بهترین وکیل امور ثبتی اهواز", "بهترین وکیل ثبت اسناد اهواز"],
     "labor-social-security": ["بهترین وکیل کار اهواز", "بهترین وکیل اداره کار اهواز", "وکیل متخصص تأمین اجتماعی اهواز"],
     "administrative-law": ["بهترین وکیل اداری اهواز", "بهترین وکیل دیوان عدالت اداری اهواز", "وکیل اعتراض به رأی کمیسیون شهرداری اهواز"],
-    "tax-law": ["بهترین وکیل مالیاتی اهواز", "وکیل اعتراض به برگ تشخیص مالیات اهواز"],
+    "tax-law": ["بهترین وکیل مالیاتی اهواز", "وکیل اعتراض به برگ تشخیص مالیات اهواز", "مشاوره مالیاتی اهواز", "بهترین مشاوره مالیاتی در اهواز"],
     "insurance-liability": ["بهترین وکیل بیمه اهواز", "بهترین وکیل تصادفات اهواز"],
     "commercial-law": ["بهترین وکیل تجاری اهواز", "بهترین وکیل دعاوی تجاری اهواز"],
     "inheritance-estate": ["بهترین وکیل ارث اهواز", "بهترین وکیل انحصار وراثت اهواز"]
