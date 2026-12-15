@@ -16,7 +16,7 @@ test("shares one in-flight public contact request across homepage components", a
   const fetcher = (url, options) => {
     calls += 1;
     assert.equal(url, "/api/social-links");
-    assert.deepEqual(options, { cache: "no-store" });
+    assert.equal(options, undefined);
     return new Promise((resolve) => { resolveResponse = resolve; });
   };
   const load = createPublicSocialLinksLoader(fetcher);
