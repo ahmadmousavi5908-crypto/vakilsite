@@ -246,7 +246,7 @@ test("defers noncritical homepage widgets until the visitor approaches them", ()
   assert.match(deferredWidgets, /loadComponent\(\)/u);
   assert.match(deferredWidgets, /IntersectionObserver/u);
   assert.match(deferredWidgets, /rootMargin="0px"/u);
-  assert.match(deferredWidgets, /rootMargin="600px 0px"/u);
+  assert.match(deferredWidgets, /rootMargin="1000px 0px"/u);
 });
 
 
