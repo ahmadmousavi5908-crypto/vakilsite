@@ -13,6 +13,7 @@ const styles = read("../../src/app/globals.css");
 const socialLoader = read("../../src/lib/public-social-links-client.mjs");
 const deferredWidgets = read("../../src/components/DeferredHomepageWidgets.jsx");
 const socialLinks = read("../../src/components/SocialLinksPublic.jsx");
+const socialLinksRoute = read("../../src/app/api/social-links/route.js");
 
 test("the root layout mounts the deferred contact dock shell", () => {
   assert.match(layout, /import DeferredSocialContactDock from "\.\.\/components\/DeferredSocialContactDock"/);
@@ -38,7 +39,7 @@ test("keeps dock code intent-gated and warms public contact data after DOM readi
   assert.ok(deferredDock.includes("<SocialContactDockToggle onClick={() => setActivated(true)} />"));
   assert.ok(socialLoader.includes("cachedResult"));
   assert.ok(socialLoader.includes("cacheTtlMs = 15_000"));
-  assert.ok(socialLoader.includes("no-store"));
+  assert.ok(socialLoader.includes("fetch(url, options)"));
 });
 
 test("reuses the public contact response while it is fresh", async () => {
@@ -74,11 +75,13 @@ test("does not cache a no-store contact response", async () => {
   await load();
   assert.equal(calls, 2);
 });
-test("footer contacts and the request form load 600px before entering the viewport", () => {
-  assert.equal((deferredWidgets.match(/rootMargin="600px 0px"/g) || []).length, 2);
-  assert.ok(socialLinks.includes('{ rootMargin: "600px 0px" }'));
-  assert.doesNotMatch(deferredWidgets, /1600px|1200px/);
-  assert.doesNotMatch(socialLinks, /1200px/);
+test("footer contacts and the request form preload before entering the viewport without nested observers", () => {
+  assert.equal((deferredWidgets.match(/rootMargin="1000px 0px"/g) || []).length, 2);
+  assert.doesNotMatch(socialLinks, /new IntersectionObserver/);
+  assert.ok(socialLinks.includes("loadPublicSocialLinks()"));
+  assert.match(socialLinksRoute, /"Cache-Control": "public, max-age=30, stale-while-revalidate=300"/);
+  assert.match(socialLinksRoute, /"Cloudflare-CDN-Cache-Control": "public, max-age=120, stale-while-revalidate=300"/);
+  assert.match(socialLinksRoute, /headers: \{ "Cache-Control": "no-store" \}/);
 });
 
 test("the deferred dock opens on first activation and preserves lazy contact loading", () => {
