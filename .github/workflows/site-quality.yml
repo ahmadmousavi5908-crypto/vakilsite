@@ -71,6 +71,8 @@ jobs:
         run: node --test tests/seo/practice-area-search-titles.test.mjs
       - name: Test attorney profile service navigation
         run: node --test tests/seo/about-service-links.test.mjs
+      - name: Test llms service title consistency
+        run: node --test tests/seo/llms-service-title-consistency.test.mjs
       - name: Test service-page keyword intent coverage
         run: node --test tests/seo/practice-area-keyword-content.test.mjs
       - name: Test services hub search title
