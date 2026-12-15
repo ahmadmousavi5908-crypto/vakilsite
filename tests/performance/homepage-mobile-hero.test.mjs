@@ -6,6 +6,7 @@ const css = readFileSync(new URL("../../src/app/globals.css", import.meta.url), 
 const deferredWidgets = readFileSync(new URL("../../src/components/DeferredHomepageWidgets.jsx", import.meta.url), "utf8");
 const layout = readFileSync(new URL("../../src/app/layout.js", import.meta.url), "utf8");
 const packageJson = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8"));
+const deployWorkflow = readFileSync(new URL("../../.github/workflows/deploy-cloudflare.yml", import.meta.url), "utf8");
 
 test("keeps the mobile homepage hero compact without changing desktop layout", () => {
   const marker = "Compact only the mobile homepage hero";
@@ -33,4 +34,6 @@ test("does not preload or generate an unused local font on the critical path", (
   assert.doesNotMatch(layout, /Vazirmatn-variable[.]woff2/);
   assert.doesNotMatch(packageJson.scripts.prebuild, /prepare-local-font/);
   assert.doesNotMatch(packageJson.scripts.predev, /prepare-local-font/);
+  assert.doesNotMatch(deployWorkflow, /verify_edge_hit "\/fonts\/Vazirmatn-variable[.]woff2"/);
+  assert.doesNotMatch(deployWorkflow, /Vazirmatn browser\/CDN cache policy mismatch/);
 });
