@@ -347,25 +347,24 @@ jobs:
             exit 1
           fi
 
-          for service_title in \
-            "وکیل خانواده در اهواز و خوزستان بررسی موردی و مستند" \
-            "وکیل کیفری در اهواز و خوزستان بررسی موردی و مستند" \
-            "وکیل ملکی در اهواز و خوزستان بررسی موردی و مستند" \
-            "وکیل قرارداد در اهواز و خوزستان بررسی موردی و مستند" \
-            "وکیل چک و مطالبه وجه در اهواز بررسی موردی و مستند" \
-            "مشاوره حقوقی در اهواز و خوزستان بررسی موردی و مستند" \
-            "دعاوی ثبتی و اسناد رسمی" \
-            "دعاوی کار و تأمین اجتماعی" \
-            "دعاوی اداری و دیوان عدالت اداری" \
-            "دعاوی و اختلافات مالیاتی" \
-            "دعاوی بیمه، تصادف و مطالبه خسارت" \
-            "دعاوی تجاری و اختلافات شرکت‌ها" \
-            "دعاوی ارث، ترکه و امور حسبی"; do
-            if ! grep -Fq "$service_title" /tmp/vakilsite-llms.txt; then
-              echo "::error::llms.txt is missing the public service title: $service_title"
-              exit 1
-            fi
-          done
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          import { PRACTICE_AREA_SEARCH_TITLES } from "./src/lib/seo/practice-area-search-titles.mjs";
+
+          const live = fs.readFileSync("/tmp/vakilsite-llms.txt", "utf8");
+          const entries = Object.entries(PRACTICE_AREA_SEARCH_TITLES);
+          if (entries.length !== 13) {
+            throw new Error(`Expected 13 canonical practice-area titles, received ${entries.length}.`);
+          }
+
+          for (const [slug, title] of entries) {
+            const canonicalLink = `[${title}](https://vakilahmadmousavi.ir/services/${slug})`;
+            if (!live.includes(canonicalLink)) {
+              throw new Error("llms.txt is missing the canonical service link: " + slug + " — " + title);
+            }
+          }
+          console.log("All 13 canonical service links in production llms.txt verified against the shared title map.");
+          NODE
 
           curl --fail --silent --show-error --location --retry 12 --retry-delay 5 --retry-all-errors \
             --user-agent "Googlebot/2.1" "$base/" -o /tmp/vakilsite-googlebot-home.html
