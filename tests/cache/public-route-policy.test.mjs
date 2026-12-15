@@ -132,6 +132,7 @@ test("bypasses non-GET requests and requests carrying credentials or session coo
 
 test("bypasses Next.js RSC and prefetch requests", () => {
   assert.equal(isCacheablePublicPage(createRequest("/services/property-law", { headers: { RSC: "1" } })), false);
+  assert.equal(isCacheablePublicPage(createRequest("/services/property-law", { headers: { "Next-Router-State-Tree": "tree" } })), false);
   assert.equal(isCacheablePublicPage(createRequest("/services/property-law", { headers: { "Next-Router-Prefetch": "1" } })), false);
   assert.equal(isCacheablePublicPage(createRequest("/services/property-law", { headers: { "Next-Router-Segment-Prefetch": "1" } })), false);
 });
