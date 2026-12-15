@@ -2,6 +2,7 @@ import "../../styles/non-home-pages.css";
 import { preload } from "react-dom";
 /* eslint-disable @next/next/no-img-element -- Prebuilt responsive WebP assets avoid unsupported runtime image transforms. */
 import Link from "next/link";
+import { practiceAreas } from "../../data/practice-areas";
 import PublishedWorks from "../../components/PublishedWorks";
 import JsonLd from "../../components/JsonLd";
 import { getSiteUrl } from "../../lib/site-url.mjs";
@@ -164,6 +165,20 @@ export default function AboutPage() {
           <p>
             دفتر در اهواز، استان خوزستان مستقر است. امکان ثبت درخواست اولیه از سراسر ایران وجود دارد؛ امکان ارائه خدمت و شیوه همکاری پس از بررسی موضوع، مرجع رسیدگی و شرایط هر پرونده مشخص می‌شود.
           </p>
+        </div>
+        <div className="about-practice-links" aria-labelledby="about-practice-links-title">
+          <div className="about-section-heading">
+            <span className="section-kicker">LEGAL PRACTICE AREAS</span>
+            <h2 id="about-practice-links-title">حوزه‌های خدمات حقوقی در اهواز و خوزستان</h2>
+            <p>برای بررسی دقیق‌تر مسئله، حوزه مرتبط با پرونده را انتخاب کنید. هر صفحه، موضوعات قابل بررسی، مدارک اولیه و مسیرهای قانونی مرتبط را توضیح می‌دهد.</p>
+          </div>
+          <ul className="practice-topic-list">
+            {practiceAreas.map((area) => (
+              <li key={area.slug}>
+                <Link href={"/services/" + area.slug}>{area.title}</Link>
+              </li>
+            ))}
+          </ul>
         </div>
         <div className="about-cta">
           <Link href="/#contact">ثبت درخواست بررسی اولیه <span aria-hidden="true">←</span></Link>
