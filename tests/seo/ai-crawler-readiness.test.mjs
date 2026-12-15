@@ -8,6 +8,7 @@ import { articles } from "../../src/data/articles.js";
 import { getArticleSearchMetadata } from "../../src/lib/mavis/article-search-metadata.mjs";
 import { mapPublishedEditorialRecord } from "../../src/lib/mavis/editorial-content-core.mjs";
 import { buildFaqPageSchema, buildPracticeAreaServiceSchema, buildSchemaGraph } from "../../src/lib/seo/structured-content-schema.mjs";
+import { PRACTICE_AREA_SEARCH_TITLES } from "../../src/lib/seo/practice-area-search-titles.mjs";
 
 const llms = readFileSync(new URL("../../public/llms.txt", import.meta.url), "utf8");
 const robots = readFileSync(new URL("../../src/app/robots.js", import.meta.url), "utf8");
@@ -142,29 +143,12 @@ test("describes only public, canonical site resources in llms.txt", () => {
     assert.ok(llms.includes(neighborhoodQuery), `Missing local search phrase ${neighborhoodQuery}`);
   }
   assert.match(llms, /به معنی وجود دفتر یا شعبه در این محله‌ها نیستند/);
-  for (const title of [
-    "وکیل خانواده در اهواز و خوزستان بررسی موردی و مستند",
-    "وکیل کیفری در اهواز و خوزستان بررسی موردی و مستند",
-    "وکیل ملکی در اهواز و خوزستان بررسی موردی و مستند",
-    "وکیل قرارداد در اهواز و خوزستان بررسی موردی و مستند",
-    "وکیل چک و مطالبه وجه در اهواز بررسی موردی و مستند",
-    "مشاوره حقوقی در اهواز و خوزستان بررسی موردی و مستند",
-  ]) assert.ok(llms.includes("[" + title + "]"), `Missing service title ${title}`);
-  for (const serviceName of [
-    "حقوق خانواده در اهواز و خوزستان",
-    "دعاوی کیفری در اهواز و خوزستان",
-    "دعاوی ملکی در اهواز و خوزستان",
-    "دعاوی ثبتی و اسناد رسمی در اهواز و خوزستان",
-    "قراردادها و تعهدات",
-    "مطالبات و اجرای احکام",
-    "مشاوره و بررسی اولیه پرونده",
-    "دعاوی کار و تأمین اجتماعی در اهواز و خوزستان",
-    "دعاوی اداری و دیوان عدالت اداری در اهواز و خوزستان",
-    "دعاوی و اختلافات مالیاتی در اهواز و خوزستان",
-    "دعاوی بیمه، تصادف و مطالبه خسارت در اهواز و خوزستان",
-    "دعاوی تجاری و اختلافات شرکت‌ها در اهواز و خوزستان",
-    "دعاوی ارث، ترکه و امور حسبی در اهواز و خوزستان",
-  ]) assert.ok(llms.includes(serviceName), `Missing exact service name ${serviceName}`);
+  for (const [slug, title] of Object.entries(PRACTICE_AREA_SEARCH_TITLES)) {
+    assert.ok(
+      llms.includes(`[${title}](https://vakilahmadmousavi.ir/services/${slug})`),
+      `Missing canonical service title ${title}`,
+    );
+  }
 });
 
 test("uses a Service schema without inventing a public office address", () => {
