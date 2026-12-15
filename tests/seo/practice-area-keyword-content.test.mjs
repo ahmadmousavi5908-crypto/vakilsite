@@ -52,6 +52,10 @@ const requiredPhrasesByArea = {
     "اعسار از پرداخت محکوم‌به",
     "توقیف اموال"
   ],
+  "tax-law": [
+    "مشاوره مالیاتی اهواز",
+    "مشاوره مالیاتی در اهواز"
+  ],
   "legal-consultation": [
     "تنظیم دادخواست حقوقی",
     "تجدیدنظرخواهی",
@@ -107,6 +111,7 @@ test("keeps keyword research separate from people-first service guidance", () =>
     "criminal-law": ["بهترین وکیل کیفری اهواز", "حرفه‌ای‌ترین وکیل کیفری اهواز", "متخصص‌ترین وکیل کیفری اهواز"],
     "contracts-and-obligations": ["بهترین وکیل قرارداد اهواز", "حرفه‌ای‌ترین وکیل قرارداد اهواز", "متخصص‌ترین وکیل قرارداد اهواز"],
     "claims-and-enforcement": ["بهترین وکیل چک اهواز", "حرفه‌ای‌ترین وکیل چک اهواز", "متخصص‌ترین وکیل چک اهواز"],
+    "tax-law": ["بهترین مشاوره مالیاتی در اهواز", "مشاوره مالیاتی اهواز"],
     "legal-consultation": ["بهترین وکیل حقوقی اهواز", "حرفه‌ای‌ترین وکیل حقوقی اهواز", "متخصص‌ترین وکیل حقوقی اهواز"]
   };
 
@@ -132,6 +137,8 @@ test("keeps keyword research separate from people-first service guidance", () =>
   assert.ok(contracts.includes("شرایط فسخ"));
   assert.ok(claims.includes("گواهی عدم پرداخت"));
   assert.ok(consultation.includes("هزینه مشاوره"));
+  const tax = bySlug.get("tax-law");
+  assert.ok(tax.faqs.some((faq) => faq.question.includes("مشاوره مالیاتی در اهواز")));
 
   const template = readFileSync(new URL("../../src/app/services/[slug]/page.js", import.meta.url), "utf8");
   assert.ok(template.includes("پیش از انتخاب وکیل چه معیارهایی را بررسی کنید؟"));
