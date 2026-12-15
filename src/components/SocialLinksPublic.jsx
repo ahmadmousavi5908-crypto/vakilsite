@@ -86,7 +86,7 @@ export default function SocialLinksPublic({ compact = false }) {
   }
 
   return (
-    <div ref={rootRef} className="social-hub" aria-label="راه‌های ارتباط و شبکه‌های اجتماعی">
+    <div className="social-hub" aria-label="راه‌های ارتباط و شبکه‌های اجتماعی">
       <section className="social-hub-group" aria-labelledby="contact-channels-title">
         <div className="social-hub-heading">
           <span className="social-hub-symbol">✆</span>
