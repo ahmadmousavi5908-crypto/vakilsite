@@ -69,6 +69,8 @@ jobs:
         run: node --test tests/seo/article-related-practice-area.test.mjs
       - name: Test practice area search titles
         run: node --test tests/seo/practice-area-search-titles.test.mjs
+      - name: Test attorney profile service navigation
+        run: node --test tests/seo/about-service-links.test.mjs
       - name: Test service-page keyword intent coverage
         run: node --test tests/seo/practice-area-keyword-content.test.mjs
       - name: Test services hub search title
