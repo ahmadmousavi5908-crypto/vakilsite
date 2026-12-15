@@ -235,7 +235,6 @@ test("logs one sanitized RUM record for a valid Iranian mobile beacon", async ()
     assert.equal(logged.cloudflareChallengeScriptCount, 2);
     assert.equal(logged.pageAsnMatches, true);
     assert.doesNotMatch(loggedArgs[1], /private=value|must-not-be-logged|cdn-cgi|challengeScriptUrl/);
-    assert.equal(logged.cloudflareChallengeScriptCount, 1);
     assert.equal(logged.longTaskMaxMs, 659);
   } finally {
     console.info = originalInfo;
