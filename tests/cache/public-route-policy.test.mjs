@@ -87,6 +87,7 @@ test("allows only the public social-links GET endpoint into the edge cache", () 
     true,
   );
   assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { Cookie: "cf_clearance=security-token" } })), true);
+  assert.equal(isCacheablePublicApi(createRequest("/api/social-links", { headers: { Cookie: "__cf_bm=encrypted-bot-score" } })), true);
 });
 
 test("keeps the non-personalized homepage and public contact API cacheable with the site's Supabase session cookie", () => {
@@ -108,6 +109,7 @@ test("allows analytics and Cloudflare clearance cookies but bypasses session and
   const analyticsCookies = "_ga=GA1.1.123; _ga_4W4H01THN5=GS1.1.123; _gid=GA1.1.456; _gcl_au=1.1.789";
   assert.equal(isCacheablePublicPage(createRequest(path, { headers: { Cookie: analyticsCookies } })), true);
   assert.equal(isCacheablePublicPage(createRequest(path, { headers: { Cookie: "cf_clearance=security-token" } })), true);
+  assert.equal(isCacheablePublicPage(createRequest(path, { headers: { Cookie: "__cf_bm=encrypted-bot-score" } })), true);
 
   for (const cookie of [
     "sb-jroflcmiczfwtmiaxmpd-auth-token=private-session",
