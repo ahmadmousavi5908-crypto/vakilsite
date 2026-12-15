@@ -25,6 +25,11 @@ const payload = {
     lcpResourceDurationMs: 1510,
     lcpElementRenderDelayMs: 620,
     lcpTransferBytes: 34500,
+    contactDataRequestMs: 900,
+    contactDataTtfbMs: 800,
+    contactDataDownloadMs: 80,
+    contactDataTransferBytes: 1024,
+    contactDataResponseStatus: 200,
     lcpElement: "IMG",
     lcpResourceType: "image",
     cloudflareChallengeScriptCount: 2,
@@ -48,14 +53,19 @@ const payload = {
   },
 };
 
-test("loads carrier RUM code only for explicit opt-in and never sends cookies", () => {
+test("collects privacy-safe RUM only for recognized Iranian mobile carriers and never sends cookies", () => {
   const component = readFileSync(new URL("../../src/components/GoogleAnalytics.jsx", import.meta.url), "utf8");
   const analytics = readFileSync(new URL("../../src/lib/performance/network-quality-analytics.mjs", import.meta.url), "utf8");
 
   assert.doesNotMatch(component, /^import .*network-quality-analytics/m);
-  assert.ok(component.includes('new URLSearchParams(window.location.search).get("perfdiag") !== "1"'));
+  assert.doesNotMatch(component, /perfdiag/);
+  assert.ok(component.includes("getIranianMobileCarrierName"));
+  assert.ok(component.includes("parseCloudflareNetworkTiming"));
+  assert.ok(component.includes("window.requestIdleCallback(start, { timeout: 2000 })"));
   assert.ok(component.includes('import("../lib/performance/network-quality-analytics.mjs")'));
+  assert.ok(analytics.includes("getIranianMobileCarrierName"));
   assert.ok(analytics.includes('credentials: "omit"'));
+  assert.doesNotMatch(analytics, /perfdiag/);
 });
 
 test("removes only the opt-in diagnostic query from the cache request", () => {
@@ -87,6 +97,11 @@ test("sanitizes browser performance metrics and drops unexpected payload fields"
       lcpResourceDurationMs: 1510,
       lcpElementRenderDelayMs: 620,
       lcpTransferBytes: 34500,
+      contactDataRequestMs: 900,
+      contactDataTtfbMs: 800,
+      contactDataDownloadMs: 80,
+      contactDataTransferBytes: 1024,
+      contactDataResponseStatus: 200,
       lcpElement: "IMG",
       lcpResourceType: "image",
       cloudflareChallengeScriptCount: 2,
