@@ -75,7 +75,7 @@ export function buildIranianMobileNetworkDiagnostic(request, response, { setEdge
     deliveryRateBps: safeMetric(cf.edgeL4?.deliveryRate),
     responseStatus: Number.isInteger(response?.status) ? response.status : null,
     edgeCachePolicy: setEdgeCacheControl ? "public" : "bypass",
-    cloudflareBotCookiePresent: /(?:^|;\\s*)__cf_bm=/.test(request.headers.get("cookie") || ""),
+    cloudflareBotCookiePresent: /(?:^|;\s*)__cf_bm=/.test(request.headers.get("cookie") || ""),
   };
 
   return JSON.stringify(diagnostic);
