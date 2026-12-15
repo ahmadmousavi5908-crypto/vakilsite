@@ -25,7 +25,7 @@ const HERO_IMAGE_SIZES = "(max-width: 480px) min(322px, calc(100vw - 78px)), (ma
 
 const services = [
   { n: "۰۱", slug: "family-law", title: "حقوق خانواده", desc: "طلاق، مهریه، نفقه، حضانت فرزند و دعاوی مرتبط با خانواده.", tag: "خانواده" },
-  { n: "۰۲", slug: "property-law", title: "دعاوی ملکی و ثبتی", desc: "اختلافات مالکیت، الزام به تنظیم سند، تخلیه، سرقفلی و امور ثبتی.", tag: "املاک" },
+  { n: "۰۲", slug: "property-law", title: "دعاوی ملکی", desc: "اختلافات مالکیت، الزام به تنظیم سند، تخلیه، سرقفلی و دعاوی ملکی.", tag: "املاک" },
   { n: "۰۳", slug: "criminal-law", title: "دعاوی کیفری", desc: "بررسی اتهام، دفاع کیفری، شکواییه و پیگیری حقوق اشخاص در پرونده.", tag: "کیفری" },
   { n: "۰۴", slug: "contracts-and-obligations", title: "قراردادها و تعهدات", desc: "تنظیم و بررسی قرارداد، مطالبه وجه، خسارت و اختلافات قراردادی.", tag: "قرارداد" },
   { n: "۰۵", slug: "claims-and-enforcement", title: "مطالبات و اجرای احکام", desc: "مطالبه طلب، چک، سفته، اجرای تعهدات و پیگیری دعاوی حقوقی.", tag: "مطالبات" },
@@ -245,6 +245,7 @@ export default async function Home() {
             </Link>)}
           </div>
           <div className="services-all-link">
+            <Link href="/services/registration-law">دعاوی ثبتی و اسناد رسمی <span aria-hidden="true">←</span></Link>
             <Link href="/services">مشاهده همه ۱۳ حوزه حقوقی و تخصصی <span aria-hidden="true">←</span></Link>
           </div>
         </div>
