@@ -4154,7 +4154,9 @@ div.section-heading > div > h2 > em {
 /* Make the complete practice-area directory discoverable from the homepage. */
 .services-all-link {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
+  gap: 12px 22px;
   margin-top: 24px;
 }
 
