@@ -24,8 +24,10 @@ test("encodes Cloudflare edge and carrier network metadata as a Server-Timing de
 test("omits unavailable or invalid fields without emitting unsafe header characters", () => {
   const value = buildCloudflareNetworkTiming({
     asn: Number.NaN,
-    asOrganization: "\r\nInjected: true",
-    colo: "FRA\r\n",
+    asOrganization: "\r
+Injected: true",
+    colo: "FRA\r
+",
     country: "Iran",
     clientTcpRtt: -1,
     clientQuicRtt: Number.POSITIVE_INFINITY,
@@ -64,7 +66,12 @@ test("logs privacy-safe network diagnostics for MCI and Irancell homepage HTML r
     return request;
   };
 
-  const response = new Response("<html></html>", { status: 200, headers: {\n    "Cache-Control": "public, max-age=0, stale-while-revalidate=300",\n    "Cloudflare-CDN-Cache-Control": "public, max-age=300, stale-while-revalidate=600",\n    Vary: "Accept-Encoding, Cookie",\n    "Set-Cookie": "session=private-value",\n  } });
+  const response = new Response("<html></html>", { status: 200, headers: {
+    "Cache-Control": "public, max-age=0, stale-while-revalidate=300",
+    "Cloudflare-CDN-Cache-Control": "public, max-age=300, stale-while-revalidate=600",
+    Vary: "Accept-Encoding, Cookie",
+    "Set-Cookie": "session=private-value",
+  } });
   const mci = buildIranianMobileNetworkDiagnostic(createRequest(197207), response, { setEdgeCacheControl: true });
   assert.deepEqual(JSON.parse(mci), {
     asn: 197207,
@@ -85,7 +92,12 @@ test("logs privacy-safe network diagnostics for MCI and Irancell homepage HTML r
     edgeCachePolicy: "public",
   });
 
-  const privateResponse = new Response("<html></html>", { status: 200, headers: {\n    "Cache-Control": "private, no-store",\n    "Cloudflare-CDN-Cache-Control": "no-store",\n    Vary: "Cookie",\n  } });\n  const irancell = buildIranianMobileNetworkDiagnostic(createRequest(44244, { protocol: "HTTP/3", tcpRtt: null, quicRtt: 18.6 }), privateResponse);
+  const privateResponse = new Response("<html></html>", { status: 200, headers: {
+    "Cache-Control": "private, no-store",
+    "Cloudflare-CDN-Cache-Control": "no-store",
+    Vary: "Cookie",
+  } });
+  const irancell = buildIranianMobileNetworkDiagnostic(createRequest(44244, { protocol: "HTTP/3", tcpRtt: null, quicRtt: 18.6 }), privateResponse);
   assert.deepEqual(JSON.parse(irancell), {
     asn: 44244,
     carrier: "IRANCELL",
