@@ -71,6 +71,45 @@ function withCloudflareNetworkTiming(response, request, { setEdgeCacheControl = 
   });
 }
 
+
+function getResponseSetCookieNames(headers) {
+  const values = typeof headers.getSetCookie === "function"
+    ? headers.getSetCookie()
+    : [headers.get("Set-Cookie") || ""];
+  return values
+    .flatMap((value) => value.split(/,(?=\\s*[^;,=\\s]+=[^;,]*)/))
+    .map((value) => value.trim().split("=", 1)[0])
+    .filter(Boolean)
+    .slice(0, 8);
+}
+
+function logIranianMobileHomepageResponse(response, request, mobileCarrier, startedAt) {
+  if (
+    !mobileCarrier ||
+    request.method !== "GET" ||
+    new URL(request.url).pathname !== "/" ||
+    !request.headers.get("Accept")?.includes("text/html")
+  ) {
+    return;
+  }
+
+  const headers = response.headers;
+  const setCookieNames = getResponseSetCookieNames(headers);
+  console.info("[IR_MOBILE_HTML_RESPONSE]", JSON.stringify({
+    carrier: mobileCarrier,
+    asn: Number(request.cf?.asn),
+    colo: request.cf?.colo,
+    status: response.status,
+    responseDurationMs: Math.max(0, Date.now() - startedAt),
+    responseHasSetCookie: setCookieNames.length > 0,
+    responseSetCookieNames: setCookieNames,
+    responseCacheStatus: headers.get("CF-Cache-Status"),
+    responseAge: headers.get("Age"),
+    responseCacheControl: headers.get("Cache-Control"),
+    responseCdnCacheControl: headers.get("Cloudflare-CDN-Cache-Control"),
+  }));
+}
+
 function rejectUnknownHost() {
   return new Response("Misdirected Request", {
     status: 421,
@@ -243,18 +282,22 @@ export default {
       // Keep explicitly public HTML fresh at the edge for five minutes, then refresh
       // stale content in the background. Browser caching remains controlled by
       // the route response headers, and private/RSC requests bypass this branch.
+      const responseStartedAt = Date.now();
       const response = await app.fetch(cacheRequest, {
         cf: {
           cacheControl: "public, max-age=300, stale-while-revalidate=600",
         },
       });
+      logIranianMobileHomepageResponse(response, request, mobileCarrier, responseStartedAt);
       return withCloudflareNetworkTiming(response, request, { setEdgeCacheControl: true });
     }
 
     // Everything else bypasses the inner entrypoint cache by default.
     // Allowlisted public HTML still receives per-request network diagnostics,
     // even when a session cookie or Authorization header correctly bypasses cache.
+    const responseStartedAt = Date.now();
     const response = await app.fetch(request, { cache: "no-store" });
+    logIranianMobileHomepageResponse(response, request, mobileCarrier, responseStartedAt);
     return isPublicHtmlPage(request)
       ? withCloudflareNetworkTiming(response, request)
       : response;
