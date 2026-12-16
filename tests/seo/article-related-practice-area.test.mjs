@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { articles } from "../../src/data/articles.js";
 import {
@@ -72,4 +73,14 @@ test("publishes the new property guide with its target keyword and legal sources
   assert.ok(guide.sections.some((section) => section.body.includes("ماده ۱۵۸ قانون آیین دادرسی مدنی")));
   assert.ok(guide.sections.some((section) => section.body.includes("قانون روابط موجر و مستأجر")));
   assert.ok(guide.sources.every((source) => source.url.startsWith("https://")));
+});
+
+
+test("offers a tracked private callback-intake path from every article", () => {
+  const articlePage = readFileSync(new URL("../../src/app/articles/[slug]/page.js", import.meta.url), "utf8");
+  assert.match(articlePage, /href="\/legal-navigator#request-follow-up"/);
+  assert.match(articlePage, /شرح پرونده و مدارک در این فرم دریافت نمی‌شود/);
+  const analytics = readFileSync(new URL("../../src/components/GoogleAnalytics.jsx", import.meta.url), "utf8");
+  assert.match(analytics, /target\.pathname === "\/legal-navigator"/);
+  assert.match(analytics, /target\.hash === "#request-follow-up"/);
 });
