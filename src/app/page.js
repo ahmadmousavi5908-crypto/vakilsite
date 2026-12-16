@@ -30,6 +30,9 @@ const services = [
   { n: "۰۴", slug: "contracts-and-obligations", title: "قراردادها و تعهدات", desc: "تنظیم و بررسی قرارداد، مطالبه وجه، خسارت و اختلافات قراردادی.", tag: "قرارداد" },
   { n: "۰۵", slug: "claims-and-enforcement", title: "مطالبات و اجرای احکام", desc: "مطالبه طلب، چک، سفته، اجرای تعهدات و پیگیری دعاوی حقوقی.", tag: "مطالبات" },
   { n: "۰۶", slug: "legal-consultation", title: "مشاوره و بررسی پرونده", desc: "بررسی اولیه موضوع، مدارک و مسیرهای قانونی پیش از اقدام.", tag: "مشاوره" },
+  { n: "۰۷", slug: "registration-law", title: "دعاوی ثبتی و اسناد رسمی", desc: "بررسی ابطال و اصلاح سند رسمی، تعارض اسناد و اعتراض به عملیات ثبتی.", tag: "ثبتی" },
+  { n: "۰۸", slug: "tax-law", title: "دعاوی مالیاتی", desc: "بررسی برگ تشخیص، اعتراض مالیاتی و اختلافات مالیات شرکت‌ها و ارزش افزوده.", tag: "مالیات" },
+  { n: "۰۹", slug: "inheritance-estate", title: "ارث و تقسیم ترکه", desc: "انحصار وراثت، تقسیم ترکه، سهم‌الارث و اختلافات مرتبط با وصیت‌نامه.", tag: "ارث" },
 ];
 
 const requestServices = practiceAreas.map((area, index) => ({
@@ -240,12 +243,11 @@ export default async function Home() {
           <div className="service-grid">
             {services.map((s) => <Link className="service-card" href={"/services/" + s.slug} key={s.n} >
               <div className="service-card-top"><span>{s.n}</span><span className="service-arrow">↙</span></div>
-              <div className="service-symbol" aria-hidden="true"><LegalIcon name={s.tag === "خانواده" ? "home" : s.tag === "املاک" ? "building" : s.tag === "کیفری" ? "scales" : s.tag === "قرارداد" ? "document" : s.tag === "مطالبات" ? "briefcase" : "sparkles"} size={22} /></div>
+              <div className="service-symbol" aria-hidden="true"><LegalIcon name={s.tag === "خانواده" || s.tag === "ارث" ? "home" : s.tag === "املاک" ? "building" : s.tag === "کیفری" ? "scales" : s.tag === "قرارداد" || s.tag === "ثبتی" ? "document" : s.tag === "مطالبات" || s.tag === "مالیات" ? "briefcase" : "sparkles"} size={22} /></div>
               <h3>{s.title}</h3><p>{s.desc}</p><span className="card-more">مشاهده جزئیات این حوزه <b>←</b></span>
             </Link>)}
           </div>
           <div className="services-all-link">
-            <Link href="/services/registration-law">دعاوی ثبتی و اسناد رسمی <span aria-hidden="true">←</span></Link>
             <Link href="/services">مشاهده همه ۱۳ حوزه حقوقی و تخصصی <span aria-hidden="true">←</span></Link>
           </div>
         </div>

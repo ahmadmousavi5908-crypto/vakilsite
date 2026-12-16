@@ -15,7 +15,14 @@ test("attorney profile links directly to every canonical legal service page", ()
   assert.equal((practiceAreas.match(/["']?slug["']?:\s*"/g) || []).length, 13);
 });
 
-test("homepage separates property and registration intent and links directly to the registration service", () => {
+test("homepage features property, registration, tax, and inheritance service cards", () => {
   assert.match(homePage, /title: "دعاوی ملکی"/);
-  assert.match(homePage, /href="\/services\/registration-law">دعاوی ثبتی و اسناد رسمی/);
+  assert.match(homePage, /slug: "registration-law"/);
+  assert.match(homePage, /slug: "tax-law"/);
+  assert.match(homePage, /slug: "inheritance-estate"/);
+  assert.match(homePage, /href=\{"\/services\/" \+ s\.slug\}/);
+  assert.match(homePage, /مشاهده همه ۱۳ حوزه حقوقی و تخصصی/);
+  assert.doesNotMatch(homePage, /href="\/services\/registration-law">/);
+  const serviceCards = homePage.match(/const services = \[([\s\S]*?)\];/)?.[1] || "";
+  assert.equal((serviceCards.match(/slug: "/g) || []).length, 9);
 });
