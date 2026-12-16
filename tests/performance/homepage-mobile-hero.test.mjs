@@ -31,8 +31,10 @@ test("starts the homepage service finder before it reaches the mobile viewport",
 
 
 
-test("preloads the request form and footer contact module before users reach the lower page", () => {
-  assert.match(deferredWidgets, /loadComponent=\{loadRequestForm\}[\s\S]*?rootMargin="3600px 0px"[\s\S]*?preloadOnIdle/);
+test("server-renders the homepage request form and defers only the lower-priority footer module", () => {
+  assert.match(deferredWidgets, /dynamic\(\(\) => import\("\.\/RequestForm"\)\)/);
+  assert.match(deferredWidgets, /<DynamicRequestForm services=\{services\} \/>/);
+  assert.doesNotMatch(deferredWidgets, /loadRequestForm|rootMargin="3600px 0px"/);
   assert.match(deferredWidgets, /loadComponent=\{loadSocialLinks\}[\s\S]*?rootMargin="3200px 0px"[\s\S]*?preloadOnIdle/);
   assert.match(deferredWidgets, /requestIdleCallback\(preload, \{ timeout: 900 \}\)/);
   assert.match(deferredWidgets, /loadPromiseRef\.current/);
