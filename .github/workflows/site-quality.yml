@@ -110,7 +110,7 @@ jobs:
           tests/mavis/legal-evidence.test.mjs
           tests/mavis/legal-research-dossier.test.mjs
       - name: Test isolate-local cache behavior
-        run: node --test tests/cache/in-memory-cache.test.mjs tests/cache/stale-while-revalidate.test.mjs tests/cache/public-route-policy.test.mjs tests/cache/optimized-image-headers.test.mjs
+        run: node --test tests/cache/in-memory-cache.test.mjs tests/cache/stale-while-revalidate.test.mjs tests/cache/public-route-policy.test.mjs tests/cache/optimized-image-headers.test.mjs tests/cache/public-tracking-params.test.mjs
       - name: Test Cloudflare network timing metadata
         run: node --test tests/performance/cloudflare-network-timing.test.mjs
       - name: Test public HTML edge cache policy

@@ -247,7 +247,7 @@ test("routes only the public contact API through its response-controlled edge ca
 
 test("normalizes opt-in performance diagnostics to the normal homepage cache key", () => {
   const worker = readFileSync(new URL("../../custom-worker.js", import.meta.url), "utf8");
-  assert.ok(worker.includes("const cacheRequest = stripPerformanceDiagnosticParam(request)"));
+  assert.ok(worker.includes("const cacheRequest = stripPublicTrackingParamsForCache(stripPerformanceDiagnosticParam(request))"));
   assert.ok(worker.includes("const publicPageCacheDecision = getPublicPageCacheDecision(cacheRequest)"));
   assert.ok(worker.includes("if (publicPageCacheDecision.cacheable)"));
   assert.ok(worker.includes('headers.set("X-Robots-Tag", "noindex, nofollow")'));
@@ -316,7 +316,7 @@ test("keeps all public cache smoke invocations inside the deployment run block",
   assert.notEqual(start, -1, "cache smoke section must exist");
   assert.notEqual(end, -1, "www smoke checks must follow the public route checks");
   const calls = workflow.slice(start, end).split("\n").filter((line) => line.includes("verify_edge_hit "));
-  assert.equal(calls.length, 29);
+  assert.equal(calls.length, 30);
   for (const line of calls) {
     assert.match(line, /^ {10}verify_edge_hit /);
   }
