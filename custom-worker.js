@@ -5,6 +5,7 @@ import { stripNextRouterVaryHeaders } from "./src/lib/cache/public-html-vary.mjs
 import { withPublicImageCacheHeaders } from "./src/lib/cache/optimized-image-headers.mjs";
 import { buildCloudflareNetworkTiming, buildIranianMobileNetworkDiagnostic, getIranianMobileCarrierName } from "./src/lib/performance/cloudflare-network-timing.mjs";
 import { handleIranianMobileRumRequest, stripPerformanceDiagnosticParam } from "./src/lib/performance/network-rum.mjs";
+import { stripPublicTrackingParamsForCache } from "./src/lib/cache/public-tracking-params.mjs";
 
 const CANONICAL_HOST = "vakilahmadmousavi.ir";
 const WWW_HOST = "www.vakilahmadmousavi.ir";
@@ -149,7 +150,7 @@ export default {
       return handleIranianMobileRumRequest(request);
     }
 
-    const cacheRequest = stripPerformanceDiagnosticParam(request);
+    const cacheRequest = stripPublicTrackingParamsForCache(stripPerformanceDiagnosticParam(request));
     const app = ctx.exports.OpenNextApp({ props: { host: hostname } });
     const mobileCarrier = getIranianMobileCarrierName(request.cf?.asn);
     const isIranianMobileRequest = Boolean(mobileCarrier);
