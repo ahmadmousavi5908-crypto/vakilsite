@@ -77,7 +77,7 @@ function getResponseSetCookieNames(headers) {
     ? headers.getSetCookie()
     : [headers.get("Set-Cookie") || ""];
   return values
-    .flatMap((value) => value.split(/,(?=\\s*[^;,=\\s]+=[^;,]*)/))
+    .flatMap((value) => value.split(/,(?=\s*[^;,=\s]+=[^;,]*)/))
     .map((value) => value.trim().split("=", 1)[0])
     .filter(Boolean)
     .slice(0, 8);
