@@ -49,7 +49,7 @@ export default function AttorneyProfileDockController({ children }) {
     };
 
     root.addEventListener("toggle", handleToggle);
-    document.addEventListener("pointerdown", closeOnOutside);
+    document.addEventListener("pointerdown", closeOnOutside, true);
     document.addEventListener("keydown", closeOnEscape);
     document.addEventListener("click", closeAfterNavigation);
     window.addEventListener("vakilsite:dock-open", closeOnOtherDock);
@@ -57,7 +57,7 @@ export default function AttorneyProfileDockController({ children }) {
 
     return () => {
       root.removeEventListener("toggle", handleToggle);
-      document.removeEventListener("pointerdown", closeOnOutside);
+      document.removeEventListener("pointerdown", closeOnOutside, true);
       document.removeEventListener("keydown", closeOnEscape);
       document.removeEventListener("click", closeAfterNavigation);
       window.removeEventListener("vakilsite:dock-open", closeOnOtherDock);
