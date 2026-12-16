@@ -112,7 +112,7 @@ export default {
     const cacheRequest = stripPerformanceDiagnosticParam(request);
     const app = ctx.exports.OpenNextApp({ props: { host: hostname } });
     const mobileCarrier = getIranianMobileCarrierName(request.cf?.asn);
-    const isIranianMobileRequest = mobileCarrier && request.cf?.country === "IR";
+    const isIranianMobileRequest = Boolean(mobileCarrier);
     const isRscRequest =
       request.headers.get("RSC") === "1" ||
       request.headers.has("Next-Router-Prefetch") ||
@@ -202,7 +202,6 @@ export default {
     const publicPageCacheDecision = getPublicPageCacheDecision(cacheRequest);
     if (
       mobileCarrier &&
-      request.cf?.country === "IR" &&
       request.method === "GET" &&
       new URL(request.url).pathname === "/" &&
       request.headers.get("Accept")?.includes("text/html")
