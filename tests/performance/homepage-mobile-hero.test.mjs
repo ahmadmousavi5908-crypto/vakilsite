@@ -8,6 +8,7 @@ const layout = readFileSync(new URL("../../src/app/layout.js", import.meta.url),
 const packageJson = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8"));
 const deployWorkflow = readFileSync(new URL("../../.github/workflows/deploy-cloudflare.yml", import.meta.url), "utf8");
 const homepage = readFileSync(new URL("../../src/app/page.js", import.meta.url), "utf8");
+const conversionWidgets = readFileSync(new URL("../../src/components/HomepageConversionWidgets.jsx", import.meta.url), "utf8");
 
 test("keeps the mobile homepage hero compact without changing desktop layout", () => {
   const marker = "Compact only the mobile homepage hero";
@@ -33,10 +34,10 @@ test("starts the homepage service finder before it reaches the mobile viewport",
 
 
 test("keeps the consultation form and footer contacts in the initial homepage render", () => {
-  assert.match(homepage, /import RequestForm from "\.\.\/components\/RequestForm"/);
-  assert.match(homepage, /import SocialLinksPublic from "\.\.\/components\/SocialLinksPublic"/);
-  assert.match(homepage, /<RequestForm services=\{requestServices\} \/>/);
-  assert.match(homepage, /<SocialLinksPublic compact \/>/);
+  assert.match(homepage, /HomepageRequestForm, HomepageFooterContacts/);
+  assert.match(homepage, /<HomepageRequestForm services=\{requestServices\} \/>/);
+  assert.match(homepage, /<HomepageFooterContacts \/>/);
+  assert.match(conversionWidgets, /dynamic\(\(\) => import\("\.\/RequestForm"\)/);\n  assert.match(conversionWidgets, /dynamic\(\(\) => import\("\.\/SocialLinksPublic"\)/);\n  assert.doesNotMatch(conversionWidgets, /ssr:\s*false/);
   assert.doesNotMatch(homepage, /DeferredRequestForm|DeferredSocialLinks/);
   assert.match(deferredWidgets, /loadComponent=\{loadServiceFinder\}[\s\S]*?rootMargin="1200px 0px"/);
 });
