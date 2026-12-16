@@ -142,13 +142,13 @@ export default function SocialContactDock({ initialOpen = false } = {}) {
       );
     };
 
-    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("pointerdown", onPointer, true);
     document.addEventListener("keydown", onKey);
     document.addEventListener("click", onCityClick);
     window.addEventListener("vakilsite:dock-open", onOtherDock);
 
     return () => {
-      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("pointerdown", onPointer, true);
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("click", onCityClick);
       window.removeEventListener("vakilsite:dock-open", onOtherDock);
