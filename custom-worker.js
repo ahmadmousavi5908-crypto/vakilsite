@@ -1,9 +1,9 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
 import { default as handler } from "./.open-next/worker.js";
-import { isCacheableMavisAsset, isCacheablePublicApi, isCacheablePublicImage, isCacheablePublicPage, isPublicHtmlPage } from "./src/lib/cache/public-route-policy.mjs";
+import { getPublicPageCacheDecision, isCacheableMavisAsset, isCacheablePublicApi, isCacheablePublicImage, isPublicHtmlPage } from "./src/lib/cache/public-route-policy.mjs";
 import { stripNextRouterVaryHeaders } from "./src/lib/cache/public-html-vary.mjs";
 import { withPublicImageCacheHeaders } from "./src/lib/cache/optimized-image-headers.mjs";
-import { buildCloudflareNetworkTiming, buildIranianMobileNetworkDiagnostic } from "./src/lib/performance/cloudflare-network-timing.mjs";
+import { buildCloudflareNetworkTiming, buildIranianMobileNetworkDiagnostic, getIranianMobileCarrierName } from "./src/lib/performance/cloudflare-network-timing.mjs";
 import { handleIranianMobileRumRequest, stripPerformanceDiagnosticParam } from "./src/lib/performance/network-rum.mjs";
 
 const CANONICAL_HOST = "vakilahmadmousavi.ir";
@@ -155,8 +155,35 @@ export default {
       return app.fetch(request);
     }
 
-    if (isCacheablePublicPage(cacheRequest)) {
-      // Keep explicitly public HTML fresh at the edge for ten minutes, then refresh
+    const publicPageCacheDecision = getPublicPageCacheDecision(cacheRequest);
+    const mobileCarrier = getIranianMobileCarrierName(request.cf?.asn);
+    if (
+      mobileCarrier &&
+      request.cf?.country === "IR" &&
+      request.method === "GET" &&
+      new URL(request.url).pathname === "/" &&
+      request.headers.get("Accept")?.includes("text/html")
+    ) {
+      console.info("[IR_MOBILE_CACHE_DECISION]", JSON.stringify({
+        carrier: mobileCarrier,
+        asn: Number(request.cf.asn),
+        colo: request.cf.colo,
+        cacheable: publicPageCacheDecision.cacheable,
+        reason: publicPageCacheDecision.reason,
+        cookieCount: publicPageCacheDecision.cookieCount,
+        unknownCookieCount: publicPageCacheDecision.unknownCookieCount,
+        hasCloudflareBotCookie: publicPageCacheDecision.hasCloudflareBotCookie,
+        hasCloudflareChallengeCookie: publicPageCacheDecision.hasCloudflareChallengeCookie,
+        hasCloudflareClearanceCookie: publicPageCacheDecision.hasCloudflareClearanceCookie,
+        hasSupabaseSessionCookie: publicPageCacheDecision.hasSupabaseSessionCookie,
+        hasAuthorization: request.headers.has("Authorization"),
+        hasRscHeader: request.headers.get("RSC") === "1",
+        hasPrefetchHeader: request.headers.has("Next-Router-Prefetch") || request.headers.has("Next-Router-Segment-Prefetch"),
+      }));
+    }
+
+    if (publicPageCacheDecision.cacheable) {
+      // Keep explicitly public HTML fresh at the edge for five minutes, then refresh
       // stale content in the background. Browser caching remains controlled by
       // the route response headers, and private/RSC requests bypass this branch.
       const response = await app.fetch(cacheRequest, {
