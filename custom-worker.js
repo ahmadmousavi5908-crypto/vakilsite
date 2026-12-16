@@ -185,10 +185,10 @@ export default {
         colo: request.cf.colo,
         status: response.status,
         responseHasSetCookie: responseHeaders.has("Set-Cookie"),
-        responseVaryCookie: /(?:^|,)\\s*cookie\\s*(?:,|$)/i.test(vary),
-        responseCacheControlPublic: /\\bpublic\\b/i.test(responseHeaders.get("Cache-Control") || ""),
-        responseCacheControlNoStore: /\\bno-store\\b/i.test(responseHeaders.get("Cache-Control") || ""),
-        responseCdnCacheControlPublic: /\\bpublic\\b/i.test(responseHeaders.get("Cloudflare-CDN-Cache-Control") || ""),
+        responseVaryCookie: /(?:^|,)\s*cookie\s*(?:,|$)/i.test(vary),
+        responseCacheControlPublic: /\bpublic\b/i.test(responseHeaders.get("Cache-Control") || ""),
+        responseCacheControlNoStore: /\bno-store\b/i.test(responseHeaders.get("Cache-Control") || ""),
+        responseCdnCacheControlPublic: /\bpublic\b/i.test(responseHeaders.get("Cloudflare-CDN-Cache-Control") || ""),
       }));
       return response;
     }
