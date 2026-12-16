@@ -125,6 +125,20 @@ jobs:
         env:
           VAKILSITE_PRIVATE_SOURCE_MAPS: "true"
         run: npm run build
+      - name: Verify generated local Vazirmatn font asset
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const path = "public/fonts/Vazirmatn-variable.woff2";
+          if (!fs.existsSync(path)) {
+            throw new Error("The local Vazirmatn font was not generated during the build.");
+          }
+          const font = fs.readFileSync(path);
+          if (font.subarray(0, 4).toString("ascii") !== "wOF2") {
+            throw new Error("The generated local font is not a valid WOFF2 asset.");
+          }
+          console.log("Generated Vazirmatn WOFF2 verified:", font.length, "bytes.");
+          NODE
       - name: Collect private client source maps for bundle attribution
         shell: bash
         run: |
