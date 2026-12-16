@@ -246,7 +246,7 @@ test("keeps noncritical widgets split while preloading conversion sections befor
   assert.match(deferredWidgets, /Promise\.resolve\(\)\.then\(loadComponent\)/u);
   assert.match(deferredWidgets, /IntersectionObserver/u);
   assert.match(deferredWidgets, /preloadOnIdle/u);
-  assert.match(deferredWidgets, /requestIdleCallback\(preload, \{ timeout: 3000 \}\)/u);
+  assert.match(deferredWidgets, /requestIdleCallback\(preload, \{ timeout: 900 \}\)/u);
   assert.match(deferredWidgets, /rootMargin="1200px 0px"/u);
   assert.match(deferredWidgets, /rootMargin="3200px 0px"/u);
   assert.match(deferredWidgets, /rootMargin="3600px 0px"/u);
