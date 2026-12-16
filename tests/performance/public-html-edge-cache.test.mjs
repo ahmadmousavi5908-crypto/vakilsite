@@ -4,6 +4,14 @@ import { readFileSync } from "node:fs";
 import { stripNextRouterVaryHeaders } from "../../src/lib/cache/public-html-vary.mjs";
 
 const worker = readFileSync(new URL("../../custom-worker.js", import.meta.url), "utf8");
+const wrangler = JSON.parse(readFileSync(new URL("../../wrangler.jsonc", import.meta.url), "utf8"));
+
+test("shares warmed cache across Worker versions without caching the gateway", () => {
+  assert.equal(wrangler.cache?.enabled, true);
+  assert.equal(wrangler.cache?.cross_version_cache, true);
+  assert.equal(wrangler.exports?.default?.cache?.enabled, false);
+  assert.equal(wrangler.exports?.OpenNextApp?.cache?.enabled, true);
+});
 
 test("sets a bounded Cloudflare edge TTL only on allowlisted public HTML responses", () => {
   const pageBranch = worker.indexOf("if (isCacheablePublicPage(cacheRequest))");
@@ -15,12 +23,12 @@ test("sets a bounded Cloudflare edge TTL only on allowlisted public HTML respons
   assert.match(publicPageFlow, /return withCloudflareNetworkTiming\(response, request, \{ setEdgeCacheControl: true \}\)/);
   assert.match(
     worker,
-    /headers\.set\("Cloudflare-CDN-Cache-Control", "public, max-age=600, stale-while-revalidate=86400"\)/,
+    /headers\.set\("Cloudflare-CDN-Cache-Control", "public, max-age=300, stale-while-revalidate=600"\)/,
   );
   assert.match(worker, /headers\.set\("Cloudflare-CDN-Cache-Control", "no-store"\)/);
   assert.match(worker, /headers\.set\("Cache-Control", "private, no-store"\)/);
-  assert.match(worker, /cacheControl: "public, max-age=600, stale-while-revalidate=86400"/);
-  assert.doesNotMatch(worker, /stale-while-revalidate=600/);
+  assert.match(worker, /cacheControl: "public, max-age=300, stale-while-revalidate=600"/);
+  assert.doesNotMatch(worker, /stale-while-revalidate=86400/);
 });
 
 test("keeps viewer-specific network diagnostics separate from shared cache metadata", () => {
