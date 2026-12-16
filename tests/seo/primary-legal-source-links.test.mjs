@@ -16,4 +16,6 @@ test("declares primary legal and professional verification sources for AI crawle
   assert.match(llms, /https:\/\/dotic\.ir\//);
   assert.match(llms, /https:\/\/eadl\.ir\//);
   assert.match(llms, /https:\/\/hub\.23055\.ir\/search-lawyer/);
+  assert.match(llms, /https:\/\/www\.instagram\.com\/vakilahmadmousavi\//);
+  assert.match(llms, /https:\/\/ble\.ir\/vakilahmadmousavi/);
 });
