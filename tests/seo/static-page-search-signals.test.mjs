@@ -232,7 +232,7 @@ test("keeps the homepage render independent from the full MAVIS article-catalog 
 });
 
 
-test("keeps noncritical widgets split while preloading conversion sections before mobile scroll", () => {
+test("keeps low-priority widgets deferred while server-rendering the homepage request form", () => {
   const homepage = readFileSync(new URL("../../src/app/page.js", import.meta.url), "utf8");
   const deferredWidgets = readFileSync(new URL("../../src/components/DeferredHomepageWidgets.jsx", import.meta.url), "utf8");
 
@@ -241,15 +241,16 @@ test("keeps noncritical widgets split while preloading conversion sections befor
   assert.doesNotMatch(homepage, /import ServiceFinder|import RequestForm/u);
   assert.match(deferredWidgets, /"use client"/u);
   assert.match(deferredWidgets, /const loadServiceFinder = \(\) => import\("\.\/ServiceFinder"\)/u);
-  assert.match(deferredWidgets, /const loadRequestForm = \(\) => import\("\.\/RequestForm"\)/u);
-  assert.doesNotMatch(deferredWidgets, /next\/dynamic|dynamic\(/u);
+  assert.match(deferredWidgets, /import dynamic from "next\/dynamic"/u);
+  assert.match(deferredWidgets, /const DynamicRequestForm = dynamic\(\(\) => import\("\.\/RequestForm"\)\)/u);
+  assert.match(deferredWidgets, /return <DynamicRequestForm services=\{services\} \/>/u);
+  assert.doesNotMatch(deferredWidgets, /const loadRequestForm|rootMargin="3600px 0px"|ssr:\s*false/u);
   assert.match(deferredWidgets, /Promise\.resolve\(\)\.then\(loadComponent\)/u);
   assert.match(deferredWidgets, /IntersectionObserver/u);
   assert.match(deferredWidgets, /preloadOnIdle/u);
   assert.match(deferredWidgets, /requestIdleCallback\(preload, \{ timeout: 900 \}\)/u);
   assert.match(deferredWidgets, /rootMargin="1200px 0px"/u);
   assert.match(deferredWidgets, /rootMargin="3200px 0px"/u);
-  assert.match(deferredWidgets, /rootMargin="3600px 0px"/u);
 });
 
 

@@ -95,9 +95,11 @@ test("does not cache a no-store contact response", async () => {
   await load();
   assert.equal(calls, 2);
 });
-test("footer contacts and the request form preload before entering the viewport without nested observers", () => {
+test("server-renders the homepage request form while keeping footer contacts deferred", () => {
+  assert.match(deferredWidgets, /dynamic\(\(\) => import\("\.\/RequestForm"\)\)/);
+  assert.match(deferredWidgets, /<DynamicRequestForm services=\{services\} \/>/);
+  assert.doesNotMatch(deferredWidgets, /loadRequestForm|rootMargin="3600px 0px"/);
   assert.match(deferredWidgets, /loadComponent=\{loadSocialLinks\}[\s\S]*?rootMargin="3200px 0px"[\s\S]*?preloadOnIdle/);
-  assert.match(deferredWidgets, /loadComponent=\{loadRequestForm\}[\s\S]*?rootMargin="3600px 0px"[\s\S]*?preloadOnIdle/);
   assert.match(deferredWidgets, /window\.requestIdleCallback\(preload, \{ timeout: 900 \}\)/);
   assert.doesNotMatch(socialLinks, /new IntersectionObserver/);
   assert.doesNotMatch(socialLinks, /rootRef/);
