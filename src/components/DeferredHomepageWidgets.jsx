@@ -6,7 +6,7 @@ const loadServiceFinder = () => import("./ServiceFinder");
 const loadRequestForm = () => import("./RequestForm");
 const loadSocialLinks = () => import("./SocialLinksPublic");
 
-function DeferredWidget({ loadComponent, componentProps = {}, rootMargin, minHeight }) {
+function DeferredWidget({ loadComponent, componentProps = {}, rootMargin, minHeight, preloadOnIdle = false }) {
   const containerRef = useRef(null);
   const loadPromiseRef = useRef(null);
   const [Component, setComponent] = useState(null);
@@ -14,15 +14,27 @@ function DeferredWidget({ loadComponent, componentProps = {}, rootMargin, minHei
 
   useEffect(() => {
     let active = true;
+    let observer = null;
+    let idleCallbackId = null;
+    let idleTimeoutId = null;
     const container = containerRef.current;
     if (!container) return () => { active = false; };
 
-    const load = () => {
+    const getLoadPromise = () => {
       if (!loadPromiseRef.current) {
-        loadPromiseRef.current = loadComponent();
+        loadPromiseRef.current = Promise.resolve().then(loadComponent);
       }
+      return loadPromiseRef.current;
+    };
 
-      loadPromiseRef.current
+    const preload = () => {
+      getLoadPromise().catch(() => {
+        if (active) loadPromiseRef.current = null;
+      });
+    };
+
+    const load = () => {
+      getLoadPromise()
         .then((module) => {
           if (typeof module?.default !== "function") {
             throw new Error("Deferred component module has no default export.");
@@ -34,24 +46,35 @@ function DeferredWidget({ loadComponent, componentProps = {}, rootMargin, minHei
         });
     };
 
-    if (typeof IntersectionObserver === "undefined") {
-      load();
-      return () => { active = false; };
+    if (preloadOnIdle) {
+      if (typeof window.requestIdleCallback === "function") {
+        idleCallbackId = window.requestIdleCallback(preload, { timeout: 1500 });
+      } else {
+        idleTimeoutId = window.setTimeout(preload, 700);
+      }
     }
 
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        observer.disconnect();
-        load();
-      }
-    }, { rootMargin });
+    if (typeof IntersectionObserver === "undefined") {
+      load();
+    } else {
+      observer = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          load();
+        }
+      }, { rootMargin });
+      observer.observe(container);
+    }
 
-    observer.observe(container);
     return () => {
       active = false;
-      observer.disconnect();
+      observer?.disconnect();
+      if (idleCallbackId !== null && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleCallbackId);
+      }
+      if (idleTimeoutId !== null) window.clearTimeout(idleTimeoutId);
     };
-  }, [loadComponent, rootMargin]);
+  }, [loadComponent, preloadOnIdle, rootMargin]);
 
   return (
     <div
@@ -77,7 +100,7 @@ export function DeferredServiceFinder() {
   return (
     <DeferredWidget
       loadComponent={loadServiceFinder}
-      rootMargin="0px"
+      rootMargin="1200px 0px"
       minHeight="520px"
     />
   );
@@ -88,7 +111,8 @@ export function DeferredSocialLinks({ compact = false }) {
     <DeferredWidget
       loadComponent={loadSocialLinks}
       componentProps={{ compact }}
-      rootMargin="1000px 0px"
+      rootMargin="2000px 0px"
+      preloadOnIdle
       minHeight="136px"
     />
   );
@@ -99,7 +123,8 @@ export function DeferredRequestForm({ services }) {
     <DeferredWidget
       loadComponent={loadRequestForm}
       componentProps={{ services }}
-      rootMargin="1000px 0px"
+      rootMargin="2400px 0px"
+      preloadOnIdle
       minHeight="540px"
     />
   );
