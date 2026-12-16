@@ -48,9 +48,9 @@ function DeferredWidget({ loadComponent, componentProps = {}, rootMargin, minHei
 
     if (preloadOnIdle) {
       if (typeof window.requestIdleCallback === "function") {
-        idleCallbackId = window.requestIdleCallback(preload, { timeout: 3000 });
+        idleCallbackId = window.requestIdleCallback(preload, { timeout: 900 });
       } else {
-        idleTimeoutId = window.setTimeout(preload, 2000);
+        idleTimeoutId = window.setTimeout(preload, 900);
       }
     }
 
@@ -111,7 +111,7 @@ export function DeferredSocialLinks({ compact = false }) {
     <DeferredWidget
       loadComponent={loadSocialLinks}
       componentProps={{ compact }}
-      rootMargin="2000px 0px"
+      rootMargin="3200px 0px"
       preloadOnIdle
       minHeight="136px"
     />
@@ -123,7 +123,7 @@ export function DeferredRequestForm({ services }) {
     <DeferredWidget
       loadComponent={loadRequestForm}
       componentProps={{ services }}
-      rootMargin="2400px 0px"
+      rootMargin="3600px 0px"
       preloadOnIdle
       minHeight="540px"
     />
