@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { getPublicPageCacheDecision, isCacheableMavisAsset, isCacheablePublicApi, isCacheablePublicImage, isCacheablePublicPage, isPublicHtmlPage } from "../../src/lib/cache/public-route-policy.mjs";
+import { getPublicApiCacheDecision, getPublicPageCacheDecision, isCacheableMavisAsset, isCacheablePublicApi, isCacheablePublicImage, isCacheablePublicPage, isPublicHtmlPage } from "../../src/lib/cache/public-route-policy.mjs";
 
 const publicPaths = [
   "/",
@@ -65,6 +65,31 @@ test("explains public HTML cache bypasses using cookie names only, never cookie 
   }));
   assert.equal(sessionDecision.cacheable, true);
   assert.equal(sessionDecision.hasSupabaseSessionCookie, true);
+});
+
+
+test("explains public contact API cache bypasses without exposing cookie values", () => {
+  const decision = getPublicApiCacheDecision(createRequest("/api/social-links", {
+    headers: { Cookie: "__cf_bm=private-bot-value; cf_chl_rc_i=private-challenge-value" },
+  }));
+  assert.deepEqual(decision, {
+    cacheable: false,
+    reason: "unknown_cookie",
+    cookieCount: 2,
+    unknownCookieCount: 2,
+    hasCloudflareBotCookie: true,
+    hasCloudflareChallengeCookie: true,
+    hasCloudflareClearanceCookie: false,
+    hasSupabaseSessionCookie: false,
+  });
+  assert.doesNotMatch(JSON.stringify(decision), /private-bot-value|private-challenge-value/);
+
+  const publicSession = getPublicApiCacheDecision(createRequest("/api/social-links", {
+    headers: { Cookie: "sb-jroflcmiczfwtmiaxmpd-auth-token=private-session-value" },
+  }));
+  assert.equal(publicSession.cacheable, true);
+  assert.equal(publicSession.reason, "public");
+  assert.equal(publicSession.hasSupabaseSessionCookie, true);
 });
 
 test("allows only explicitly approved public HTML routes", () => {
@@ -209,10 +234,13 @@ test("caches public image assets despite analytics cookies but bypasses credenti
 
 test("routes only the public contact API through its response-controlled edge cache", () => {
   const worker = readFileSync(new URL("../../custom-worker.js", import.meta.url), "utf8");
-  const apiBranch = worker.indexOf("if (isCacheablePublicApi(request))");
+  const apiBranch = worker.indexOf("const publicApiCacheDecision = getPublicApiCacheDecision(request)");
   const pageBranch = worker.indexOf("const publicPageCacheDecision = getPublicPageCacheDecision(cacheRequest)");
   assert.notEqual(apiBranch, -1);
   assert.ok(apiBranch < pageBranch, "public API branch must run before the default no-store path");
+  assert.ok(worker.includes("if (publicApiCacheDecision.cacheable)"));
+  assert.ok(worker.includes("[IR_MOBILE_API_CACHE_DECISION]"));
+  assert.ok(worker.includes("[IR_MOBILE_API_RESPONSE]"));
   assert.match(worker.slice(apiBranch, pageBranch), /return app\.fetch\(request\);/);
   assert.ok(!worker.slice(apiBranch, pageBranch).includes("cacheControl"));
 });
