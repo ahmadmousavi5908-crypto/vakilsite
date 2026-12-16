@@ -152,7 +152,7 @@ test("keeps the homepage visible brand, WebSite, Service and root metadata on th
   assert.ok(homepageOfficeData.includes("buildLegalServiceSchema("));
   assert.ok(homepageOfficeData.includes("phone: getOfficePhoneLabels(normalizedLocation)[0] || null"));
   assert.ok(homepageOfficeData.includes("cache(getOfficeLocationForStructuredData)"));
-  assert.equal(homepageOfficeData.match(/await getCachedOfficeLocation\(\)/gu)?.length, 2);
+  assert.equal(homepageOfficeData.match(/await getCachedOfficeLocation\(\)/gu)?.length, 1);
   const deploymentWorkflow = readFileSync(
     new URL("../../.github/workflows/deploy-cloudflare.yml", import.meta.url),
     "utf8",
