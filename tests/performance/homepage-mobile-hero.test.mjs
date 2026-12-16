@@ -45,12 +45,12 @@ test("keeps the consultation form section observable instead of skipping its lay
 });
 
 test("generates the local font referenced by CSS without preloading it on the critical path", () => {
-  assert.match(css, /@font-face[\\s\\S]*?url\\(["']?\\/fonts\\/Vazirmatn-variable[.]woff2/);
+  assert.match(css, /@font-face[\s\S]*?url\(["']?\/fonts\/Vazirmatn-variable[.]woff2/);
   assert.doesNotMatch(layout, /Vazirmatn-variable[.]woff2/);
   assert.match(packageJson.scripts.prebuild, /prepare-local-font/);
   assert.match(packageJson.scripts.predev, /prepare-local-font/);
-  assert.match(deployWorkflow, /node scripts\\/prepare-local-font[.]mjs/);
-  assert.match(deployWorkflow, /[.]open-next\\/assets\\/fonts\\/Vazirmatn-variable[.]woff2/);
-  assert.match(deployWorkflow, /fonts\\/Vazirmatn-variable[.]woff2/);
+  assert.match(deployWorkflow, /node scripts\/prepare-local-font[.]mjs/);
+  assert.match(deployWorkflow, /[.]open-next\/assets\/fonts\/Vazirmatn-variable[.]woff2/);
+  assert.match(deployWorkflow, /fonts\/Vazirmatn-variable[.]woff2/);
   assert.match(deployWorkflow, /wOF2/);
 });
