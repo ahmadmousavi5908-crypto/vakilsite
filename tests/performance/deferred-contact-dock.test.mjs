@@ -99,7 +99,7 @@ test("does not cache a no-store contact response", async () => {
   assert.equal(calls, 2);
 });
 test("server-renders conversion-critical request form and footer contact links", () => {
-  assert.match(homepage, /HomepageRequestForm, HomepageFooterContacts/);
+  assert.match(homepage, /HomepageFooterContacts, HomepageRequestForm/);
   assert.match(homepage, /<HomepageRequestForm services=\{requestServices\} \/>/);
   assert.match(homepage, /<HomepageFooterContacts \/>/);
   assert.match(conversionWidgets, /dynamic\(\(\) => import\("\.\/RequestForm"\)/);
