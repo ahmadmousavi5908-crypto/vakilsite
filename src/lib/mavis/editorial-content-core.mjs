@@ -75,15 +75,27 @@ export function mergePublishedArticleSources(primarySources, fallbackSources = [
     }
     if (!["https:", "http:"].includes(url.protocol) || !url.hostname || url.username || url.password) return null;
 
-    const sourceType = source.source_type === "secondary" ? "other" : source.source_type;
+    const hostname = url.hostname.toLowerCase().replace(/^www\\./, "");
+    const inferredSourceType = hostname === "dotic.ir"
+      ? "official_law"
+      : hostname === "eadl.ir"
+        ? "judiciary"
+        : hostname === "ssaa.ir"
+          ? "government"
+          : "other";
+    const sourceType = source.source_type === "secondary"
+      ? "other"
+      : source.source_type || inferredSourceType;
     const relationType = source.relation_type
-      || (source.source_type === "secondary" ? "secondary_reference" : undefined);
+      || (source.source_type === "secondary" || inferredSourceType === "other"
+        ? "secondary_reference"
+        : "primary_authority");
 
     return {
       ...source,
       url: url.toString(),
-      ...(sourceType ? { source_type: sourceType } : {}),
-      ...(relationType ? { relation_type: relationType } : {}),
+      source_type: sourceType,
+      relation_type: relationType,
     };
   };
 
