@@ -238,7 +238,7 @@ test("keeps the service finder deferred while rendering conversion-critical cont
   const conversionWidgets = readFileSync(new URL("../../src/components/HomepageConversionWidgets.jsx", import.meta.url), "utf8");
 
   assert.match(homepage, /DeferredServiceFinder/u);
-  assert.match(homepage, /HomepageRequestForm, HomepageFooterContacts/u);
+  assert.match(homepage, /HomepageFooterContacts, HomepageRequestForm/u);
   assert.match(homepage, /<HomepageRequestForm services=\{requestServices\} \/>/u);
   assert.match(homepage, /<HomepageFooterContacts \/>/u);
   assert.match(conversionWidgets, /dynamic\(\(\) => import\("\.\/RequestForm"\)/u);
