@@ -128,6 +128,11 @@ test("logs privacy-safe network diagnostics for MCI and Irancell homepage HTML r
     edgeCachePolicy: "bypass",
   });
 
+  const futureKeyExchange = buildIranianMobileNetworkDiagnostic(createRequest(197207, {
+    keyExchangeGroup: "FUTURE_GROUP-1",
+  }), response);
+  assert.equal(JSON.parse(futureKeyExchange).tlsKeyExchangeGroup, "FUTURE_GROUP-1");
+
   const unknownKeyExchange = buildIranianMobileNetworkDiagnostic(createRequest(197207, {
     keyExchangeGroup: "unexpected\r\nvalue",
   }), response);
