@@ -72,7 +72,7 @@ export function buildItemListSchema(pageUrl, { id, name, items } = {}) {
   }
 
   const itemListElement = items
-    .map((entry, index) => {
+    .map((entry) => {
       if (!entry || typeof entry.name !== "string" || !entry.name.trim()) return null;
 
       const item = {
@@ -94,13 +94,14 @@ export function buildItemListSchema(pageUrl, { id, name, items } = {}) {
         }
       }
 
-      return {
-        "@type": "ListItem",
-        position: index + 1,
-        item,
-      };
+      return item;
     })
-    .filter(Boolean);
+    .filter(Boolean)
+    .map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item,
+    }));
 
   if (itemListElement.length === 0) return null;
 
