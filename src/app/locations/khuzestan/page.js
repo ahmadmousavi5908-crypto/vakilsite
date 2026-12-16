@@ -56,15 +56,15 @@ export default function KhuzestanLocationPage() {
 
     <section className="container practice-list-section">
       <div className="practice-library-note">
-        <h2>شهرها و شهرستان‌های قابل انتخاب در فرم درخواست</h2>
+        <h2 id="khuzestan-cities-title">شهرها و شهرستان‌های قابل انتخاب در فرم درخواست</h2>
         <p>اگر محل پرونده یا مرجع رسیدگی شما در یکی از مناطق زیر است، همان منطقه را در درخواست اولیه انتخاب کنید. این فهرست برای مشخص‌کردن محل پرونده و هماهنگی اولیه است؛ دفتر فیزیکی در اهواز قرار دارد و فهرست مناطق به معنی وجود دفتر یا شعبه مستقل در هر شهر نیست.</p>
       </div>
-      <div className="practice-city-list">{KHUZESTAN_SERVICE_AREAS.map((area) => <span key={area}>{area}</span>)}</div>
+      <ul className="practice-city-list" aria-labelledby="khuzestan-cities-title">{KHUZESTAN_SERVICE_AREAS.map((area) => <li key={area}>{area}</li>)}</ul>
 
       <div className="practice-library-note">
-        <h2>محدوده‌های شهری اهواز</h2>
+        <h2 id="ahvaz-neighborhoods-title">محدوده‌های شهری اهواز</h2>
         <p>برای جست‌وجوهایی مانند «وکیل کیانپارس اهواز» یا «وکیل کیان پارس»، «وکیل امانیه اهواز»، «وکیل زیتون اهواز»، «وکیل زیتون کارمندی اهواز» و «وکیل گلستان اهواز»، محل سکونت یا پرونده را دقیق مشخص کنید. دفتر در اهواز مستقر است؛ نام محله‌ها محدوده‌های شهری را نشان می‌دهد و به معنی وجود دفتر مستقل در هر محله نیست.</p>
-        <div className="practice-city-list">{AHVAZ_NEIGHBORHOODS.map((neighborhood) => <span key={neighborhood}>{neighborhood}</span>)}</div>
+        <ul className="practice-city-list" aria-labelledby="ahvaz-neighborhoods-title">{AHVAZ_NEIGHBORHOODS.map((neighborhood) => <li key={neighborhood}>{neighborhood}</li>)}</ul>
         <p>عبارت‌هایی مانند «وکیل پایه یک اهواز»، «وکیل ملکی اهواز»، «وکیل کیفری اهواز»، «وکیل خانواده اهواز»، «وکیل خوب در اهواز»، «وکیل متخصص اهواز» و «وکیل باتجربه در اهواز» نیازهای جست‌وجوی متفاوتی را نشان می‌دهند. «بهترین وکیل اهواز» نیز یک عبارت جست‌وجوست، نه ادعای برتری درباره یک شخص. برای انتخاب، اعتبار پروانه، تخصص مرتبط با موضوع، تجربه قابل بررسی، بررسی دقیق مدارک و شفافیت در حدود خدمات و هزینه را بسنجید.</p>
       </div>
 
