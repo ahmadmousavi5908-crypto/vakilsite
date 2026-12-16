@@ -98,7 +98,7 @@ test("does not cache a no-store contact response", async () => {
 test("footer contacts and the request form preload before entering the viewport without nested observers", () => {
   assert.match(deferredWidgets, /loadComponent=\{loadSocialLinks\}[\s\S]*?rootMargin="2000px 0px"[\s\S]*?preloadOnIdle/);
   assert.match(deferredWidgets, /loadComponent=\{loadRequestForm\}[\s\S]*?rootMargin="2400px 0px"[\s\S]*?preloadOnIdle/);
-  assert.match(deferredWidgets, /window\.requestIdleCallback\(preload, \{ timeout: 1500 \}\)/);
+  assert.match(deferredWidgets, /window\.requestIdleCallback\(preload, \{ timeout: 3000 \}\)/);
   assert.doesNotMatch(socialLinks, /new IntersectionObserver/);
   assert.doesNotMatch(socialLinks, /rootRef/);
   assert.ok(socialLinks.includes("loadPublicSocialLinks()"));
