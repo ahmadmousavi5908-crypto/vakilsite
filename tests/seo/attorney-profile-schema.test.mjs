@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { buildAttorneyProfileSchema } from "../../src/lib/seo/attorney-profile-schema.mjs";
+import { ATTORNEY_OFFICIAL_SOCIAL_PROFILE_URL, buildLegalServiceSchema } from "../../src/lib/seo/structured-content-schema.mjs";
 
 test("builds a ProfilePage linked to the canonical attorney entity and portrait", () => {
   const schema = buildAttorneyProfileSchema("https://vakilahmadmousavi.ir/");
@@ -16,7 +17,10 @@ test("builds a ProfilePage linked to the canonical attorney entity and portrait"
   assert.equal(schema.mainEntity.name, "سید احمد موسوی");
   assert.equal(schema.mainEntity.disambiguatingDescription, "وکیل پایه یک دادگستری در اهواز با شماره پروانه ۷۴۵۱۶، عضو مرکز وکلای قوه قضائیه و دارای کارشناسی ارشد حقوق جزا.");
   assert.equal(schema.mainEntity.url, "https://vakilahmadmousavi.ir/about");
-  assert.deepEqual(schema.mainEntity.sameAs, ["https://www.instagram.com/vakilahmadmousavi/"]);
+  assert.deepEqual(schema.mainEntity.sameAs, [
+    "https://www.instagram.com/vakilahmadmousavi/",
+    "https://amagestate.com/account/01KE3WMK1252K2M1YX81AN5VDP/",
+  ]);
   assert.deepEqual(schema.mainEntity.identifier, {
     "@type": "PropertyValue",
     propertyID: "شماره پروانه وکالت صادره از مرکز وکلای قوه قضائیه",
@@ -39,4 +43,16 @@ test("returns null when the site URL is missing or invalid", () => {
   assert.equal(buildAttorneyProfileSchema(""), null);
   assert.equal(buildAttorneyProfileSchema(null), null);
   assert.equal(buildAttorneyProfileSchema("not-a-url"), null);
+});
+
+
+test("keeps the LegalService entity tied to the official business profile", () => {
+  const schema = buildLegalServiceSchema("https://vakilahmadmousavi.ir/", {
+    is_location_public: true,
+    office_name: "وکیل سیداحمدموسوی",
+    city: "اهواز",
+    province: "خوزستان",
+  });
+
+  assert.deepEqual(schema.sameAs, [ATTORNEY_OFFICIAL_SOCIAL_PROFILE_URL]);
 });

@@ -1,4 +1,4 @@
-import { ATTORNEY_OFFICIAL_SOCIAL_PROFILE_URL } from "./structured-content-schema.mjs";
+import { ATTORNEY_VERIFIED_PROFILE_URLS } from "./structured-content-schema.mjs";
 
 export function buildAttorneyProfileSchema(siteUrl) {
   if (typeof siteUrl !== "string" || !siteUrl.trim()) return null;
@@ -30,7 +30,7 @@ export function buildAttorneyProfileSchema(siteUrl) {
       "@id": origin + "/#attorney",
       name: "سید احمد موسوی",
       url: profileUrl,
-      sameAs: [ATTORNEY_OFFICIAL_SOCIAL_PROFILE_URL],
+      sameAs: [...ATTORNEY_VERIFIED_PROFILE_URLS],
       identifier: {
         "@type": "PropertyValue",
         propertyID: "شماره پروانه وکالت صادره از مرکز وکلای قوه قضائیه",

@@ -14,7 +14,7 @@ import CitySelector from "../components/CitySelector";
 import MavisAvatarDock from "../components/mavis/MavisAvatarDock";
 import OfficeLocationPublic from "../components/OfficeLocationPublic";
 import { getSiteUrl } from "../lib/site-url.mjs";
-import { ATTORNEY_OFFICIAL_SOCIAL_PROFILE_URL, buildFaqPageSchema, buildSchemaGraph } from "../lib/seo/structured-content-schema.mjs";
+import { ATTORNEY_VERIFIED_PROFILE_URLS, buildFaqPageSchema, buildSchemaGraph } from "../lib/seo/structured-content-schema.mjs";
 
 import { formatIranianPhoneLabel, PUBLIC_OFFICE_PHONE_FALLBACKS } from "../lib/public-phone-label.mjs";
 const HERO_IMAGE_SRC = "/images/lawyer.webp";
@@ -90,7 +90,7 @@ export default async function Home() {
             description: "وکیل پایه یک دادگستری و عضو مرکز وکلای قوه قضائیه؛ دارای کارشناسی ارشد حقوق جزا و فعالیت تخصصی در حوزه حقوق کیفری. دفتر فعالیت در اهواز، استان خوزستان.",
             disambiguatingDescription: "وکیل پایه یک دادگستری در اهواز با شماره پروانه ۷۴۵۱۶، عضو مرکز وکلای قوه قضائیه و دارای کارشناسی ارشد حقوق جزا.",
             knowsAbout: ["حقوق جزا", "حقوق کیفری", "دعاوی کیفری"],
-            sameAs: [ATTORNEY_OFFICIAL_SOCIAL_PROFILE_URL],
+            sameAs: [...ATTORNEY_VERIFIED_PROFILE_URLS],
             ...(process.env.NEXT_PUBLIC_CONTACT_EMAIL ? { email: process.env.NEXT_PUBLIC_CONTACT_EMAIL } : {}),
             memberOf: { "@type": "Organization", name: "مرکز وکلای قوه قضائیه" },
             identifier: { "@type": "PropertyValue", propertyID: "شماره پروانه وکالت صادره از مرکز وکلای قوه قضائیه", value: "74516" },

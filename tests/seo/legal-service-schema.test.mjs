@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { KHUZESTAN_SERVICE_AREAS } from "../../src/data/khuzestan-service-areas.js";
-import { buildLegalServiceSchema, buildPracticeAreaServiceSchema, buildKhuzestanRegionalServiceSchema, normalizePublicOfficeName } from "../../src/lib/seo/structured-content-schema.mjs";
+import { ATTORNEY_VERIFIED_PROFILE_URLS, buildLegalServiceSchema, buildPracticeAreaServiceSchema, buildKhuzestanRegionalServiceSchema, normalizePublicOfficeName } from "../../src/lib/seo/structured-content-schema.mjs";
 
 const siteUrl = "https://vakilahmadmousavi.ir";
 
@@ -141,7 +141,7 @@ test("keeps the homepage visible brand, WebSite, Service and root metadata on th
 
   assert.equal(homepage.split('<strong>وکیل سید احمد موسوی</strong>').length - 1, 2);
   assert.equal(homepage.split('name: "وکیل سید احمد موسوی"').length - 1, 2);
-  assert.ok(homepage.includes("sameAs: [ATTORNEY_OFFICIAL_SOCIAL_PROFILE_URL]"));
+  assert.ok(homepage.includes("sameAs: [...ATTORNEY_VERIFIED_PROFILE_URLS]"));
   assert.ok(homepage.includes('disambiguatingDescription: "وکیل پایه یک دادگستری در اهواز با شماره پروانه ۷۴۵۱۶، عضو مرکز وکلای قوه قضائیه و دارای کارشناسی ارشد حقوق جزا."'));
   assert.ok(homepage.includes('propertyID: "شماره پروانه وکالت صادره از مرکز وکلای قوه قضائیه"'));
   assert.ok(homepage.includes("PUBLIC_OFFICE_PHONE_FALLBACKS"));

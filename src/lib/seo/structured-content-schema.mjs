@@ -1,6 +1,10 @@
 import { KHUZESTAN_SERVICE_AREAS } from "../../data/khuzestan-service-areas.js";
 
 export const ATTORNEY_OFFICIAL_SOCIAL_PROFILE_URL = "https://www.instagram.com/vakilahmadmousavi/";
+export const ATTORNEY_VERIFIED_PROFILE_URLS = Object.freeze([
+  ATTORNEY_OFFICIAL_SOCIAL_PROFILE_URL,
+  "https://amagestate.com/account/01KE3WMK1252K2M1YX81AN5VDP/",
+]);
 
 function getOrigin(siteUrl) {
   if (typeof siteUrl !== "string" || !siteUrl.trim()) return null;
