@@ -174,21 +174,36 @@ export default {
         hasRscHeader: request.headers.get("RSC") === "1",
         hasPrefetchHeader: request.headers.has("Next-Router-Prefetch") || request.headers.has("Next-Router-Segment-Prefetch"),
       }));
+      const apiStartedAt = Date.now();
       const response = publicApiCacheDecision.cacheable
         ? await app.fetch(request)
         : await app.fetch(request, { cache: "no-store" });
       const responseHeaders = response.headers;
       const vary = responseHeaders.get("Vary") || "";
+      const setCookieValues = typeof responseHeaders.getSetCookie === "function"
+        ? responseHeaders.getSetCookie()
+        : [responseHeaders.get("Set-Cookie") || ""];
+      const responseSetCookieNames = setCookieValues
+        .flatMap((value) => value.split(/,(?=\s*[^;,=\s]+=[^;,]*)/))
+        .map((value) => value.trim().split("=", 1)[0])
+        .filter(Boolean)
+        .slice(0, 8);
+      const cacheControl = responseHeaders.get("Cache-Control") || "";
+      const cdnCacheControl = responseHeaders.get("Cloudflare-CDN-Cache-Control") || "";
       console.info("[IR_MOBILE_API_RESPONSE]", JSON.stringify({
         carrier: mobileCarrier,
         asn: Number(request.cf.asn),
         colo: request.cf.colo,
         status: response.status,
-        responseHasSetCookie: responseHeaders.has("Set-Cookie"),
+        responseDurationMs: Math.max(0, Date.now() - apiStartedAt),
+        responseHasSetCookie: responseSetCookieNames.length > 0,
+        responseSetCookieNames,
         responseVaryCookie: /(?:^|,)\s*cookie\s*(?:,|$)/i.test(vary),
-        responseCacheControlPublic: /\bpublic\b/i.test(responseHeaders.get("Cache-Control") || ""),
-        responseCacheControlNoStore: /\bno-store\b/i.test(responseHeaders.get("Cache-Control") || ""),
-        responseCdnCacheControlPublic: /\bpublic\b/i.test(responseHeaders.get("Cloudflare-CDN-Cache-Control") || ""),
+        responseCacheControlPublic: /\bpublic\b/i.test(cacheControl),
+        responseCacheControlNoStore: /\bno-store\b/i.test(cacheControl),
+        responseCdnCacheControlPublic: /\bpublic\b/i.test(cdnCacheControl),
+        responseCacheStatus: responseHeaders.get("CF-Cache-Status"),
+        responseAge: responseHeaders.get("Age"),
       }));
       return response;
     }
