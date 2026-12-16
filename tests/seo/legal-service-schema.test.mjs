@@ -35,7 +35,7 @@ test("builds LegalService schema from complete public office details", () => {
   });
 
   assert.deepEqual(schema["@type"], ["LegalService", "LocalBusiness"]);
-  assert.deepEqual(schema.sameAs, ["https://www.instagram.com/vakilahmadmousavi/"]);
+  assert.deepEqual(schema.sameAs, ["https://www.instagram.com/vakilahmadmousavi/", "https://ble.ir/vakilahmadmousavi"]);
   assert.equal(schema["@id"], siteUrl + "/#legal-service-office");
   assert.equal(schema.name, "دفتر خدمات حقوقی سید احمد موسوی");
   assert.deepEqual(schema.address, {
@@ -126,7 +126,7 @@ test("omits incomplete or invalid optional office fields", () => {
   });
 
   assert.deepEqual(schema["@type"], ["LegalService", "LocalBusiness"]);
-  assert.deepEqual(schema.sameAs, ["https://www.instagram.com/vakilahmadmousavi/"]);
+  assert.deepEqual(schema.sameAs, ["https://www.instagram.com/vakilahmadmousavi/", "https://ble.ir/vakilahmadmousavi"]);
   assert.equal("streetAddress" in schema.address, false);
   assert.equal("geo" in schema, false);
   assert.equal("hasMap" in schema, false);
@@ -142,7 +142,7 @@ test("keeps the homepage visible brand, WebSite, Service and root metadata on th
 
   assert.equal(homepage.split('<strong>وکیل سید احمد موسوی</strong>').length - 1, 2);
   assert.equal(homepage.split('name: "وکیل سید احمد موسوی"').length - 1, 2);
-  assert.ok(homepage.includes("sameAs: [ATTORNEY_OFFICIAL_SOCIAL_PROFILE_URL]"));
+  assert.ok(homepage.includes("sameAs: ATTORNEY_OFFICIAL_SOCIAL_PROFILE_URLS"));
   assert.ok(homepage.includes('disambiguatingDescription: "وکیل پایه یک دادگستری در اهواز با شماره پروانه ۷۴۵۱۶، عضو مرکز وکلای قوه قضائیه و دارای کارشناسی ارشد حقوق جزا."'));
   assert.ok(homepage.includes('propertyID: "شماره پروانه وکالت صادره از مرکز وکلای قوه قضائیه"'));
   assert.ok(homepage.includes('<HomepageOfficePhoneLinks variant="hero" />'));
