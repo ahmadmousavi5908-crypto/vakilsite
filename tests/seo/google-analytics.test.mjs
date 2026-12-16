@@ -134,6 +134,7 @@ test("classifies request CTA placement using a fixed allowlist", () => {
     [".connection-actions", "connection"],
     [".article-header-cta", "service_header"],
     [".practice-detail-aside", "service_aside"],
+    [".article-sidebar-card", "article"],
     [".city-section", "city"],
     ["footer", "footer"],
   ];
@@ -164,6 +165,8 @@ test("tracks phone, email, and WhatsApp actions from the global contact dock", (
   assert.match(analyticsComponent, /trackLeadContact\(method, window\.location\.pathname, getContactClickSource\(anchor\)\)/);
   assert.match(analyticsComponent, /trackRequestCtaClick\(window\.location\.pathname, getRequestCtaLocation\(anchor\)\)/);
   assert.match(analyticsComponent, /target\.hash === "#contact"/);
+  assert.match(analyticsComponent, /target\.pathname === "\/legal-navigator"/);
+  assert.match(analyticsComponent, /target\.hash === "#request-follow-up"/);
 });
 
 test("gates the GA4 component to production and instruments the request form", () => {
