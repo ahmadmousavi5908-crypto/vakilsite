@@ -44,10 +44,13 @@ test("keeps the consultation form section observable instead of skipping its lay
   assert.doesNotMatch(css, /\.contact-section\s*\{[^}]*contain-intrinsic-size:\s*auto none auto 64rem;/s);
 });
 
-test("does not preload or generate an unused local font on the critical path", () => {
+test("generates the local font referenced by CSS without preloading it on the critical path", () => {
+  assert.match(css, /@font-face[\\s\\S]*?url\\(["']?\\/fonts\\/Vazirmatn-variable[.]woff2/);
   assert.doesNotMatch(layout, /Vazirmatn-variable[.]woff2/);
-  assert.doesNotMatch(packageJson.scripts.prebuild, /prepare-local-font/);
-  assert.doesNotMatch(packageJson.scripts.predev, /prepare-local-font/);
-  assert.doesNotMatch(deployWorkflow, /verify_edge_hit "\/fonts\/Vazirmatn-variable[.]woff2"/);
-  assert.doesNotMatch(deployWorkflow, /Vazirmatn browser\/CDN cache policy mismatch/);
+  assert.match(packageJson.scripts.prebuild, /prepare-local-font/);
+  assert.match(packageJson.scripts.predev, /prepare-local-font/);
+  assert.match(deployWorkflow, /node scripts\\/prepare-local-font[.]mjs/);
+  assert.match(deployWorkflow, /[.]open-next\\/assets\\/fonts\\/Vazirmatn-variable[.]woff2/);
+  assert.match(deployWorkflow, /fonts\\/Vazirmatn-variable[.]woff2/);
+  assert.match(deployWorkflow, /wOF2/);
 });
