@@ -161,7 +161,68 @@ export async function handleIranianMobileRumRequest(request) {
   }
 
   const diagnostic = buildIranianMobileRumDiagnostic(request.cf, payload);
-  if (diagnostic) console.info("[IR_MOBILE_RUM]", diagnostic);
+  if (diagnostic) {
+    const record = JSON.parse(diagnostic);
+    const summary = {
+      carrier: record.carrier,
+      asn: record.asn,
+      lcpMs: record.lcpMs,
+      ttfbMs: record.ttfbMs,
+      lcpTransferBytes: record.lcpTransferBytes,
+      cloudflareChallengeScriptCount: record.cloudflareChallengeScriptCount,
+      longTaskMaxMs: record.longTaskMaxMs,
+    };
+    const network = {
+      carrier: record.carrier,
+      asn: record.asn,
+      beaconColo: record.beaconColo,
+      beaconProtocol: record.beaconProtocol,
+      beaconTcpRttMs: record.beaconTcpRttMs,
+      beaconQuicRttMs: record.beaconQuicRttMs,
+      beaconDeliveryRateBps: record.beaconDeliveryRateBps,
+      pageNetwork: record.pageNetwork,
+      pageAsnMatches: record.pageAsnMatches,
+    };
+    const lcp = {
+      carrier: record.carrier,
+      asn: record.asn,
+      lcpMs: record.lcpMs,
+      fcpMs: record.fcpMs,
+      ttfbMs: record.ttfbMs,
+      dnsMs: record.dnsMs,
+      connectMs: record.connectMs,
+      tlsMs: record.tlsMs,
+      inpMs: record.inpMs,
+      cls: record.cls,
+      lcpResourceLoadDelayMs: record.lcpResourceLoadDelayMs,
+      lcpResourceDurationMs: record.lcpResourceDurationMs,
+      lcpElementRenderDelayMs: record.lcpElementRenderDelayMs,
+      lcpTransferBytes: record.lcpTransferBytes,
+      lcpElement: record.lcpElement,
+      lcpResourceType: record.lcpResourceType,
+    };
+    const challenge = {
+      carrier: record.carrier,
+      asn: record.asn,
+      cloudflareChallengeScriptCount: record.cloudflareChallengeScriptCount,
+      cloudflareChallengeScriptResourceMs: record.cloudflareChallengeScriptResourceMs,
+      cloudflareChallengeScriptBytes: record.cloudflareChallengeScriptBytes,
+      cloudflareChallengeScriptStartMs: record.cloudflareChallengeScriptStartMs,
+      cloudflareChallengeScriptEndMs: record.cloudflareChallengeScriptEndMs,
+      longTaskCount: record.longTaskCount,
+      longTaskTotalMs: record.longTaskTotalMs,
+      longTaskMaxMs: record.longTaskMaxMs,
+      contactDataRequestMs: record.contactDataRequestMs,
+      contactDataTtfbMs: record.contactDataTtfbMs,
+      contactDataDownloadMs: record.contactDataDownloadMs,
+      contactDataTransferBytes: record.contactDataTransferBytes,
+      contactDataResponseStatus: record.contactDataResponseStatus,
+    };
+    console.info("[IR_MOBILE_RUM]", JSON.stringify(summary));
+    console.info("[IR_MOBILE_RUM_NETWORK]", JSON.stringify(network));
+    console.info("[IR_MOBILE_RUM_LCP]", JSON.stringify(lcp));
+    console.info("[IR_MOBILE_RUM_CHALLENGE]", JSON.stringify(challenge));
+  }
 
   return new Response(null, { status: 204, headers });
 }
