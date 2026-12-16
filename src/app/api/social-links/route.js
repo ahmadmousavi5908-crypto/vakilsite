@@ -12,10 +12,12 @@ const responseHeaders = {
 
 async function loadPublicSocialLinks() {
   const supabase = createPublicClient();
+  const timeoutSignal = AbortSignal.timeout(1_200);
   const [linksResult, officeResult] = await Promise.all([
     supabase.from("social_links").select("id,platform,label,url,link_type,sort_order,is_active")
-      .eq("is_active", true).order("link_type", { ascending: true }).order("sort_order", { ascending: true }),
-    supabase.from("site_settings").select("phone").eq("setting_key", "office_location").maybeSingle(),
+      .eq("is_active", true).order("link_type", { ascending: true }).order("sort_order", { ascending: true })
+      .abortSignal(timeoutSignal),
+    supabase.from("site_settings").select("phone").eq("setting_key", "office_location").abortSignal(timeoutSignal).maybeSingle(),
   ]);
   if (linksResult.error) throw linksResult.error;
   const links = Array.isArray(linksResult.data) ? linksResult.data : [];
