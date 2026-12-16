@@ -48,9 +48,9 @@ function DeferredWidget({ loadComponent, componentProps = {}, rootMargin, minHei
 
     if (preloadOnIdle) {
       if (typeof window.requestIdleCallback === "function") {
-        idleCallbackId = window.requestIdleCallback(preload, { timeout: 1500 });
+        idleCallbackId = window.requestIdleCallback(preload, { timeout: 3000 });
       } else {
-        idleTimeoutId = window.setTimeout(preload, 700);
+        idleTimeoutId = window.setTimeout(preload, 2000);
       }
     }
 
