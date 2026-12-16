@@ -1,6 +1,6 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
 import { default as handler } from "./.open-next/worker.js";
-import { getPublicPageCacheDecision, isCacheableMavisAsset, isCacheablePublicApi, isCacheablePublicImage, isPublicHtmlPage } from "./src/lib/cache/public-route-policy.mjs";
+import { getPublicApiCacheDecision, getPublicPageCacheDecision, isCacheableMavisAsset, isCacheablePublicImage, isPublicHtmlPage } from "./src/lib/cache/public-route-policy.mjs";
 import { stripNextRouterVaryHeaders } from "./src/lib/cache/public-html-vary.mjs";
 import { withPublicImageCacheHeaders } from "./src/lib/cache/optimized-image-headers.mjs";
 import { buildCloudflareNetworkTiming, buildIranianMobileNetworkDiagnostic, getIranianMobileCarrierName } from "./src/lib/performance/cloudflare-network-timing.mjs";
@@ -111,6 +111,8 @@ export default {
 
     const cacheRequest = stripPerformanceDiagnosticParam(request);
     const app = ctx.exports.OpenNextApp({ props: { host: hostname } });
+    const mobileCarrier = getIranianMobileCarrierName(request.cf?.asn);
+    const isIranianMobileRequest = mobileCarrier && request.cf?.country === "IR";
     const isRscRequest =
       request.headers.get("RSC") === "1" ||
       request.headers.has("Next-Router-Prefetch") ||
@@ -149,14 +151,55 @@ export default {
       });
     }
 
-    if (isCacheablePublicApi(request)) {
+    const publicApiCacheDecision = getPublicApiCacheDecision(request);
+    const isIranianMobileSocialLinksRequest =
+      isIranianMobileRequest &&
+      request.method === "GET" &&
+      new URL(request.url).pathname === "/api/social-links";
+
+    if (isIranianMobileSocialLinksRequest) {
+      console.info("[IR_MOBILE_API_CACHE_DECISION]", JSON.stringify({
+        carrier: mobileCarrier,
+        asn: Number(request.cf.asn),
+        colo: request.cf.colo,
+        cacheable: publicApiCacheDecision.cacheable,
+        reason: publicApiCacheDecision.reason,
+        cookieCount: publicApiCacheDecision.cookieCount,
+        unknownCookieCount: publicApiCacheDecision.unknownCookieCount,
+        hasCloudflareBotCookie: publicApiCacheDecision.hasCloudflareBotCookie,
+        hasCloudflareChallengeCookie: publicApiCacheDecision.hasCloudflareChallengeCookie,
+        hasCloudflareClearanceCookie: publicApiCacheDecision.hasCloudflareClearanceCookie,
+        hasSupabaseSessionCookie: publicApiCacheDecision.hasSupabaseSessionCookie,
+        hasAuthorization: request.headers.has("Authorization"),
+        hasRscHeader: request.headers.get("RSC") === "1",
+        hasPrefetchHeader: request.headers.has("Next-Router-Prefetch") || request.headers.has("Next-Router-Segment-Prefetch"),
+      }));
+      const response = publicApiCacheDecision.cacheable
+        ? await app.fetch(request)
+        : await app.fetch(request, { cache: "no-store" });
+      const responseHeaders = response.headers;
+      const vary = responseHeaders.get("Vary") || "";
+      console.info("[IR_MOBILE_API_RESPONSE]", JSON.stringify({
+        carrier: mobileCarrier,
+        asn: Number(request.cf.asn),
+        colo: request.cf.colo,
+        status: response.status,
+        responseHasSetCookie: responseHeaders.has("Set-Cookie"),
+        responseVaryCookie: /(?:^|,)\\s*cookie\\s*(?:,|$)/i.test(vary),
+        responseCacheControlPublic: /\\bpublic\\b/i.test(responseHeaders.get("Cache-Control") || ""),
+        responseCacheControlNoStore: /\\bno-store\\b/i.test(responseHeaders.get("Cache-Control") || ""),
+        responseCdnCacheControlPublic: /\\bpublic\\b/i.test(responseHeaders.get("Cloudflare-CDN-Cache-Control") || ""),
+      }));
+      return response;
+    }
+
+    if (publicApiCacheDecision.cacheable) {
       // The route's own public max-age and stale-while-revalidate headers control
       // successful responses; no-store fallbacks remain uncached automatically.
       return app.fetch(request);
     }
 
     const publicPageCacheDecision = getPublicPageCacheDecision(cacheRequest);
-    const mobileCarrier = getIranianMobileCarrierName(request.cf?.asn);
     if (
       mobileCarrier &&
       request.cf?.country === "IR" &&
