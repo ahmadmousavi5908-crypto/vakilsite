@@ -647,4 +647,7 @@ test("publishes author, current review date, and question headings for priority 
     assert.ok(area.legalSources?.length, `Missing legal sources on ${slug}`);
     assert.ok(area.faqs?.length >= 4, `Missing visible FAQs on ${slug}`);
   }
+
+  const sitemap = readFileSync(new URL("../../src/app/sitemap.js", import.meta.url), "utf8");
+  assert.match(sitemap, /lastModified: area\.lastReviewed/);
 });
