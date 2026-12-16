@@ -6,6 +6,11 @@ import { stripNextRouterVaryHeaders } from "../../src/lib/cache/public-html-vary
 const worker = readFileSync(new URL("../../custom-worker.js", import.meta.url), "utf8");
 const wrangler = JSON.parse(readFileSync(new URL("../../wrangler.jsonc", import.meta.url), "utf8"));
 
+test("normalizes social referral parameters before the public HTML cache lookup", () => {
+  assert.match(worker, /stripPublicTrackingParamsForCache/);
+  assert.match(worker, /stripPublicTrackingParamsForCache\(stripPerformanceDiagnosticParam\(request\)\)/);
+});
+
 test("shares warmed cache across Worker versions without caching the gateway", () => {
   assert.equal(wrangler.cache?.enabled, true);
   assert.equal(wrangler.cache?.cross_version_cache, true);
