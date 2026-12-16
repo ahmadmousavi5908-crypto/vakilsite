@@ -17,7 +17,7 @@ test("encodes Cloudflare edge and carrier network metadata as a Server-Timing de
 
   assert.equal(
     value,
-    'cfnet;desc="asn=197207|proto=HTTP/3|org=Mobile%20%22Carrier%22%3B%20Network|colo=FRA|country=IR|tcp=84|quic=0|rate=245760"',
+    'cfnet;desc="asn=197207|proto=HTTP/3|org=Mobile%20%22Carrier%22%3B%20Network|colo=FRA|country=IR|tcp=84|quic=0|rateBytesPerSecond=245760"',
   );
 });
 
@@ -41,7 +41,12 @@ test("returns null when Cloudflare network metadata is unavailable", () => {
 
 
 test("logs privacy-safe network diagnostics for MCI and Irancell homepage HTML responses", () => {
-  const createRequest = (asn, { protocol = "HTTP/2", tcpRtt = 207.4, quicRtt = 0 } = {}) => {
+  const createRequest = (asn, {
+    protocol = "HTTP/2",
+    tcpRtt = 207.4,
+    quicRtt = 0,
+    keyExchangeGroup = "X25519MLKEM768",
+  } = {}) => {
     const request = new Request("https://vakilahmadmousavi.ir/?utm_source=test", {
       method: "GET",
       headers: {
@@ -58,6 +63,7 @@ test("logs privacy-safe network diagnostics for MCI and Irancell homepage HTML r
         httpProtocol: protocol,
         clientTcpRtt: tcpRtt,
         clientQuicRtt: quicRtt,
+        tlsClientKeyExchangeGroup: keyExchangeGroup,
         edgeL4: { deliveryRate: 11066 },
       },
     });
@@ -77,9 +83,10 @@ test("logs privacy-safe network diagnostics for MCI and Irancell homepage HTML r
     colo: "FRA",
     country: "IR",
     protocol: "HTTP/2",
+    tlsKeyExchangeGroup: "X25519MLKEM768",
     tcpRttMs: 207,
     quicRttMs: 0,
-    deliveryRateBps: 11066,
+    deliveryRateBytesPerSecond: 11066,
     responseStatus: 200,
     responseHasSetCookie: true,
     responseVaryCookie: true,
@@ -95,16 +102,22 @@ test("logs privacy-safe network diagnostics for MCI and Irancell homepage HTML r
     "Cloudflare-CDN-Cache-Control": "no-store",
     Vary: "Cookie",
   } });
-  const irancell = buildIranianMobileNetworkDiagnostic(createRequest(44244, { protocol: "HTTP/3", tcpRtt: null, quicRtt: 18.6 }), privateResponse);
+  const irancell = buildIranianMobileNetworkDiagnostic(createRequest(44244, {
+    protocol: "HTTP/3",
+    tcpRtt: null,
+    quicRtt: 18.6,
+    keyExchangeGroup: "X25519",
+  }), privateResponse);
   assert.deepEqual(JSON.parse(irancell), {
     asn: 44244,
     carrier: "IRANCELL",
     colo: "FRA",
     country: "IR",
     protocol: "HTTP/3",
+    tlsKeyExchangeGroup: "X25519",
     tcpRttMs: null,
     quicRttMs: 19,
-    deliveryRateBps: 11066,
+    deliveryRateBytesPerSecond: 11066,
     responseStatus: 200,
     responseHasSetCookie: false,
     responseVaryCookie: true,
@@ -114,6 +127,16 @@ test("logs privacy-safe network diagnostics for MCI and Irancell homepage HTML r
     responseCdnCacheControlPublic: false,
     edgeCachePolicy: "bypass",
   });
+
+  const futureKeyExchange = buildIranianMobileNetworkDiagnostic(createRequest(197207, {
+    keyExchangeGroup: "FUTURE_GROUP-1",
+  }), response);
+  assert.equal(JSON.parse(futureKeyExchange).tlsKeyExchangeGroup, "FUTURE_GROUP-1");
+
+  const unknownKeyExchange = buildIranianMobileNetworkDiagnostic(createRequest(197207, {
+    keyExchangeGroup: "unexpected\r\nvalue",
+  }), response);
+  assert.equal(JSON.parse(unknownKeyExchange).tlsKeyExchangeGroup, null);
 
   assert.doesNotMatch(mci, /private-value|Authorization|utm_source/);
   assert.doesNotMatch(irancell, /private-value|Authorization|utm_source/);

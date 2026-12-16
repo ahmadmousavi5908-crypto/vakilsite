@@ -7,14 +7,30 @@ test("parses safe carrier, edge, protocol, RTT, and delivery-rate metrics", () =
   assert.deepEqual(
     parseCloudflareNetworkTiming([{
       name: "cfnet",
-      description: "asn=197207|proto=HTTP/3|colo=FRA|country=IR|quic=84|rate=245760",
+      description: "asn=197207|proto=HTTP/3|colo=FRA|country=IR|quic=84|rateBytesPerSecond=245760",
     }]),
     {
       carrier_asn: 197207,
       edge_colo: "FRA",
       transport_protocol: "HTTP/3",
       client_rtt_ms: 84,
-      delivery_rate_bps: 245760,
+      delivery_rate_bytes_per_second: 245760,
+    },
+  );
+});
+
+test("accepts legacy rate metadata while exposing the corrected byte-per-second field", () => {
+  assert.deepEqual(
+    parseCloudflareNetworkTiming([{
+      name: "cfnet",
+      description: "asn=197207|proto=HTTP/2|colo=FRA|tcp=126|rate=30798",
+    }]),
+    {
+      carrier_asn: 197207,
+      edge_colo: "FRA",
+      transport_protocol: "HTTP/2",
+      client_rtt_ms: 126,
+      delivery_rate_bytes_per_second: 30798,
     },
   );
 });
@@ -23,7 +39,7 @@ test("supports TCP metrics and omits malformed values", () => {
   assert.deepEqual(
     parseCloudflareNetworkTiming([{
       name: "cfnet",
-      description: "asn=bad|proto=HTTP/9|colo=FRA%0D%0A|tcp=72|quic=0|rate=-1",
+      description: "asn=bad|proto=HTTP/9|colo=FRA%0D%0A|tcp=72|quic=0|rateBytesPerSecond=-1",
     }]),
     { client_rtt_ms: 72 },
   );
@@ -54,7 +70,7 @@ test("builds privacy-safe LCP, TTFB, connection, and resource timing snapshots",
       secureConnectionStart: 80,
       serverTiming: [{
         name: "cfnet",
-        description: "asn=197207|proto=HTTP/2|colo=FRA|tcp=207|rate=11066",
+        description: "asn=197207|proto=HTTP/2|colo=FRA|tcp=207|rateBytesPerSecond=11066",
       }],
     },
     lcpEntry: {
@@ -159,7 +175,7 @@ test("builds privacy-safe LCP, TTFB, connection, and resource timing snapshots",
       edge_colo: "FRA",
       transport_protocol: "HTTP/2",
       client_rtt_ms: 207,
-      delivery_rate_bps: 11066,
+      delivery_rate_bytes_per_second: 11066,
     },
   });
   assert.doesNotMatch(JSON.stringify(payload), /images\/lawyer|vakilahmadmousavi\.ir/);

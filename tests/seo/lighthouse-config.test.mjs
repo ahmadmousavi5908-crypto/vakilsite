@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const mobile = JSON.parse(readFileSync(new URL("../../.lighthouserc.mobile.json", import.meta.url), "utf8"));
 const desktop = JSON.parse(readFileSync(new URL("../../.lighthouserc.desktop.json", import.meta.url), "utf8"));
+const noPrecursor = JSON.parse(readFileSync(new URL("../../.lighthouserc.homepage-no-precursor.json", import.meta.url), "utf8"));
 const workflow = readFileSync(new URL("../../.github/workflows/lighthouse-production.yml", import.meta.url), "utf8");
 const deployWorkflow = readFileSync(new URL("../../.github/workflows/deploy-cloudflare.yml", import.meta.url), "utf8");
 
@@ -34,6 +35,19 @@ test("mobile Lighthouse config audits every practice area and conversion landing
   assert.equal(mobile.ci.collect.settings.formFactor, "mobile");
   assert.equal(mobile.ci.collect.settings.throttlingMethod, "simulate");
   assert.equal(mobile.ci.collect.settings.locale, "fa-IR");
+});
+
+test("isolates the Cloudflare Precursor script in a browser-only diagnostic without changing production settings", () => {
+  const patterns = noPrecursor.ci.collect.settings.blockedUrlPatterns;
+  assert.deepEqual(noPrecursor.ci.collect.url, ["https://vakilahmadmousavi.ir/"]);
+  assert.equal(noPrecursor.ci.collect.numberOfRuns, 3);
+  assert.equal(noPrecursor.ci.collect.settings.formFactor, "mobile");
+  assert.equal(noPrecursor.ci.collect.settings.throttlingMethod, "simulate");
+  assert.equal(noPrecursor.ci.upload.outputDir, "lighthouse-reports/homepage-no-precursor");
+  assert.ok(patterns.length >= 1);
+  assert.ok(patterns.every((pattern) => pattern.includes("/precursor/")));
+  assert.match(workflow, /Run three homepage Lighthouse audits with Precursor blocked in the test browser/);
+  assert.match(workflow, /blockedUrlPatterns did not isolate the request/);
 });
 
 test("desktop Lighthouse config audits every practice area and conversion landing page", () => {

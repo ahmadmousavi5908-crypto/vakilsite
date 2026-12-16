@@ -92,7 +92,7 @@ export function sanitizePerformanceRumPayload(payload) {
     colo: safeColo(sourceNetwork.edge_colo),
     protocol: safeProtocol(sourceNetwork.transport_protocol),
     rttMs: safeMetric(sourceNetwork.client_rtt_ms, 60000),
-    deliveryRateBps: safeMetric(sourceNetwork.delivery_rate_bps, 1000000000),
+    deliveryRateBytesPerSecond: safeMetric(sourceNetwork.delivery_rate_bytes_per_second ?? sourceNetwork.delivery_rate_bps, 1000000000),
   };
 
   if (metrics.lcpMs === null && metrics.ttfbMs === null) return null;
@@ -121,7 +121,7 @@ export function buildIranianMobileRumDiagnostic(cf, payload) {
     beaconProtocol: safeProtocol(cf.httpProtocol),
     beaconTcpRttMs: safeMetric(cf.clientTcpRtt, 60000),
     beaconQuicRttMs: safeMetric(cf.clientQuicRtt, 60000),
-    beaconDeliveryRateBps: safeMetric(cf.edgeL4?.deliveryRate, 1000000000),
+    beaconDeliveryRateBytesPerSecond: safeMetric(cf.edgeL4?.deliveryRate, 1000000000),
     pageNetwork,
     pageAsnMatches: pageNetwork.asn === null ? null : pageNetwork.asn === asn,
     ...sanitized.metrics,
@@ -186,7 +186,7 @@ export async function handleIranianMobileRumRequest(request) {
       beaconProtocol: record.beaconProtocol,
       beaconTcpRttMs: record.beaconTcpRttMs,
       beaconQuicRttMs: record.beaconQuicRttMs,
-      beaconDeliveryRateBps: record.beaconDeliveryRateBps,
+      beaconDeliveryRateBytesPerSecond: record.beaconDeliveryRateBytesPerSecond,
       pageNetwork: record.pageNetwork,
       pageAsnMatches: record.pageAsnMatches,
     };

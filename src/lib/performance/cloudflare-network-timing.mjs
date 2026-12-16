@@ -18,7 +18,7 @@ export function buildCloudflareNetworkTiming(cf) {
     ["country", safeToken(cf.country, /^[A-Z]{2}$/)],
     ["tcp", safeInteger(cf.clientTcpRtt)],
     ["quic", safeInteger(cf.clientQuicRtt)],
-    ["rate", safeInteger(cf.edgeL4?.deliveryRate)],
+    ["rateBytesPerSecond", safeInteger(cf.edgeL4?.deliveryRate)],
   ].filter(([, value]) => value !== null);
 
   if (fields.length === 0) return null;
@@ -70,9 +70,13 @@ export function buildIranianMobileNetworkDiagnostic(request, response, { setEdge
     colo: safeToken(cf.colo, /^[A-Z]{3}$/),
     country: safeToken(cf.country, /^[A-Z]{2}$/),
     protocol: safeToken(cf.httpProtocol, /^HTTP\/(?:1\.1|2|3)$/),
+    tlsKeyExchangeGroup: safeToken(
+      cf.tlsClientKeyExchangeGroup,
+      /^[A-Za-z0-9._-]{1,48}$/,
+    ),
     tcpRttMs: safeMetric(cf.clientTcpRtt),
     quicRttMs: safeMetric(cf.clientQuicRtt),
-    deliveryRateBps: safeMetric(cf.edgeL4?.deliveryRate),
+    deliveryRateBytesPerSecond: safeMetric(cf.edgeL4?.deliveryRate),
     responseStatus: Number.isInteger(response?.status) ? response.status : null,
     responseHasSetCookie: Boolean(response?.headers?.has?.("Set-Cookie")),
     responseVaryCookie: /(?:^|,)\s*cookie\s*(?:,|$)/i.test(response?.headers?.get?.("Vary") || ""),

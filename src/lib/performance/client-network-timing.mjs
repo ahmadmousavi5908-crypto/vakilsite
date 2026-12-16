@@ -24,14 +24,14 @@ export function parseCloudflareNetworkTiming(entries) {
   const colo = values.get("colo");
   const protocol = values.get("proto");
   const rtt = readSafeInteger(values.get("tcp")) ?? readSafeInteger(values.get("quic"));
-  const deliveryRate = readSafeInteger(values.get("rate"));
+  const deliveryRate = readSafeInteger(values.get("rateBytesPerSecond")) ?? readSafeInteger(values.get("rate"));
 
   const result = {};
   if (asn !== null) result.carrier_asn = asn;
   if (typeof colo === "string" && SAFE_COLO.test(colo)) result.edge_colo = colo;
   if (typeof protocol === "string" && ALLOWED_PROTOCOLS.has(protocol)) result.transport_protocol = protocol;
   if (rtt !== null) result.client_rtt_ms = rtt;
-  if (deliveryRate !== null) result.delivery_rate_bps = deliveryRate;
+  if (deliveryRate !== null) result.delivery_rate_bytes_per_second = deliveryRate;
 
   return Object.keys(result).length ? result : null;
 }

@@ -8,6 +8,7 @@ on:
       - ".lighthouserc.desktop.json"
       - ".lighthouserc.homepage-diagnostic.json"
       - ".lighthouserc.homepage-devtools.json"
+      - ".lighthouserc.homepage-no-precursor.json"
       - "public/_headers"
       - ".github/workflows/lighthouse-production.yml"
       - "src/app/page.js"
@@ -187,6 +188,51 @@ jobs:
               }) : "unavailable"}`,
               `Representative=${Boolean(entry.isRepresentativeRun)}`
             ].join(" | "));
+          }
+          NODE
+
+      - name: Run three homepage Lighthouse audits with Precursor blocked in the test browser
+        run: lhci autorun --config=.lighthouserc.homepage-no-precursor.json
+
+      - name: Print Precursor isolation metrics
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+
+          const manifest = JSON.parse(fs.readFileSync("lighthouse-reports/homepage-no-precursor/manifest.json", "utf8"));
+          if (manifest.length !== 3) {
+            throw new Error(`Expected three Precursor-isolation runs, received ${manifest.length}.`);
+          }
+
+          for (const [index, entry] of manifest.entries()) {
+            const report = JSON.parse(fs.readFileSync(entry.jsonPath, "utf8"));
+            const audits = report.audits ?? {};
+            const requests = audits["network-requests"]?.details?.items ?? [];
+            const precursorRequests = requests.filter((item) =>
+              /cdn-cgi\\/challenge-platform\\/(?:h\\/.*\\/)?scripts\\/precursor\\/.*main\\.js/i.test(item.url ?? "")
+            );
+            const bootupItems = audits["bootup-time"]?.details?.items ?? [];
+            const precursorBootupMs = bootupItems
+              .filter((item) => /cdn-cgi\\/challenge-platform\\/(?:h\\/.*\\/)?scripts\\/precursor\\/.*main\\.js/i.test(item.url ?? ""))
+              .reduce((sum, item) => sum + (item.total ?? 0), 0);
+            const scriptEvaluationMs = (audits["mainthread-work-breakdown"]?.details?.items ?? [])
+              .find((item) => item.group === "scriptEvaluation")?.duration ?? 0;
+
+            console.log([
+              `NoPrecursorSample=${index + 1}`,
+              `LCP=${Math.round(audits["largest-contentful-paint"]?.numericValue ?? 0)}ms`,
+              `FCP=${Math.round(audits["first-contentful-paint"]?.numericValue ?? 0)}ms`,
+              `TBT=${Math.round(audits["total-blocking-time"]?.numericValue ?? 0)}ms`,
+              `ScriptEvaluation=${Math.round(scriptEvaluationMs)}ms`,
+              `PrecursorRequests=${precursorRequests.length}`,
+              `PrecursorBootup=${Math.round(precursorBootupMs)}ms`,
+              `Representative=${Boolean(entry.isRepresentativeRun)}`
+            ].join(" | "));
+
+            if (precursorBootupMs > 0) {
+              throw new Error("Precursor script still executed; blockedUrlPatterns did not isolate the request.");
+            }
           }
           NODE
 
