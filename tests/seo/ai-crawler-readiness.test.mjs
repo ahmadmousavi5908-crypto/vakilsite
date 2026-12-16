@@ -17,6 +17,7 @@ const servicePage = readFileSync(new URL("../../src/app/services/[slug]/page.js"
 const layout = readFileSync(new URL("../../src/app/layout.js", import.meta.url), "utf8");
 const officeLocation = readFileSync(new URL("../../src/components/OfficeLocationPublic.jsx", import.meta.url), "utf8");
 const homepageOfficeData = readFileSync(new URL("../../src/components/HomepageOfficeData.jsx", import.meta.url), "utf8");
+const homepagePhoneLinks = readFileSync(new URL("../../src/components/HomepageOfficePhoneLinks.jsx", import.meta.url), "utf8");
 const officeLocationData = readFileSync(new URL("../../src/lib/public-office-location.js", import.meta.url), "utf8");
 const officeLocationApi = readFileSync(new URL("../../src/app/api/office-location/route.js", import.meta.url), "utf8");
 const loading = readFileSync(new URL("../../src/app/loading.js", import.meta.url), "utf8");
@@ -208,9 +209,10 @@ test("renders service and FAQ structured data on pages with visible matching con
 });
 
 test("uses a public contact number that is visible in the initial HTML for LegalService", () => {
-  assert.ok(home.includes("const officePhoneLinks = officePhoneLabels.map"));
   assert.ok(home.includes("<HomepageOfficePhoneLinks />"));
-  assert.ok(homepageOfficeData.includes("<b dir=\"ltr\">{label}</b>"));
+  assert.ok(homepagePhoneLinks.includes("buildFallbackPublicContactChannels"));
+  assert.ok(homepagePhoneLinks.includes("useState(() => getFallbackPhoneChannels())"));
+  assert.ok(homepagePhoneLinks.includes("<b dir=\"ltr\">{label}</b>"));
   assert.ok(homepageOfficeData.includes("phone: getOfficePhoneLabels(normalizedLocation)[0] || null"));
 });
 

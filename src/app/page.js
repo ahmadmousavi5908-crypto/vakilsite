@@ -7,7 +7,8 @@ import { DeferredRequestForm, DeferredServiceFinder, DeferredSocialLinks } from 
 import { practiceAreas } from "../data/practice-areas";
 import { KHUZESTAN_SERVICE_AREAS } from "../data/khuzestan-service-areas.js";
 import { articles as staticArticles } from "../data/articles";
-import { HomepageOfficeDetails, HomepageOfficePhoneLinks } from "../components/HomepageOfficeData";
+import { HomepageOfficeDetails } from "../components/HomepageOfficeData";
+import HomepageOfficePhoneLinks from "../components/HomepageOfficePhoneLinks";
 import JsonLd from "../components/JsonLd";
 import LegalIcon from "../components/LegalIcon";
 import CitySelector from "../components/CitySelector";
@@ -16,7 +17,6 @@ import OfficeLocationPublic from "../components/OfficeLocationPublic";
 import { getSiteUrl } from "../lib/site-url.mjs";
 import { ATTORNEY_OFFICIAL_SOCIAL_PROFILE_URL, buildFaqPageSchema, buildSchemaGraph } from "../lib/seo/structured-content-schema.mjs";
 
-import { formatIranianPhoneLabel, PUBLIC_OFFICE_PHONE_FALLBACKS } from "../lib/public-phone-label.mjs";
 const HERO_IMAGE_SRC = "/images/lawyer.webp";
 const HERO_IMAGE_SRCSET = "/images/lawyer-384.webp 384w, /images/lawyer-540.webp 540w, /images/lawyer.webp 720w";
 const HERO_IMAGE_AVIF_SRC = "/images/lawyer.avif";
@@ -65,11 +65,6 @@ export default async function Home() {
 
   const articles = staticArticles;
   const siteUrl = getSiteUrl();
-  const officePhoneLabels = PUBLIC_OFFICE_PHONE_FALLBACKS.map(formatIranianPhoneLabel).filter(Boolean);
-  const officePhoneLinks = officePhoneLabels.map((label) => ({
-    label,
-    href: "tel:" + label.split(" ").join(""),
-  }));
   const faqSchema = siteUrl ? buildFaqPageSchema(siteUrl, faqs) : null;
   const structuredSite = siteUrl
     ? {
@@ -159,7 +154,7 @@ export default async function Home() {
             <p className="hero-lead">موضوع حقوقی خود را ساده و روشن مطرح کنید. درخواست شما بررسی می‌شود تا با شناخت بهتر شرایط، مسیرهای قانونی و قدم بعدی را آگاهانه انتخاب کنید.</p>
             <div className="hero-actions">
               <a className="btn btn-gold" href="#contact">ثبت درخواست بررسی <span>←</span></a>
-              <Suspense fallback={<a className="text-link" href={officePhoneLinks[0].href}>تماس مستقیم با دفتر <span>←</span></a>}><HomepageOfficePhoneLinks variant="hero" /></Suspense>
+              <HomepageOfficePhoneLinks variant="hero" />
             </div>
             <div className="hero-points">
               <span><b>✓</b> مسیر ارتباط ساده</span>
@@ -338,7 +333,7 @@ export default async function Home() {
 
       <section className="contact-section" id="contact">
         <div className="container contact-layout">
-          <div className="contact-copy"><span className="section-kicker">START HERE</span><h2>مسئله‌تان را<br/><em>از همین‌جا</em> مطرح کنید.</h2><p>چند مورد کوتاه را تکمیل کنید تا متن درخواست اولیه آماده شود. لطفاً در این مرحله اطلاعات محرمانه، کد ملی، شماره پرونده یا تصویر اسناد را وارد نکنید.</p><div className="contact-assurance"><span>✓</span> ثبت درخواست اولیه به معنی قبول وکالت یا تضمین نتیجه پرونده نیست.</div><Suspense fallback={<div className="contact-assurance contact-phone-links">{officePhoneLinks.map((item, index) => <a className="contact-phone-link" href={item.href} key={item.href}>{index === 0 ? "تماس مستقیم با دفتر: " : "شماره تماس دوم: "}<b dir="ltr">{item.label}</b></a>)}</div>}><HomepageOfficePhoneLinks /></Suspense></div>
+          <div className="contact-copy"><span className="section-kicker">START HERE</span><h2>مسئله‌تان را<br/><em>از همین‌جا</em> مطرح کنید.</h2><p>چند مورد کوتاه را تکمیل کنید تا متن درخواست اولیه آماده شود. لطفاً در این مرحله اطلاعات محرمانه، کد ملی، شماره پرونده یا تصویر اسناد را وارد نکنید.</p><div className="contact-assurance"><span>✓</span> ثبت درخواست اولیه به معنی قبول وکالت یا تضمین نتیجه پرونده نیست.</div><HomepageOfficePhoneLinks /></div>
           <DeferredRequestForm services={requestServices} />
         </div>
       </section>
