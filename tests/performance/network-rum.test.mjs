@@ -16,6 +16,13 @@ const payload = {
     lcpMs: 2842,
     fcpMs: 1024,
     ttfbMs: 550,
+    documentResponseEndMs: 4200,
+    documentDomContentLoadedMs: 3400,
+    documentLoadEventMs: 4600,
+    documentTransferBytes: 187247,
+    documentDecodedBytes: 182000,
+    resourceCount: 34,
+    resourceErrorCount: 2,
     dnsMs: 30,
     connectMs: 70,
     tlsMs: 40,
@@ -88,6 +95,13 @@ test("sanitizes browser performance metrics and drops unexpected payload fields"
       lcpMs: 2842,
       fcpMs: 1024,
       ttfbMs: 550,
+      documentResponseEndMs: 4200,
+      documentDomContentLoadedMs: 3400,
+      documentLoadEventMs: 4600,
+      documentTransferBytes: 187247,
+      documentDecodedBytes: 182000,
+      resourceCount: 34,
+      resourceErrorCount: 2,
       dnsMs: 30,
       connectMs: 70,
       tlsMs: 40,
@@ -242,6 +256,7 @@ test("logs compact, separately queryable RUM records for a valid Iranian mobile 
     assert.deepEqual([...logs.keys()].sort(), [
       "[IR_MOBILE_RUM]",
       "[IR_MOBILE_RUM_CHALLENGE]",
+      "[IR_MOBILE_RUM_DOCUMENT]",
       "[IR_MOBILE_RUM_LCP]",
       "[IR_MOBILE_RUM_NETWORK]",
     ].sort());
@@ -249,6 +264,8 @@ test("logs compact, separately queryable RUM records for a valid Iranian mobile 
     assert.equal(logs.get("[IR_MOBILE_RUM]").lcpMs, 2842);
     assert.equal(logs.get("[IR_MOBILE_RUM_NETWORK]").beaconTcpRttMs, 207);
     assert.equal(logs.get("[IR_MOBILE_RUM_NETWORK]").pageNetwork.rttMs, 207);
+    assert.equal(logs.get("[IR_MOBILE_RUM_DOCUMENT]").documentResponseEndMs, 4200);
+    assert.equal(logs.get("[IR_MOBILE_RUM_DOCUMENT]").resourceErrorCount, 2);
     assert.equal(logs.get("[IR_MOBILE_RUM_LCP]").lcpResourceDurationMs, 1510);
     assert.equal(logs.get("[IR_MOBILE_RUM_LCP]").lcpElementRenderDelayMs, 620);
     assert.equal(logs.get("[IR_MOBILE_RUM_CHALLENGE]").cloudflareChallengeScriptCount, 2);
