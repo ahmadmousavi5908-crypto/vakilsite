@@ -30,6 +30,8 @@ test("public server data loaders use a stateless Supabase client", () => {
   assert.ok(!office.includes("map_url"));
   assert.ok(office.includes("export async function getPublicOfficeLocation()"));
   assert.ok(office.includes("export async function getOfficeLocationForStructuredData()"));
+  assert.ok(office.includes("const OFFICE_LOCATION_QUERY_TIMEOUT_MS = 1_200;"));
+  assert.ok(office.includes(".abortSignal(AbortSignal.timeout(OFFICE_LOCATION_QUERY_TIMEOUT_MS))"));
   assert.ok(!office.includes("supabase/server"));
 
   assert.ok(officeApi.includes("getPublicOfficeLocation()"));
@@ -40,6 +42,9 @@ test("public server data loaders use a stateless Supabase client", () => {
   assert.ok(homepageOfficeData.includes("cache(getOfficeLocationForStructuredData)"));
   assert.ok(homepageOfficeData.includes("await getCachedOfficeLocation()"));
   assert.ok(homepageOfficeData.includes("initialLocation={displayLocation}"));
+  assert.ok(homepageOfficeData.includes("office_name: \"دفتر وکالت سید احمد موسوی\""));
+  assert.ok(homepageOfficeData.includes("city: \"اهواز\""));
+  assert.ok(homepageOfficeData.includes("province: \"خوزستان\""));
   assert.ok(homepageOfficeData.includes("is_location_public: normalizedLocation.is_location_public"));
 
   assert.ok(socialLinksApi.includes("createPublicClient()"));

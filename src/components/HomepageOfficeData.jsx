@@ -48,7 +48,11 @@ export async function HomepageOfficeDetails() {
         province: normalizedLocation.province,
         is_location_public: normalizedLocation.is_location_public,
       }
-    : null;
+    : {
+        office_name: "دفتر وکالت سید احمد موسوی",
+        city: "اهواز",
+        province: "خوزستان",
+      };
 
   return (
     <>

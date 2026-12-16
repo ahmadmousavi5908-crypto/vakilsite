@@ -73,3 +73,29 @@ test("preserves wildcard Vary because it intentionally disables caching", () => 
   stripNextRouterVaryHeaders(headers);
   assert.equal(headers.get("Vary"), "*");
 });
+
+
+test("logs homepage Worker response duration and safe response headers for Iranian mobile traffic", () => {
+  const helperStart = worker.indexOf("function getResponseSetCookieNames");
+  const helperEnd = worker.indexOf("function rejectUnknownHost", helperStart);
+  assert.notEqual(helperStart, -1);
+  assert.notEqual(helperEnd, -1);
+
+  const helper = worker.slice(helperStart, helperEnd);
+  assert.match(helper, /responseDurationMs/);
+  assert.match(helper, /responseContentType/);
+  assert.match(helper, /responseCacheStatus/);
+  assert.match(helper, /responseAge/);
+  assert.match(helper, /responseSetCookieNames/);
+  assert.doesNotMatch(helper, /responseSetCookieValues/);
+
+  const pageBranch = worker.indexOf("const publicPageCacheDecision = getPublicPageCacheDecision(cacheRequest)");
+  const noStoreFallback = worker.indexOf("// Everything else bypasses the inner entrypoint cache by default.", pageBranch);
+  const publicFlow = worker.slice(pageBranch, noStoreFallback);
+  const fallbackFlow = worker.slice(noStoreFallback);
+
+  assert.match(publicFlow, /const responseStartedAt = Date.now\(\)/);
+  assert.match(publicFlow, /logIranianMobileHomepageResponse\(response, request, mobileCarrier, responseStartedAt\)/);
+  assert.match(fallbackFlow, /const responseStartedAt = Date.now\(\)/);
+  assert.match(fallbackFlow, /logIranianMobileHomepageResponse\(response, request, mobileCarrier, responseStartedAt\)/);
+});
