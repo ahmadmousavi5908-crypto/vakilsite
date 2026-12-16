@@ -22,8 +22,8 @@ test("the root layout mounts the deferred contact dock shell", () => {
   assert.match(layout, /<DeferredSocialContactDock \/>/);
   assert.match(layout, /import GlobalMobileMenuController from "\.\.\/components\/GlobalMobileMenuController"/);
   assert.match(layout, /import AttorneyProfileDockController from "\.\.\/components\/AttorneyProfileDockController"/);
-  assert.match(layout, /<GlobalMobileMenu \/>[\\s\\S]*?<GlobalMobileMenuController \/>/);
-  assert.match(layout, /<AttorneyProfileDock \/>[\\s\\S]*?<AttorneyProfileDockController \/>/);
+  assert.ok(layout.indexOf("<GlobalMobileMenu />") < layout.indexOf("<GlobalMobileMenuController />"));
+  assert.ok(layout.indexOf("<AttorneyProfileDock />") < layout.indexOf("<AttorneyProfileDockController />"));
   assert.doesNotMatch(layout, /import SocialContactDock from/);
 });
 
