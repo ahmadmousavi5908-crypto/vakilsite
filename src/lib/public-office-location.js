@@ -5,6 +5,7 @@ const PUBLIC_OFFICE_LOCATION_COLUMNS =
   "office_name,city,province,is_location_public";
 const STRUCTURED_DATA_OFFICE_LOCATION_COLUMNS =
   "office_name,city,province,phone,is_location_public";
+const OFFICE_LOCATION_QUERY_TIMEOUT_MS = 1_200;
 
 async function loadOfficeLocation(columns) {
   const supabase = createPublicClient();
@@ -13,6 +14,7 @@ async function loadOfficeLocation(columns) {
     .select(columns)
     .eq("setting_key", "office_location")
     .eq("is_location_public", true)
+    .abortSignal(AbortSignal.timeout(OFFICE_LOCATION_QUERY_TIMEOUT_MS))
     .maybeSingle();
 
   if (error) throw error;
