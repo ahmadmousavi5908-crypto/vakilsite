@@ -24,10 +24,8 @@ test("encodes Cloudflare edge and carrier network metadata as a Server-Timing de
 test("omits unavailable or invalid fields without emitting unsafe header characters", () => {
   const value = buildCloudflareNetworkTiming({
     asn: Number.NaN,
-    asOrganization: "\r
-Injected: true",
-    colo: "FRA\r
-",
+    asOrganization: "\r\nInjected: true",
+    colo: "FRA\r\n",
     country: "Iran",
     clientTcpRtt: -1,
     clientQuicRtt: Number.POSITIVE_INFINITY,
