@@ -42,6 +42,7 @@ export default async function sitemap() {
     ...practiceAreas.map((area) => ({
       path: "/services/" + area.slug,
       ...getStaticPageSearchSignals("/services/" + area.slug, siteUrl),
+      ...(area.lastReviewed ? { lastModified: area.lastReviewed } : {}),
       changeFrequency: "monthly",
       priority: 0.8,
     })),
