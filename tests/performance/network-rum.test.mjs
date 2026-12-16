@@ -137,6 +137,15 @@ test("sanitizes browser performance metrics and drops unexpected payload fields"
   });
 });
 
+test("accepts legacy browser network payloads and normalizes delivery rate units", () => {
+  const legacyPayload = structuredClone(payload);
+  legacyPayload.network.delivery_rate_bps = legacyPayload.network.delivery_rate_bytes_per_second;
+  delete legacyPayload.network.delivery_rate_bytes_per_second;
+
+  const sanitized = sanitizePerformanceRumPayload(legacyPayload);
+  assert.equal(sanitized.pageNetwork.deliveryRateBytesPerSecond, 11066);
+});
+
 test("builds carrier-specific RUM logs from trusted edge ASN and sanitized browser metrics", () => {
   const diagnostic = buildIranianMobileRumDiagnostic({
     asn: 197207,
