@@ -1,10 +1,11 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 
 const loadServiceFinder = () => import("./ServiceFinder");
-const loadRequestForm = () => import("./RequestForm");
 const loadSocialLinks = () => import("./SocialLinksPublic");
+const DynamicRequestForm = dynamic(() => import("./RequestForm"));
 
 function DeferredWidget({ loadComponent, componentProps = {}, rootMargin, minHeight, preloadOnIdle = false }) {
   const containerRef = useRef(null);
@@ -119,13 +120,5 @@ export function DeferredSocialLinks({ compact = false }) {
 }
 
 export function DeferredRequestForm({ services }) {
-  return (
-    <DeferredWidget
-      loadComponent={loadRequestForm}
-      componentProps={{ services }}
-      rootMargin="3600px 0px"
-      preloadOnIdle
-      minHeight="540px"
-    />
-  );
+  return <DynamicRequestForm services={services} />;
 }
