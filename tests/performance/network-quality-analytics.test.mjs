@@ -19,6 +19,22 @@ test("parses safe carrier, edge, protocol, RTT, and delivery-rate metrics", () =
   );
 });
 
+test("accepts legacy rate metadata while exposing the corrected byte-per-second field", () => {
+  assert.deepEqual(
+    parseCloudflareNetworkTiming([{
+      name: "cfnet",
+      description: "asn=197207|proto=HTTP/2|colo=FRA|tcp=126|rate=30798",
+    }]),
+    {
+      carrier_asn: 197207,
+      edge_colo: "FRA",
+      transport_protocol: "HTTP/2",
+      client_rtt_ms: 126,
+      delivery_rate_bytes_per_second: 30798,
+    },
+  );
+});
+
 test("supports TCP metrics and omits malformed values", () => {
   assert.deepEqual(
     parseCloudflareNetworkTiming([{
