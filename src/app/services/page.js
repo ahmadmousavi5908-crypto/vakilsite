@@ -3,6 +3,7 @@ import JsonLd from "../../components/JsonLd";
 import { practiceAreas } from "../../data/practice-areas";
 import { getSiteUrl } from "../../lib/site-url.mjs";
 import { buildBreadcrumbSchema } from "../../lib/seo/breadcrumb-schema.mjs";
+import { buildItemListSchema, buildSchemaGraph } from "../../lib/seo/structured-content-schema.mjs";
 import { SERVICES_HUB_DESCRIPTION, SERVICES_HUB_TITLE } from "../../lib/seo/services-hub-title.mjs";
 
 export const metadata = {
@@ -34,10 +35,23 @@ export default function ServicesPage() {
         { name: "حوزه‌های خدمات حقوقی" },
       ])
     : null;
+  const structuredPracticeAreas = siteUrl
+    ? buildItemListSchema(siteUrl + "/services", {
+        id: "practice-areas",
+        name: "حوزه‌های خدمات حقوقی",
+        items: practiceAreas.map((area) => ({
+          type: "Service",
+          name: area.title,
+          description: area.description,
+          url: "/services/" + area.slug,
+        })),
+      })
+    : null;
+  const structuredData = buildSchemaGraph(structuredBreadcrumb, structuredPracticeAreas);
 
   return (
     <main className="practice-page" dir="rtl">
-      {structuredBreadcrumb && <JsonLd data={structuredBreadcrumb} />}
+      {structuredData && <JsonLd data={structuredData} />}
       <header className="article-header"><div className="container article-header-inner">
         <Link href="/" className="article-brand">خدمات حقوقی <span>سید احمد موسوی · اهواز و سراسر ایران</span></Link>
         <Link href="/#contact" className="article-header-cta">ثبت درخواست اولیه ←</Link>
