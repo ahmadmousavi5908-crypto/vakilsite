@@ -65,7 +65,7 @@ test("rejects unsafe URLs, invalid page URLs, and empty lists", () => {
     items: [
       { name: "مورد معتبر", url: "/services/property-law" },
       { name: "پیوند خارجی", url: "https://example.com/unsafe" },
-      { name: "نامعتبر", name: " " },
+      { name: " " },
       null,
     ],
   });
