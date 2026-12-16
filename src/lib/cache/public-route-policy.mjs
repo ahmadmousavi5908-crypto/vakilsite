@@ -44,12 +44,12 @@ function hasUnknownOrPrivateCookies(request, { allowPublicSupabaseSession = fals
 
 export function getPublicApiCacheDecision(request) {
   if (!request || request.method !== "GET" || !request.headers) {
-    return { cacheable: false, reason: "invalid_request", ...getCookieCacheDiagnostics({ headers: new Headers() }) };
+    return { cacheable: false, reason: "invalid_request", ...EMPTY_COOKIE_CACHE_DIAGNOSTICS };
   }
 
   const url = new URL(request.url);
   if (url.pathname !== "/api/social-links" || url.search !== "") {
-    return { cacheable: false, reason: "not_allowlisted", ...getCookieCacheDiagnostics(request, { allowPublicSupabaseSession: true }) };
+    return { cacheable: false, reason: "not_allowlisted", ...EMPTY_COOKIE_CACHE_DIAGNOSTICS };
   }
 
   const cookies = getCookieCacheDiagnostics(request, { allowPublicSupabaseSession: true });
