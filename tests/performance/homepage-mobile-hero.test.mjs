@@ -21,11 +21,11 @@ test("keeps the mobile homepage hero compact without changing desktop layout", (
   assert.match(rules, /\.hero \.hero-visual\s*\{[^}]*margin-top:\s*0;/s);
 });
 
-test("loads the homepage service finder only when its section enters the viewport", () => {
+test("starts the homepage service finder before it reaches the mobile viewport", () => {
   assert.match(
     deferredWidgets,
     /loadComponent=\{loadServiceFinder\}[\s\S]*?rootMargin="1200px 0px"/,
-    "The service finder must not download or execute near the initial viewport.",
+    "The service finder must start loading ahead of the viewport, without preloading on idle.",
   );
 });
 
