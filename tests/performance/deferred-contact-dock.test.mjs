@@ -12,13 +12,33 @@ const toggle = read("../../src/components/SocialContactDockToggle.jsx");
 const styles = read("../../src/app/globals.css");
 const socialLoader = read("../../src/lib/public-social-links-client.mjs");
 const deferredWidgets = read("../../src/components/DeferredHomepageWidgets.jsx");
+const menuController = read("../../src/components/GlobalMobileMenuController.jsx");
+const profileController = read("../../src/components/AttorneyProfileDockController.jsx");
 const socialLinks = read("../../src/components/SocialLinksPublic.jsx");
 const socialLinksRoute = read("../../src/app/api/social-links/route.js");
 
 test("the root layout mounts the deferred contact dock shell", () => {
   assert.match(layout, /import DeferredSocialContactDock from "\.\.\/components\/DeferredSocialContactDock"/);
   assert.match(layout, /<DeferredSocialContactDock \/>/);
+  assert.match(layout, /import GlobalMobileMenuController from "\.\.\/components\/GlobalMobileMenuController"/);
+  assert.match(layout, /import AttorneyProfileDockController from "\.\.\/components\/AttorneyProfileDockController"/);
+  assert.match(layout, /<GlobalMobileMenuController>\\s*<GlobalMobileMenu \/>[\\s\\S]*?<\\/GlobalMobileMenuController>/);
+  assert.match(layout, /<AttorneyProfileDockController>\\s*<AttorneyProfileDock \/>[\\s\\S]*?<\\/AttorneyProfileDockController>/);
   assert.doesNotMatch(layout, /import SocialContactDock from/);
+});
+
+
+test("mounts independent global dismissal controllers and coordinates all three docks", () => {
+  assert.match(menuController, /document\.addEventListener\("pointerdown", closeOnOutside\)/);
+  assert.match(menuController, /document\.addEventListener\("keydown", closeOnEscape\)/);
+  assert.match(menuController, /root\.addEventListener\("toggle", handleToggle\)/);
+  assert.match(menuController, /window\.dispatchEvent\(new CustomEvent\("vakilsite:dock-open", \{ detail: "menu" \}\)\)/);
+  assert.match(menuController, /window\.addEventListener\("vakilsite:dock-open", closeOnOtherDock\)/);
+  assert.match(profileController, /document\.addEventListener\("pointerdown", closeOnOutside\)/);
+  assert.match(profileController, /document\.addEventListener\("keydown", closeOnEscape\)/);
+  assert.match(profileController, /window\.addEventListener\("vakilsite:dock-open", closeOnOtherDock\)/);
+  assert.match(dock, /window\.addEventListener\("vakilsite:dock-open", onOtherDock\)/);
+  assert.doesNotMatch(dock, /profileRoot|mobileMenuRoot|onProfileToggle|onMobileMenuToggle/);
 });
 
 test("keeps dock code intent-gated and warms public contact data after DOM readiness and idle", () => {
@@ -76,7 +96,9 @@ test("does not cache a no-store contact response", async () => {
   assert.equal(calls, 2);
 });
 test("footer contacts and the request form preload before entering the viewport without nested observers", () => {
-  assert.equal((deferredWidgets.match(/rootMargin="1000px 0px"/g) || []).length, 2);
+  assert.match(deferredWidgets, /loadComponent=\{loadSocialLinks\}[\s\S]*?rootMargin="2000px 0px"[\s\S]*?preloadOnIdle/);
+  assert.match(deferredWidgets, /loadComponent=\{loadRequestForm\}[\s\S]*?rootMargin="2400px 0px"[\s\S]*?preloadOnIdle/);
+  assert.match(deferredWidgets, /window\.requestIdleCallback\(preload, \{ timeout: 1500 \}\)/);
   assert.doesNotMatch(socialLinks, /new IntersectionObserver/);
   assert.doesNotMatch(socialLinks, /rootRef/);
   assert.ok(socialLinks.includes("loadPublicSocialLinks()"));
