@@ -34,7 +34,7 @@ test("starts the homepage service finder before it reaches the mobile viewport",
 
 
 test("keeps the consultation form and footer contacts in the initial homepage render", () => {
-  assert.match(homepage, /HomepageRequestForm, HomepageFooterContacts/);
+  assert.match(homepage, /HomepageFooterContacts, HomepageRequestForm/);
   assert.match(homepage, /<HomepageRequestForm services=\{requestServices\} \/>/);
   assert.match(homepage, /<HomepageFooterContacts \/>/);
   assert.match(conversionWidgets, /dynamic\(\(\) => import\("\.\/RequestForm"\)/);
