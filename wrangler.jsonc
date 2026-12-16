@@ -39,7 +39,7 @@
   ],
   "cache": {
     "enabled": true,
-    "cross_version_cache": false
+    "cross_version_cache": true
   },
   "exports": {
     "default": {
