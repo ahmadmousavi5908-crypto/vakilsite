@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { isCacheableMavisAsset, isCacheablePublicApi, isCacheablePublicImage, isCacheablePublicPage, isPublicHtmlPage } from "../../src/lib/cache/public-route-policy.mjs";
+import { getPublicPageCacheDecision, isCacheableMavisAsset, isCacheablePublicApi, isCacheablePublicImage, isCacheablePublicPage, isPublicHtmlPage } from "../../src/lib/cache/public-route-policy.mjs";
 
 const publicPaths = [
   "/",
@@ -33,6 +33,39 @@ const publicPaths = [
 function createRequest(path, init = {}) {
   return new Request(new URL(path, "https://vakilahmadmousavi.ir"), init);
 }
+
+
+test("explains public HTML cache bypasses using cookie names only, never cookie values", () => {
+  const challengeCookies = createRequest("/", {
+    headers: { Cookie: "__cf_bm=private-bot-value; cf_chl_rc_i=private-challenge-value" },
+  });
+  const challengeDecision = getPublicPageCacheDecision(challengeCookies);
+  assert.deepEqual(challengeDecision, {
+    cacheable: false,
+    reason: "unknown_cookie",
+    cookieCount: 2,
+    unknownCookieCount: 2,
+    hasCloudflareBotCookie: true,
+    hasCloudflareChallengeCookie: true,
+    hasCloudflareClearanceCookie: false,
+    hasSupabaseSessionCookie: false,
+  });
+  assert.doesNotMatch(JSON.stringify(challengeDecision), /private-bot-value|private-challenge-value/);
+
+  const clearanceDecision = getPublicPageCacheDecision(createRequest("/", {
+    headers: { Cookie: "cf_clearance=private-clearance-value" },
+  }));
+  assert.equal(clearanceDecision.cacheable, true);
+  assert.equal(clearanceDecision.reason, "public");
+  assert.equal(clearanceDecision.unknownCookieCount, 0);
+  assert.equal(clearanceDecision.hasCloudflareClearanceCookie, true);
+
+  const sessionDecision = getPublicPageCacheDecision(createRequest("/", {
+    headers: { Cookie: "sb-jroflcmiczfwtmiaxmpd-auth-token=private-session-value" },
+  }));
+  assert.equal(sessionDecision.cacheable, true);
+  assert.equal(sessionDecision.hasSupabaseSessionCookie, true);
+});
 
 test("allows only explicitly approved public HTML routes", () => {
   for (const path of publicPaths) {
@@ -187,7 +220,8 @@ test("routes only the public contact API through its response-controlled edge ca
 test("normalizes opt-in performance diagnostics to the normal homepage cache key", () => {
   const worker = readFileSync(new URL("../../custom-worker.js", import.meta.url), "utf8");
   assert.ok(worker.includes("const cacheRequest = stripPerformanceDiagnosticParam(request)"));
-  assert.ok(worker.includes("if (isCacheablePublicPage(cacheRequest))"));
+  assert.ok(worker.includes("const publicPageCacheDecision = getPublicPageCacheDecision(cacheRequest)"));
+  assert.ok(worker.includes("if (publicPageCacheDecision.cacheable)"));
   assert.ok(worker.includes('headers.set("X-Robots-Tag", "noindex, nofollow")'));
 });
 
