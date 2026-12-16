@@ -25,6 +25,15 @@ const CACHEABLE_PUBLIC_PATHS = new Set([
   "/services/tax-law",
 ]);
 
+const EMPTY_COOKIE_CACHE_DIAGNOSTICS = {
+  cookieCount: 0,
+  unknownCookieCount: 0,
+  hasCloudflareBotCookie: false,
+  hasCloudflareChallengeCookie: false,
+  hasCloudflareClearanceCookie: false,
+  hasSupabaseSessionCookie: false,
+};
+
 // Cloudflare clearance proves challenge completion; it does not personalize public HTML.
 const NON_PERSONAL_PUBLIC_COOKIE_NAME = /^(?:_ga(?:_[a-z0-9]+)?|_gid|_gat(?:_[a-z0-9]+)?|_gcl_(?:au|aw|dc|gb|gs)|__utm[a-z]+|cf_clearance)$/i;
 const PUBLIC_SUPABASE_SESSION_COOKIE_NAME = /^sb-jroflcmiczfwtmiaxmpd-auth-token(?:\.\d+)?$/i;
