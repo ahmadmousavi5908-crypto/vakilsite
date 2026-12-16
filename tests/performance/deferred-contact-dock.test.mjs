@@ -29,12 +29,12 @@ test("the root layout mounts the deferred contact dock shell", () => {
 
 
 test("mounts independent global dismissal controllers and coordinates all three docks", () => {
-  assert.match(menuController, /document\.addEventListener\("pointerdown", closeOnOutside\)/);
+  assert.match(menuController, /document\.addEventListener\("pointerdown", closeOnOutside, true\)/);
   assert.match(menuController, /document\.addEventListener\("keydown", closeOnEscape\)/);
   assert.match(menuController, /root\.addEventListener\("toggle", handleToggle\)/);
   assert.match(menuController, /window\.dispatchEvent\(new CustomEvent\("vakilsite:dock-open", \{ detail: "menu" \}\)\)/);
   assert.match(menuController, /window\.addEventListener\("vakilsite:dock-open", closeOnOtherDock\)/);
-  assert.match(profileController, /document\.addEventListener\("pointerdown", closeOnOutside\)/);
+  assert.match(profileController, /document\.addEventListener\("pointerdown", closeOnOutside, true\)/);
   assert.match(profileController, /document\.addEventListener\("keydown", closeOnEscape\)/);
   assert.match(profileController, /window\.addEventListener\("vakilsite:dock-open", closeOnOtherDock\)/);
   assert.match(dock, /window\.addEventListener\("vakilsite:dock-open", onOtherDock\)/);
