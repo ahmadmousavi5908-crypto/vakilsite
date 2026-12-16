@@ -116,6 +116,13 @@ export default async function ArticleDetailPage({ params }) {
         inLanguage: "fa-IR",
         articleSection: article.category,
         ...(structuredKeywords.length ? { keywords: structuredKeywords.join(", ") } : {}),
+        ...(article.sources.length ? {
+          citation: article.sources.map((source) => ({
+            "@type": "CreativeWork",
+            name: source.label || source.title,
+            url: source.url,
+          })),
+        } : {}),
         mainEntityOfPage: {
           "@type": "WebPage",
           "@id": articleUrl,
