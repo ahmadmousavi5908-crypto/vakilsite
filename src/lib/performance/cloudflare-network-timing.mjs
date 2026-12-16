@@ -70,6 +70,10 @@ export function buildIranianMobileNetworkDiagnostic(request, response, { setEdge
     colo: safeToken(cf.colo, /^[A-Z]{3}$/),
     country: safeToken(cf.country, /^[A-Z]{2}$/),
     protocol: safeToken(cf.httpProtocol, /^HTTP\/(?:1\.1|2|3)$/),
+    tlsKeyExchangeGroup: safeToken(
+      cf.tlsClientKeyExchangeGroup,
+      /^(?:X25519MLKEM768|X25519|P-256|P-384|P-521|UNK|NONE)$/,
+    ),
     tcpRttMs: safeMetric(cf.clientTcpRtt),
     quicRttMs: safeMetric(cf.clientQuicRtt),
     deliveryRateBps: safeMetric(cf.edgeL4?.deliveryRate),
