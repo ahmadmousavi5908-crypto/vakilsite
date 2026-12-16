@@ -49,6 +49,13 @@ export function sanitizePerformanceRumPayload(payload) {
     lcpMs: safeMetric(source.lcpMs),
     fcpMs: safeMetric(source.fcpMs),
     ttfbMs: safeMetric(source.ttfbMs),
+    documentResponseEndMs: safeMetric(source.documentResponseEndMs),
+    documentDomContentLoadedMs: safeMetric(source.documentDomContentLoadedMs),
+    documentLoadEventMs: safeMetric(source.documentLoadEventMs),
+    documentTransferBytes: safeMetric(source.documentTransferBytes, 20000000),
+    documentDecodedBytes: safeMetric(source.documentDecodedBytes, 20000000),
+    resourceCount: safeMetric(source.resourceCount, 2000),
+    resourceErrorCount: safeMetric(source.resourceErrorCount, 2000),
     dnsMs: safeMetric(source.dnsMs, 30000),
     connectMs: safeMetric(source.connectMs, 30000),
     tlsMs: safeMetric(source.tlsMs, 30000),
@@ -201,6 +208,17 @@ export async function handleIranianMobileRumRequest(request) {
       lcpElement: record.lcpElement,
       lcpResourceType: record.lcpResourceType,
     };
+    const document = {
+      carrier: record.carrier,
+      asn: record.asn,
+      documentResponseEndMs: record.documentResponseEndMs,
+      documentDomContentLoadedMs: record.documentDomContentLoadedMs,
+      documentLoadEventMs: record.documentLoadEventMs,
+      documentTransferBytes: record.documentTransferBytes,
+      documentDecodedBytes: record.documentDecodedBytes,
+      resourceCount: record.resourceCount,
+      resourceErrorCount: record.resourceErrorCount,
+    };
     const challenge = {
       carrier: record.carrier,
       asn: record.asn,
@@ -221,6 +239,7 @@ export async function handleIranianMobileRumRequest(request) {
     console.info("[IR_MOBILE_RUM]", JSON.stringify(summary));
     console.info("[IR_MOBILE_RUM_NETWORK]", JSON.stringify(network));
     console.info("[IR_MOBILE_RUM_LCP]", JSON.stringify(lcp));
+    console.info("[IR_MOBILE_RUM_DOCUMENT]", JSON.stringify(document));
     console.info("[IR_MOBILE_RUM_CHALLENGE]", JSON.stringify(challenge));
   }
 
