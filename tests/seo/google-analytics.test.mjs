@@ -300,7 +300,7 @@ test("tracks privacy-safe real visitor network quality samples", () => {
         edge_colo: "FRA",
         transport_protocol: "HTTP/3",
         client_rtt_ms: 84,
-        delivery_rate_bps: 245760,
+        delivery_rate_bytes_per_second: 245760,
       },
     ]]);
     assert.equal(trackNetworkQualitySample([], "/"), false);
