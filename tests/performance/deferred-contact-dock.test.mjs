@@ -11,7 +11,6 @@ const dock = read("../../src/components/SocialContactDock.jsx");
 const toggle = read("../../src/components/SocialContactDockToggle.jsx");
 const styles = read("../../src/app/globals.css");
 const socialLoader = read("../../src/lib/public-social-links-client.mjs");
-const deferredWidgets = read("../../src/components/DeferredHomepageWidgets.jsx");
 const menuController = read("../../src/components/GlobalMobileMenuController.jsx");
 const profileController = read("../../src/components/AttorneyProfileDockController.jsx");
 const socialLinks = read("../../src/components/SocialLinksPublic.jsx");
