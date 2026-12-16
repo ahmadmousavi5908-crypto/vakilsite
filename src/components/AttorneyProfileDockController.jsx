@@ -12,6 +12,7 @@ export default function AttorneyProfileDockController({ children }) {
     const syncLabel = () => {
       const open = root.open;
       summary.setAttribute("aria-label", open ? "بستن معرفی وکیل" : "دیدن وکیل");
+      summary.setAttribute("aria-expanded", String(open));
       if (label) label.textContent = open ? "بستن معرفی" : "دیدن وکیل";
     };
 
@@ -48,7 +49,7 @@ export default function AttorneyProfileDockController({ children }) {
     };
 
     root.addEventListener("toggle", handleToggle);
-    document.addEventListener("pointerdown", closeOnOutside);
+    document.addEventListener("pointerdown", closeOnOutside, true);
     document.addEventListener("keydown", closeOnEscape);
     document.addEventListener("click", closeAfterNavigation);
     window.addEventListener("vakilsite:dock-open", closeOnOtherDock);
@@ -56,12 +57,12 @@ export default function AttorneyProfileDockController({ children }) {
 
     return () => {
       root.removeEventListener("toggle", handleToggle);
-      document.removeEventListener("pointerdown", closeOnOutside);
+      document.removeEventListener("pointerdown", closeOnOutside, true);
       document.removeEventListener("keydown", closeOnEscape);
       document.removeEventListener("click", closeAfterNavigation);
       window.removeEventListener("vakilsite:dock-open", closeOnOtherDock);
     };
   }, []);
 
-  return children;
+  return children ?? null;
 }

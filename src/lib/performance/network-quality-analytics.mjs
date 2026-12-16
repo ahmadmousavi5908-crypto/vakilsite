@@ -52,6 +52,7 @@ export function buildBrowserPerformancePayload({
     lastShiftTime = entry.startTime;
     clsValue = Math.max(clsValue, sessionValue);
   }
+  const resourceErrorCount = resourceEntries.filter((entry) => Number.isFinite(entry?.responseStatus) && entry.responseStatus >= 400).length;
   const challengeScriptEntries = resourceEntries.filter((entry) => (
     typeof entry?.name === "string" &&
     entry.name.includes("/cdn-cgi/challenge-platform/")
@@ -100,6 +101,13 @@ export function buildBrowserPerformancePayload({
       lcpMs: safeDuration(lcpEntry?.startTime),
       fcpMs: safeDuration(fcpEntry?.startTime),
       ttfbMs: safeDuration(navigationEntry?.responseStart - navigationEntry?.requestStart),
+      documentResponseEndMs: safeDuration(navigationEntry?.responseEnd),
+      documentDomContentLoadedMs: safeDuration(navigationEntry?.domContentLoadedEventEnd),
+      documentLoadEventMs: safeDuration(navigationEntry?.loadEventEnd),
+      documentTransferBytes: safeDuration(navigationEntry?.transferSize, 20000000),
+      documentDecodedBytes: safeDuration(navigationEntry?.decodedBodySize, 20000000),
+      resourceCount: safeDuration(resourceEntries.length, 2000),
+      resourceErrorCount: safeDuration(resourceErrorCount, 2000),
       dnsMs: safeDuration(navigationEntry?.domainLookupEnd - navigationEntry?.domainLookupStart, 30000),
       connectMs: safeDuration(navigationEntry?.connectEnd - navigationEntry?.connectStart, 30000),
       tlsMs: tlsStart === null ? null : safeDuration(navigationEntry.connectEnd - tlsStart, 30000),

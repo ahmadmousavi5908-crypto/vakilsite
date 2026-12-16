@@ -4062,7 +4062,7 @@ div.section-heading > div > h2 > em {
 .request-channel-feedback{margin:9px 0 0;padding:9px 11px;border:1px solid #e4dcc8;border-right:3px solid #b79a5b;border-radius:9px;background:#fbf8f0;color:#455365;font-size:10px;line-height:1.9}
 
 
-/* Defer rendering work for long homepage sections below the initial viewport. */
+/* Defer non-conversion sections only; keep the request form section in normal layout so its observer can prefetch before scroll. */
 @supports (content-visibility: auto) {
   .services-section {
     content-visibility: auto;
@@ -4097,11 +4097,6 @@ div.section-heading > div > h2 > em {
   .connection-section {
     content-visibility: auto;
     contain-intrinsic-size: auto none auto 24rem;
-  }
-
-  .contact-section {
-    content-visibility: auto;
-    contain-intrinsic-size: auto none auto 50rem;
   }
 
   .faq-section {
@@ -4140,9 +4135,6 @@ div.section-heading > div > h2 > em {
       contain-intrinsic-size: auto none auto 30rem;
     }
 
-    .contact-section {
-      contain-intrinsic-size: auto none auto 64rem;
-    }
 
     .faq-section {
       contain-intrinsic-size: auto none auto 50rem;

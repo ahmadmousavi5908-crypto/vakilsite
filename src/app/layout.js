@@ -2,7 +2,9 @@ import "./globals.css";
 import DeferredSocialContactDock from "../components/DeferredSocialContactDock";
 import GoogleAnalytics from "../components/GoogleAnalytics";
 import AttorneyProfileDock from "../components/AttorneyProfileDock";
+import AttorneyProfileDockController from "../components/AttorneyProfileDockController";
 import GlobalMobileMenu from "../components/GlobalMobileMenu";
+import GlobalMobileMenuController from "../components/GlobalMobileMenuController";
 import { getSiteUrl } from "../lib/site-url.mjs";
 
 const siteUrl = getSiteUrl();
@@ -74,7 +76,9 @@ export default function RootLayout({ children }) {
         {children}
         <GoogleAnalytics measurementId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID} />
         <GlobalMobileMenu />
+        <GlobalMobileMenuController />
         <AttorneyProfileDock />
+        <AttorneyProfileDockController />
         <DeferredSocialContactDock />
       </body>
     </html>

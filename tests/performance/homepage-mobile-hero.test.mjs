@@ -21,14 +21,28 @@ test("keeps the mobile homepage hero compact without changing desktop layout", (
   assert.match(rules, /\.hero \.hero-visual\s*\{[^}]*margin-top:\s*0;/s);
 });
 
-test("loads the homepage service finder only when its section enters the viewport", () => {
+test("starts the homepage service finder before it reaches the mobile viewport", () => {
   assert.match(
     deferredWidgets,
-    /loadComponent=\{loadServiceFinder\}[\s\S]*?rootMargin="0px"/,
-    "The service finder must not download or execute near the initial viewport.",
+    /loadComponent=\{loadServiceFinder\}[\s\S]*?rootMargin="1200px 0px"/,
+    "The service finder must start loading ahead of the viewport, without preloading on idle.",
   );
 });
 
+
+
+test("preloads the request form and footer contact module before users reach the lower page", () => {
+  assert.match(deferredWidgets, /loadComponent=\{loadRequestForm\}[\s\S]*?rootMargin="2400px 0px"[\s\S]*?preloadOnIdle/);
+  assert.match(deferredWidgets, /loadComponent=\{loadSocialLinks\}[\s\S]*?rootMargin="2000px 0px"[\s\S]*?preloadOnIdle/);
+  assert.match(deferredWidgets, /requestIdleCallback\(preload, \{ timeout: 3000 \}\)/);
+  assert.match(deferredWidgets, /loadPromiseRef\.current/);
+});
+
+
+test("keeps the consultation form section observable instead of skipping its layout", () => {
+  assert.doesNotMatch(css, /\.contact-section\s*\{[^}]*content-visibility:\s*auto;/s);
+  assert.doesNotMatch(css, /\.contact-section\s*\{[^}]*contain-intrinsic-size:\s*auto none auto 64rem;/s);
+});
 
 test("does not preload or generate an unused local font on the critical path", () => {
   assert.doesNotMatch(layout, /Vazirmatn-variable[.]woff2/);

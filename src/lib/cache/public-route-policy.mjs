@@ -25,6 +25,15 @@ const CACHEABLE_PUBLIC_PATHS = new Set([
   "/services/tax-law",
 ]);
 
+const EMPTY_COOKIE_CACHE_DIAGNOSTICS = {
+  cookieCount: 0,
+  unknownCookieCount: 0,
+  hasCloudflareBotCookie: false,
+  hasCloudflareChallengeCookie: false,
+  hasCloudflareClearanceCookie: false,
+  hasSupabaseSessionCookie: false,
+};
+
 // Cloudflare clearance proves challenge completion; it does not personalize public HTML.
 const NON_PERSONAL_PUBLIC_COOKIE_NAME = /^(?:_ga(?:_[a-z0-9]+)?|_gid|_gat(?:_[a-z0-9]+)?|_gcl_(?:au|aw|dc|gb|gs)|__utm[a-z]+|cf_clearance)$/i;
 const PUBLIC_SUPABASE_SESSION_COOKIE_NAME = /^sb-jroflcmiczfwtmiaxmpd-auth-token(?:\.\d+)?$/i;
@@ -42,21 +51,33 @@ function hasUnknownOrPrivateCookies(request, { allowPublicSupabaseSession = fals
   });
 }
 
-export function isCacheablePublicApi(request) {
-  if (!request || request.method !== "GET" || !request.headers) return false;
+export function getPublicApiCacheDecision(request) {
+  if (!request || request.method !== "GET" || !request.headers) {
+    return { cacheable: false, reason: "invalid_request", ...EMPTY_COOKIE_CACHE_DIAGNOSTICS };
+  }
+
   const url = new URL(request.url);
-  if (url.pathname !== "/api/social-links" || url.search !== "") return false;
-  if (hasUnknownOrPrivateCookies(request, { allowPublicSupabaseSession: true }) || request.headers.has("Authorization")) return false;
+  if (url.pathname !== "/api/social-links" || url.search !== "") {
+    return { cacheable: false, reason: "not_allowlisted", ...EMPTY_COOKIE_CACHE_DIAGNOSTICS };
+  }
+
+  const cookies = getCookieCacheDiagnostics(request, { allowPublicSupabaseSession: true });
+  if (cookies.unknownCookieCount > 0) return { cacheable: false, reason: "unknown_cookie", ...cookies };
+  if (request.headers.has("Authorization")) return { cacheable: false, reason: "authorization", ...cookies };
 
   if (
     request.headers.get("RSC") === "1" ||
     request.headers.has("Next-Router-Prefetch") ||
     request.headers.has("Next-Router-Segment-Prefetch")
   ) {
-    return false;
+    return { cacheable: false, reason: "rsc_or_prefetch", ...cookies };
   }
 
-  return true;
+  return { cacheable: true, reason: "public", ...cookies };
+}
+
+export function isCacheablePublicApi(request) {
+  return getPublicApiCacheDecision(request).cacheable;
 }
 
 export function isPublicHtmlPage(request) {
@@ -74,10 +95,41 @@ export function isPublicHtmlPage(request) {
   return CACHEABLE_PUBLIC_PATHS.has(new URL(request.url).pathname);
 }
 
-export function isCacheablePublicPage(request) {
-  if (!request || request.method !== "GET" || !request.headers) return false;
+function getCookieCacheDiagnostics(request, { allowPublicSupabaseSession = false } = {}) {
+  const cookieHeader = request.headers.get("Cookie");
+  const names = cookieHeader?.split(";").map((part) => {
+    const separator = part.indexOf("=");
+    return (separator < 0 ? part : part.slice(0, separator)).trim();
+  }).filter(Boolean) ?? [];
+  const hasCloudflareBotCookie = names.some((name) => name.toLowerCase() === "__cf_bm");
+  const hasCloudflareChallengeCookie = names.some((name) => name.toLowerCase().startsWith("cf_chl_"));
+  const hasCloudflareClearanceCookie = names.some((name) => name.toLowerCase() === "cf_clearance");
+  const hasSupabaseSessionCookie = names.some((name) => PUBLIC_SUPABASE_SESSION_COOKIE_NAME.test(name));
+  const unknownCookieCount = names.filter((name) => {
+    if (NON_PERSONAL_PUBLIC_COOKIE_NAME.test(name)) return false;
+    if (allowPublicSupabaseSession && PUBLIC_SUPABASE_SESSION_COOKIE_NAME.test(name)) return false;
+    return true;
+  }).length;
+
+  return {
+    cookieCount: names.length,
+    unknownCookieCount,
+    hasCloudflareBotCookie,
+    hasCloudflareChallengeCookie,
+    hasCloudflareClearanceCookie,
+    hasSupabaseSessionCookie,
+  };
+}
+
+export function getPublicPageCacheDecision(request) {
+  if (!request || request.method !== "GET" || !request.headers) {
+    return { cacheable: false, reason: "invalid_request", ...getCookieCacheDiagnostics({ headers: new Headers() }) };
+  }
+
   const url = new URL(request.url);
-  if (hasUnknownOrPrivateCookies(request, { allowPublicSupabaseSession: url.pathname === "/" }) || request.headers.has("Authorization")) return false;
+  const cookies = getCookieCacheDiagnostics(request, { allowPublicSupabaseSession: url.pathname === "/" });
+  if (cookies.unknownCookieCount > 0) return { cacheable: false, reason: "unknown_cookie", ...cookies };
+  if (request.headers.has("Authorization")) return { cacheable: false, reason: "authorization", ...cookies };
 
   if (
     request.headers.get("RSC") === "1" ||
@@ -85,10 +137,15 @@ export function isCacheablePublicPage(request) {
     request.headers.has("Next-Router-Prefetch") ||
     request.headers.has("Next-Router-Segment-Prefetch")
   ) {
-    return false;
+    return { cacheable: false, reason: "rsc_or_prefetch", ...cookies };
   }
 
-  return CACHEABLE_PUBLIC_PATHS.has(url.pathname);
+  if (!CACHEABLE_PUBLIC_PATHS.has(url.pathname)) return { cacheable: false, reason: "not_allowlisted", ...cookies };
+  return { cacheable: true, reason: "public", ...cookies };
+}
+
+export function isCacheablePublicPage(request) {
+  return getPublicPageCacheDecision(request).cacheable;
 }
 
 const PUBLIC_IMAGE_QUALITIES = new Set(["75", "82"]);
