@@ -71,6 +71,8 @@ jobs:
         run: |
           set -euo pipefail
           npm run indexnow:prepare
+          node scripts/prepare-local-font.mjs
+          test -s public/fonts/Vazirmatn-variable.woff2
           node --input-type=module <<'NODE'
           import { resolveIndexNowKey } from "./scripts/indexnow-key-config.mjs";
           const key = await resolveIndexNowKey({
@@ -84,6 +86,11 @@ jobs:
           NODE
 
           npx opennextjs-cloudflare build
+
+          if [ ! -s .open-next/assets/fonts/Vazirmatn-variable.woff2 ]; then
+            echo "::error::The generated Vazirmatn font is missing from the production Worker assets."
+            exit 1
+          fi
 
           if ! grep -R -F -q --binary-files=text "$NEXT_PUBLIC_GA_MEASUREMENT_ID" .open-next; then
             echo "::error::The production Worker bundle does not contain the configured Google Analytics measurement ID."
@@ -153,11 +160,23 @@ jobs:
           base="https://vakilahmadmousavi.ir"
           article_path="/articles/unified-judicial-precedent-874-electronic-monitoring-before-prison"
 
-          for route in "/" "/articles" "$article_path" "/sitemap.xml" "/robots.txt"; do
+          for route in "/" "/articles" "$article_path" "/sitemap.xml" "/robots.txt" "/fonts/Vazirmatn-variable.woff2"; do
             echo "Checking $route"
             curl --fail --silent --show-error --location --retry 12 --retry-delay 5 --retry-all-errors \
               "$base$route" -o /tmp/vakilsite-smoke-response
           done
+
+          echo "Checking the deployed Vazirmatn WOFF2 asset"
+          curl --fail --silent --show-error --location --retry 12 --retry-delay 5 --retry-all-errors \
+            "$base/fonts/Vazirmatn-variable.woff2" -o /tmp/vakilsite-font.woff2
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const font = fs.readFileSync("/tmp/vakilsite-font.woff2");
+          if (font.subarray(0, 4).toString("ascii") !== "wOF2") {
+            throw new Error("The deployed Vazirmatn asset is not a valid WOFF2 file.");
+          }
+          console.log("Deployed Vazirmatn WOFF2 verified:", font.length, "bytes.");
+          NODE
 
           echo "Checking public office-location API and first-party LegalService JSON-LD"
           curl --fail --silent --show-error --location --retry 12 --retry-delay 5 --retry-all-errors \
