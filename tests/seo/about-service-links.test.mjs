@@ -15,14 +15,20 @@ test("attorney profile links directly to every canonical legal service page", ()
   assert.equal((practiceAreas.match(/["']?slug["']?:\s*"/g) || []).length, 13);
 });
 
-test("homepage features property, registration, tax, and inheritance service cards", () => {
-  assert.match(homePage, /title: "دعاوی ملکی"/);
-  assert.match(homePage, /slug: "registration-law"/);
-  assert.match(homePage, /slug: "tax-law"/);
-  assert.match(homePage, /slug: "inheritance-estate"/);
+test("homepage uses exact primary anchors for property, registration, tax, and inheritance", () => {
+  const serviceCards = homePage.match(/const services = \[([\s\S]*?)\];/)?.[1] || "";
+  for (const [slug, title] of [
+    ["property-law", "وکیل ملکی اهواز"],
+    ["registration-law", "وکیل ثبتی اهواز"],
+    ["tax-law", "وکیل مالیاتی اهواز"],
+    ["inheritance-estate", "وکیل ارث اهواز"],
+  ]) {
+    assert.match(serviceCards, new RegExp(`slug: "${slug}", title: "${title}"`));
+  }
+  const propertyCard = serviceCards.match(/\{[^{}]*slug: "property-law"[^{}]*\}/)?.[0] || "";
+  assert.doesNotMatch(propertyCard, /ثبتی/);
   assert.match(homePage, /href=\{"\/services\/" \+ s\.slug\}/);
   assert.match(homePage, /مشاهده همه ۱۳ حوزه حقوقی و تخصصی/);
   assert.doesNotMatch(homePage, /href="\/services\/registration-law">/);
-  const serviceCards = homePage.match(/const services = \[([\s\S]*?)\];/)?.[1] || "";
   assert.equal((serviceCards.match(/slug: "/g) || []).length, 9);
 });
