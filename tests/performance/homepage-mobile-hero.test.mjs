@@ -37,7 +37,9 @@ test("keeps the consultation form and footer contacts in the initial homepage re
   assert.match(homepage, /HomepageRequestForm, HomepageFooterContacts/);
   assert.match(homepage, /<HomepageRequestForm services=\{requestServices\} \/>/);
   assert.match(homepage, /<HomepageFooterContacts \/>/);
-  assert.match(conversionWidgets, /dynamic\(\(\) => import\("\.\/RequestForm"\)/);\n  assert.match(conversionWidgets, /dynamic\(\(\) => import\("\.\/SocialLinksPublic"\)/);\n  assert.doesNotMatch(conversionWidgets, /ssr:\s*false/);
+  assert.match(conversionWidgets, /dynamic\(\(\) => import\("\.\/RequestForm"\)/);
+  assert.match(conversionWidgets, /dynamic\(\(\) => import\("\.\/SocialLinksPublic"\)/);
+  assert.doesNotMatch(conversionWidgets, /ssr:\s*false/);
   assert.doesNotMatch(homepage, /DeferredRequestForm|DeferredSocialLinks/);
   assert.match(deferredWidgets, /loadComponent=\{loadServiceFinder\}[\s\S]*?rootMargin="1200px 0px"/);
 });
