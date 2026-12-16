@@ -74,6 +74,12 @@ export function buildIranianMobileNetworkDiagnostic(request, response, { setEdge
     quicRttMs: safeMetric(cf.clientQuicRtt),
     deliveryRateBps: safeMetric(cf.edgeL4?.deliveryRate),
     responseStatus: Number.isInteger(response?.status) ? response.status : null,
+    responseHasSetCookie: Boolean(response?.headers?.has?.("Set-Cookie")),
+    responseVaryCookie: /(?:^|,)\\s*cookie\\s*(?:,|$)/i.test(response?.headers?.get?.("Vary") || ""),
+    responseVaryStar: (response?.headers?.get?.("Vary") || "").trim() === "*",
+    responseCacheControlPublic: /\\bpublic\\b/i.test(response?.headers?.get?.("Cache-Control") || ""),
+    responseCacheControlNoStore: /\\bno-store\\b/i.test(response?.headers?.get?.("Cache-Control") || ""),
+    responseCdnCacheControlPublic: /\\bpublic\\b/i.test(response?.headers?.get?.("Cloudflare-CDN-Cache-Control") || ""),
     edgeCachePolicy: setEdgeCacheControl ? "public" : "bypass",
   };
 
