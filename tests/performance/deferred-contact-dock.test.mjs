@@ -11,11 +11,14 @@ const dock = read("../../src/components/SocialContactDock.jsx");
 const toggle = read("../../src/components/SocialContactDockToggle.jsx");
 const styles = read("../../src/app/globals.css");
 const socialLoader = read("../../src/lib/public-social-links-client.mjs");
-const deferredWidgets = read("../../src/components/DeferredHomepageWidgets.jsx");
 const menuController = read("../../src/components/GlobalMobileMenuController.jsx");
 const profileController = read("../../src/components/AttorneyProfileDockController.jsx");
 const socialLinks = read("../../src/components/SocialLinksPublic.jsx");
 const socialLinksRoute = read("../../src/app/api/social-links/route.js");
+const homepage = read("../../src/app/page.js");
+const conversionWidgets = read("../../src/components/HomepageConversionWidgets.jsx");
+const requestForm = read("../../src/components/RequestForm.jsx");
+const dismissButton = read("../../src/components/DockDismissButton.jsx");
 
 test("the root layout mounts the deferred contact dock shell", () => {
   assert.match(layout, /import DeferredSocialContactDock from "\.\.\/components\/DeferredSocialContactDock"/);
@@ -95,16 +98,35 @@ test("does not cache a no-store contact response", async () => {
   await load();
   assert.equal(calls, 2);
 });
-test("footer contacts and the request form preload before entering the viewport without nested observers", () => {
-  assert.match(deferredWidgets, /loadComponent=\{loadSocialLinks\}[\s\S]*?rootMargin="2000px 0px"[\s\S]*?preloadOnIdle/);
-  assert.match(deferredWidgets, /loadComponent=\{loadRequestForm\}[\s\S]*?rootMargin="2400px 0px"[\s\S]*?preloadOnIdle/);
-  assert.match(deferredWidgets, /window\.requestIdleCallback\(preload, \{ timeout: 3000 \}\)/);
+test("server-renders conversion-critical request form and footer contact links", () => {
+  assert.match(homepage, /HomepageFooterContacts, HomepageRequestForm/);
+  assert.match(homepage, /<HomepageRequestForm services=\{requestServices\} \/>/);
+  assert.match(homepage, /<HomepageFooterContacts \/>/);
+  assert.match(conversionWidgets, /dynamic\(\(\) => import\("\.\/RequestForm"\)/);
+  assert.match(conversionWidgets, /dynamic\(\(\) => import\("\.\/SocialLinksPublic"\)/);
+  assert.doesNotMatch(conversionWidgets, /ssr:\s*false/);
+  assert.doesNotMatch(homepage, /DeferredRequestForm|DeferredSocialLinks/);
   assert.doesNotMatch(socialLinks, /new IntersectionObserver/);
   assert.doesNotMatch(socialLinks, /rootRef/);
   assert.ok(socialLinks.includes("loadPublicSocialLinks()"));
   assert.match(socialLinksRoute, /"Cache-Control": "public, max-age=30, stale-while-revalidate=300"/);
   assert.match(socialLinksRoute, /"Cloudflare-CDN-Cache-Control": "public, max-age=120, stale-while-revalidate=300"/);
   assert.match(socialLinksRoute, /headers: \{ "Cache-Control": "no-store" \}/);
+});
+
+test("shows fallback request channels immediately and merges managed channels after fetch", () => {
+  assert.match(requestForm, /useState\(\(\) => buildFallbackPublicContactChannels\(\)\.filter\(\(channel\) => channel\.platform !== "phone"\)\)/);
+  assert.match(requestForm, /mergePublicContactChannels\(data\.channels, data\.links\)/);
+});
+
+test("outside taps hit a real full-screen dismiss button for both details docks", () => {
+  assert.match(dismissButton, /root\.removeAttribute\("open"\)/);
+  assert.match(dismissButton, /root\.querySelector\("summary"\)\?\.focus/);
+  assert.match(read("../../src/components/GlobalMobileMenu.jsx"), /DockDismissButton targetId="site-mobile-menu-root"/);
+  assert.match(read("../../src/components/AttorneyProfileDock.jsx"), /DockDismissButton targetId="attorney-profile-dock-root"/);
+  assert.match(styles, /#site-mobile-menu-root\[open\] > \.dock-dismiss-backdrop/);
+  assert.match(styles, /\.attorney-profile-dock-root\[open\] > \.dock-dismiss-backdrop/);
+  assert.match(styles, /\.dock-dismiss-backdrop\s*\{[^}]*position: fixed;[^}]*inset: 0;/s);
 });
 
 test("the deferred dock opens on first activation and preserves lazy contact loading", () => {

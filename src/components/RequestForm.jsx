@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { trackLeadContact, trackRequestFormViewed, trackRequestPrepared } from "../lib/google-analytics.mjs";
 import { getRequestOriginPage } from "../lib/request-form-origin.mjs";
 import { loadPublicSocialLinks } from "../lib/public-social-links-client.mjs";
+import { buildFallbackPublicContactChannels, mergePublicContactChannels } from "../lib/contact-channels.mjs";
 
 const CHANNEL_LABELS = { whatsapp: "واتساپ", bale: "بله", rubika: "روبیکا" };
 const CHANNEL_DESCRIPTIONS = { whatsapp: "گفت‌وگوی مستقیم", bale: "کپی متن و بازکردن صفحه بله", rubika: "کپی متن و بازکردن صفحه روبیکا" };
@@ -38,7 +39,7 @@ export default function RequestForm({ services }) {
   const [topic, setTopic] = useState("موضوع پرونده را انتخاب کنید");
   const [city, setCity] = useState("");
   const [details, setDetails] = useState("");
-  const [channels, setChannels] = useState([]);
+  const [channels, setChannels] = useState(() => buildFallbackPublicContactChannels().filter((channel) => channel.platform !== "phone"));
   const [selectedChannel, setSelectedChannel] = useState("whatsapp");
   const [feedback, setFeedback] = useState("");
   const [manualCopyMessage, setManualCopyMessage] = useState("");
@@ -54,7 +55,7 @@ export default function RequestForm({ services }) {
     loadPublicSocialLinks()
       .then((data) => {
         if (!active || !Array.isArray(data.channels)) return;
-        const requestChannels = data.channels.filter((channel) => channel?.platform !== "phone");
+        const requestChannels = mergePublicContactChannels(data.channels, data.links).filter((channel) => channel?.platform !== "phone");
         setChannels(requestChannels);
         setSelectedChannel((current) => requestChannels.some((channel) => channel.platform === current) ? current : requestChannels[0]?.platform || "");
       }).catch(() => {});

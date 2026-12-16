@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import DockDismissButton from "./DockDismissButton";
 
 export default function AttorneyProfileDock() {
   return (
@@ -27,12 +28,14 @@ export default function AttorneyProfileDock() {
           </svg>
           <span data-attorney-profile-toggle-label>دیدن وکیل</span>
         </summary>
+        <DockDismissButton targetId="attorney-profile-dock-root" label="بستن معرفی وکیل" />
         <section
           id="attorney-profile-panel"
           role="dialog"
           aria-label="معرفی وکیل"
           style={{
             position: "absolute",
+            zIndex: 2,
             left: 0,
             bottom: 66,
             width: "min(350px, calc(100vw - 28px))",

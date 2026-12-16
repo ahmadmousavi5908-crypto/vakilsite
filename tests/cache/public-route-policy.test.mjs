@@ -238,11 +238,12 @@ test("routes only the public contact API through its response-controlled edge ca
   const pageBranch = worker.indexOf("const publicPageCacheDecision = getPublicPageCacheDecision(cacheRequest)");
   assert.notEqual(apiBranch, -1);
   assert.ok(apiBranch < pageBranch, "public API branch must run before the default no-store path");
-  assert.ok(worker.includes("if (publicApiCacheDecision.cacheable)"));
+  assert.match(worker.slice(apiBranch, pageBranch), /const response = publicApiCacheDecision\.cacheable\s*\?/);
   assert.ok(worker.includes("[IR_MOBILE_API_CACHE_DECISION]"));
   assert.ok(worker.includes("[IR_MOBILE_API_RESPONSE]"));
-  assert.match(worker.slice(apiBranch, pageBranch), /return app\.fetch\(request\);/);
-  assert.ok(!worker.slice(apiBranch, pageBranch).includes("cacheControl"));
+  assert.match(worker.slice(apiBranch, pageBranch), /const response = publicApiCacheDecision\.cacheable\s*\?\s*await app\.fetch\(request\)\s*:\s*await app\.fetch\(request, \{ cache: "no-store" \}\)/);
+  assert.match(worker.slice(apiBranch, pageBranch), /return response;/);
+  assert.doesNotMatch(worker.slice(apiBranch, pageBranch), /app\.fetch\(request,\s*\{\s*cf:/);
 });
 
 test("normalizes opt-in performance diagnostics to the normal homepage cache key", () => {

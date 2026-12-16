@@ -4362,3 +4362,43 @@ div.section-heading > div > h2 > em {
     right: clamp(24px, 2.5vw, 36px) !important;
   }
 }
+
+
+/* Reliable outside-tap dismissal for the two native details docks. */
+.dock-dismiss-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  width: 100vw;
+  height: 100dvh;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#site-mobile-menu-root[open] > .dock-dismiss-backdrop,
+.attorney-profile-dock-root[open] > .dock-dismiss-backdrop {
+  display: block;
+}
+
+#site-mobile-menu-root > summary,
+.attorney-profile-dock-root > summary {
+  position: relative;
+  z-index: 3;
+}
+
+#site-mobile-menu-panel,
+#attorney-profile-panel {
+  z-index: 2;
+}
+
+.dock-dismiss-backdrop:focus-visible {
+  outline: 2px solid rgba(213, 181, 110, .8);
+  outline-offset: -4px;
+}

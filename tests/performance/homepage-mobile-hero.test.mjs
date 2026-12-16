@@ -7,6 +7,8 @@ const deferredWidgets = readFileSync(new URL("../../src/components/DeferredHomep
 const layout = readFileSync(new URL("../../src/app/layout.js", import.meta.url), "utf8");
 const packageJson = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8"));
 const deployWorkflow = readFileSync(new URL("../../.github/workflows/deploy-cloudflare.yml", import.meta.url), "utf8");
+const homepage = readFileSync(new URL("../../src/app/page.js", import.meta.url), "utf8");
+const conversionWidgets = readFileSync(new URL("../../src/components/HomepageConversionWidgets.jsx", import.meta.url), "utf8");
 
 test("keeps the mobile homepage hero compact without changing desktop layout", () => {
   const marker = "Compact only the mobile homepage hero";
@@ -31,11 +33,15 @@ test("starts the homepage service finder before it reaches the mobile viewport",
 
 
 
-test("preloads the request form and footer contact module before users reach the lower page", () => {
-  assert.match(deferredWidgets, /loadComponent=\{loadRequestForm\}[\s\S]*?rootMargin="2400px 0px"[\s\S]*?preloadOnIdle/);
-  assert.match(deferredWidgets, /loadComponent=\{loadSocialLinks\}[\s\S]*?rootMargin="2000px 0px"[\s\S]*?preloadOnIdle/);
-  assert.match(deferredWidgets, /requestIdleCallback\(preload, \{ timeout: 3000 \}\)/);
-  assert.match(deferredWidgets, /loadPromiseRef\.current/);
+test("keeps the consultation form and footer contacts in the initial homepage render", () => {
+  assert.match(homepage, /HomepageFooterContacts, HomepageRequestForm/);
+  assert.match(homepage, /<HomepageRequestForm services=\{requestServices\} \/>/);
+  assert.match(homepage, /<HomepageFooterContacts \/>/);
+  assert.match(conversionWidgets, /dynamic\(\(\) => import\("\.\/RequestForm"\)/);
+  assert.match(conversionWidgets, /dynamic\(\(\) => import\("\.\/SocialLinksPublic"\)/);
+  assert.doesNotMatch(conversionWidgets, /ssr:\s*false/);
+  assert.doesNotMatch(homepage, /DeferredRequestForm|DeferredSocialLinks/);
+  assert.match(deferredWidgets, /loadComponent=\{loadServiceFinder\}[\s\S]*?rootMargin="1200px 0px"/);
 });
 
 

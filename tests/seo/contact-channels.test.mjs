@@ -134,7 +134,8 @@ test("normalizes raw Persian and Latin phone numbers entered in the admin contac
 
 test("hides the office phone option only inside the initial request form", () => {
   const requestForm = readFileSync(new URL("../../src/components/RequestForm.jsx", import.meta.url), "utf8");
-  assert.ok(requestForm.includes('data.channels.filter((channel) => channel?.platform !== "phone")'));
+  assert.ok(requestForm.includes('mergePublicContactChannels(data.channels, data.links).filter((channel) => channel?.platform !== "phone")'));
+  assert.ok(requestForm.includes("buildFallbackPublicContactChannels"));
   assert.ok(requestForm.includes("setChannels(requestChannels)"));
   assert.ok(requestForm.includes('const [selectedChannel, setSelectedChannel] = useState("whatsapp")'));
   assert.ok(requestForm.includes('channel.platform === "whatsapp"'));

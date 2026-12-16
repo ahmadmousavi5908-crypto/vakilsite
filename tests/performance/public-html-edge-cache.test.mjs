@@ -54,6 +54,44 @@ test("adds per-request network diagnostics to cache-bypassed public HTML without
   assert.match(fallback, /: response;/);
 });
 
+
+test("records public contact API cache diagnostics without logging cookie values", () => {
+  const apiStart = worker.indexOf("const publicApiCacheDecision = getPublicApiCacheDecision(request)");
+  const pageStart = worker.indexOf("const publicPageCacheDecision = getPublicPageCacheDecision(cacheRequest)", apiStart);
+  assert.notEqual(apiStart, -1);
+  assert.notEqual(pageStart, -1);
+  const apiFlow = worker.slice(apiStart, pageStart);
+  assert.match(apiFlow, /getResponseSetCookieNames\(responseHeaders\)/);
+  const cookieHelperStart = worker.indexOf("function getResponseSetCookieNames");
+  const cookieHelperEnd = worker.indexOf("function logIranianMobileHomepageResponse", cookieHelperStart);
+  assert.match(worker.slice(cookieHelperStart, cookieHelperEnd), /getSetCookie/);
+  assert.match(apiFlow, /responseDurationMs:/);
+  assert.match(apiFlow, /responseCacheStatus:/);
+  assert.match(apiFlow, /responseAge:/);
+  assert.doesNotMatch(apiFlow, /responseSetCookieValues\s*:/);
+});
+
+
+test("separates homepage Worker time from mobile network delay and logs cache headers safely", () => {
+  const helperStart = worker.indexOf("function logIranianMobileHomepageResponse");
+  const helperEnd = worker.indexOf("function rejectUnknownHost", helperStart);
+  assert.notEqual(helperStart, -1);
+  assert.notEqual(helperEnd, -1);
+  const helper = worker.slice(helperStart, helperEnd);
+  assert.match(helper, /responseDurationMs:/);
+  assert.match(helper, /responseCacheStatus:/);
+  assert.match(helper, /responseAge:/);
+  assert.match(helper, /responseSetCookieNames/);
+  assert.doesNotMatch(helper, /headers\.get\("Set-Cookie"\)\s*[,}]/);
+
+  const pageBranch = worker.indexOf("const publicPageCacheDecision = getPublicPageCacheDecision(cacheRequest)");
+  const noStoreFallback = worker.indexOf("// Everything else bypasses the inner entrypoint cache by default.", pageBranch);
+  const publicFlow = worker.slice(pageBranch, noStoreFallback);
+  const fallbackFlow = worker.slice(noStoreFallback);
+  assert.match(publicFlow, /logIranianMobileHomepageResponse\(response, request, mobileCarrier, responseStartedAt\)/);
+  assert.match(fallbackFlow, /logIranianMobileHomepageResponse\(response, request, mobileCarrier, responseStartedAt\)/);
+});
+
 test("removes only Next.js router headers from shared public HTML Vary", () => {
   const headers = new Headers({
     Vary: "RSC, Next-Router-State-Tree, Accept-Encoding, Next-Router-Prefetch, Next-Router-Segment-Prefetch",
