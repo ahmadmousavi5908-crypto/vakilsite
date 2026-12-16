@@ -205,16 +205,25 @@ jobs:
             throw new Error(`Expected three Precursor-isolation runs, received ${manifest.length}.`);
           }
 
+          const isPrecursorScript = (value) => {
+            try {
+              const pathname = new URL(value).pathname;
+              return pathname.includes("/cdn-cgi/challenge-platform/")
+                && pathname.includes("/scripts/precursor/")
+                && pathname.endsWith("/main.js");
+            } catch {
+              return false;
+            }
+          };
+
           for (const [index, entry] of manifest.entries()) {
             const report = JSON.parse(fs.readFileSync(entry.jsonPath, "utf8"));
             const audits = report.audits ?? {};
             const requests = audits["network-requests"]?.details?.items ?? [];
-            const precursorRequests = requests.filter((item) =>
-              /cdn-cgi\\/challenge-platform\\/(?:h\\/.*\\/)?scripts\\/precursor\\/.*main\\.js/i.test(item.url ?? "")
-            );
+            const precursorRequests = requests.filter((item) => isPrecursorScript(item.url ?? ""));
             const bootupItems = audits["bootup-time"]?.details?.items ?? [];
             const precursorBootupMs = bootupItems
-              .filter((item) => /cdn-cgi\\/challenge-platform\\/(?:h\\/.*\\/)?scripts\\/precursor\\/.*main\\.js/i.test(item.url ?? ""))
+              .filter((item) => isPrecursorScript(item.url ?? ""))
               .reduce((sum, item) => sum + (item.total ?? 0), 0);
             const scriptEvaluationMs = (audits["mainthread-work-breakdown"]?.details?.items ?? [])
               .find((item) => item.group === "scriptEvaluation")?.duration ?? 0;
