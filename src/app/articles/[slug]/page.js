@@ -243,8 +243,8 @@ export default async function ArticleDetailPage({ params }) {
           <div className="article-sidebar-card">
             <span className="section-kicker">CASE BY CASE</span>
             <h2>هر پرونده،<br/><em>جزئیات خودش را دارد.</em></h2>
-            <p>اگر مسئله شما به این موضوع مربوط است، شرح کوتاهی از وضعیت و مرحله پرونده ثبت کنید تا امکان بررسی اولیه مشخص شود.</p>
-            <Link href="/#contact">ثبت درخواست اولیه ←</Link>
+            <p>اگر مایل هستید دفتر برای پیگیری با شما تماس بگیرد، فرم کوتاه ثبت درخواست را تکمیل کنید. شرح پرونده و مدارک در این فرم دریافت نمی‌شود.</p>
+            <Link href="/legal-navigator#request-follow-up">ثبت درخواست پیگیری از دفتر ←</Link>
           </div>
           <div className="article-sidebar-card article-sidebar-muted">
             <b>پیش از ارسال اطلاعات</b>
