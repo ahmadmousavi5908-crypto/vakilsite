@@ -241,7 +241,9 @@ test("keeps the service finder deferred while rendering conversion-critical cont
   assert.match(homepage, /HomepageRequestForm, HomepageFooterContacts/u);
   assert.match(homepage, /<HomepageRequestForm services=\{requestServices\} \/>/u);
   assert.match(homepage, /<HomepageFooterContacts \/>/u);
-  assert.match(conversionWidgets, /dynamic\(\(\) => import\("\.\/RequestForm"\)/u);\n  assert.match(conversionWidgets, /dynamic\(\(\) => import\("\.\/SocialLinksPublic"\)/u);\n  assert.doesNotMatch(conversionWidgets, /ssr:\s*false/u);
+  assert.match(conversionWidgets, /dynamic\(\(\) => import\("\.\/RequestForm"\)/u);
+  assert.match(conversionWidgets, /dynamic\(\(\) => import\("\.\/SocialLinksPublic"\)/u);
+  assert.doesNotMatch(conversionWidgets, /ssr:\s*false/u);
   assert.doesNotMatch(homepage, /DeferredRequestForm|DeferredSocialLinks/u);
   assert.match(deferredWidgets, /"use client"/u);
   assert.match(deferredWidgets, /const loadServiceFinder = \(\) => import\("\.\/ServiceFinder"\)/u);
