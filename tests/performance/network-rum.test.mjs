@@ -158,6 +158,17 @@ test("builds carrier-specific RUM logs from trusted edge ASN and sanitized brows
   }, payload));
   assert.equal(irancell.carrier, "IRANCELL");
   assert.equal(irancell.asn, 44244);
+
+  const mcciSecondaryAsn = JSON.parse(buildIranianMobileRumDiagnostic({
+    asn: 43358,
+    country: "IR",
+    colo: "FRA",
+    httpProtocol: "HTTP/2",
+    clientTcpRtt: 180,
+    edgeL4: { deliveryRate: 32768 },
+  }, payload));
+  assert.equal(mcciSecondaryAsn.carrier, "MCI");
+  assert.equal(mcciSecondaryAsn.asn, 43358);
 });
 
 test("does not log unknown carriers, non-Iran requests, or invalid RUM payloads", () => {
@@ -204,7 +215,7 @@ test("keeps the RUM endpoint private and rejects unsupported methods and content
   assert.equal(oversized.status, 413);
 });
 
-test("logs one sanitized RUM record for a valid Iranian mobile beacon", async () => {
+test("logs compact, separately queryable RUM records for a valid Iranian mobile beacon", async () => {
   const request = new Request("https://vakilahmadmousavi.ir/_edge/rum", {
     method: "POST",
     headers: { Origin: "https://vakilahmadmousavi.ir", "Content-Type": "application/json" },
@@ -222,20 +233,29 @@ test("logs one sanitized RUM record for a valid Iranian mobile beacon", async ()
   });
 
   const originalInfo = console.info;
-  let loggedArgs = null;
-  console.info = (...args) => { loggedArgs = args; };
+  const loggedCalls = [];
+  console.info = (...args) => { loggedCalls.push(args); };
   try {
     const response = await handleIranianMobileRumRequest(request);
     assert.equal(response.status, 204);
-    assert.equal(loggedArgs?.[0], "[IR_MOBILE_RUM]");
-    const logged = JSON.parse(loggedArgs[1]);
-    assert.equal(logged.carrier, "MCI");
-    assert.equal(logged.lcpMs, 2842);
-    assert.equal(logged.lcpElementRenderDelayMs, 620);
-    assert.equal(logged.cloudflareChallengeScriptCount, 2);
-    assert.equal(logged.pageAsnMatches, true);
-    assert.doesNotMatch(loggedArgs[1], /private=value|must-not-be-logged|cdn-cgi|challengeScriptUrl/);
-    assert.equal(logged.longTaskMaxMs, 659);
+    const logs = new Map(loggedCalls.map(([label, json]) => [label, JSON.parse(json)]));
+    assert.deepEqual([...logs.keys()].sort(), [
+      "[IR_MOBILE_RUM]",
+      "[IR_MOBILE_RUM_CHALLENGE]",
+      "[IR_MOBILE_RUM_LCP]",
+      "[IR_MOBILE_RUM_NETWORK]",
+    ].sort());
+    assert.equal(logs.get("[IR_MOBILE_RUM]").carrier, "MCI");
+    assert.equal(logs.get("[IR_MOBILE_RUM]").lcpMs, 2842);
+    assert.equal(logs.get("[IR_MOBILE_RUM_NETWORK]").beaconTcpRttMs, 207);
+    assert.equal(logs.get("[IR_MOBILE_RUM_NETWORK]").pageNetwork.rttMs, 207);
+    assert.equal(logs.get("[IR_MOBILE_RUM_LCP]").lcpResourceDurationMs, 1510);
+    assert.equal(logs.get("[IR_MOBILE_RUM_LCP]").lcpElementRenderDelayMs, 620);
+    assert.equal(logs.get("[IR_MOBILE_RUM_CHALLENGE]").cloudflareChallengeScriptCount, 2);
+    assert.equal(logs.get("[IR_MOBILE_RUM_CHALLENGE]").longTaskMaxMs, 659);
+    assert.equal(logs.get("[IR_MOBILE_RUM]").longTaskMaxMs, 659);
+    assert.doesNotMatch(JSON.stringify(loggedCalls), /private=value|must-not-be-logged|cdn-cgi|challengeScriptUrl/);
+    assert.ok(loggedCalls.every(([, json]) => json.length < 946));
   } finally {
     console.info = originalInfo;
   }
