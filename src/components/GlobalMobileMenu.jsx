@@ -1,4 +1,5 @@
 import Link from "next/link";
+import DockDismissButton from "./DockDismissButton";
 
 const groups = [
   {
@@ -192,6 +193,7 @@ export default function GlobalMobileMenu() {
         <i aria-hidden="true" style={line} />
         <span className="site-mobile-menu-label" aria-hidden="true">فهرست</span>
       </summary>
+      <DockDismissButton targetId="site-mobile-menu-root" label="بستن فهرست" />
 
       <nav id="site-mobile-menu-panel" aria-label="فهرست اصلی سایت" style={panel} dir="rtl">
         <header style={heading}>
