@@ -219,14 +219,7 @@ export default {
         : await app.fetch(request, { cache: "no-store" });
       const responseHeaders = response.headers;
       const vary = responseHeaders.get("Vary") || "";
-      const setCookieValues = typeof responseHeaders.getSetCookie === "function"
-        ? responseHeaders.getSetCookie()
-        : [responseHeaders.get("Set-Cookie") || ""];
-      const responseSetCookieNames = setCookieValues
-        .flatMap((value) => value.split(/,(?=\s*[^;,=\s]+=[^;,]*)/))
-        .map((value) => value.trim().split("=", 1)[0])
-        .filter(Boolean)
-        .slice(0, 8);
+      const responseSetCookieNames = getResponseSetCookieNames(responseHeaders);
       const cacheControl = responseHeaders.get("Cache-Control") || "";
       const cdnCacheControl = responseHeaders.get("Cloudflare-CDN-Cache-Control") || "";
       console.info("[IR_MOBILE_API_RESPONSE]", JSON.stringify({
