@@ -55,7 +55,7 @@ const payload = {
     edge_colo: "FRA",
     transport_protocol: "HTTP/2",
     client_rtt_ms: 207,
-    delivery_rate_bps: 11066,
+    delivery_rate_bytes_per_second: 11066,
     fullUrl: "https://vakilahmadmousavi.ir/?private=value",
   },
 };
@@ -132,7 +132,7 @@ test("sanitizes browser performance metrics and drops unexpected payload fields"
       colo: "FRA",
       protocol: "HTTP/2",
       rttMs: 207,
-      deliveryRateBps: 11066,
+      deliveryRateBytesPerSecond: 11066,
     },
   });
 });
@@ -159,7 +159,7 @@ test("builds carrier-specific RUM logs from trusted edge ASN and sanitized brows
   assert.ok(parsed.cloudflareChallengeScriptStartMs < parsed.lcpMs);
   assert.ok(parsed.cloudflareChallengeScriptEndMs > parsed.lcpMs);
   assert.equal(parsed.pageNetwork.rttMs, 207);
-  assert.equal(parsed.beaconDeliveryRateBps, 11066);
+  assert.equal(parsed.beaconDeliveryRateBytesPerSecond, 11066);
   assert.doesNotMatch(diagnostic, /must-not-be-logged|private=value|fullUrl|secret|challengeScriptUrl|cdn-cgi/);
 
   const irancell = JSON.parse(buildIranianMobileRumDiagnostic({
