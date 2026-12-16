@@ -235,12 +235,13 @@ test("keeps the homepage render independent from the full MAVIS article-catalog 
 test("keeps the service finder deferred while rendering conversion-critical content immediately", () => {
   const homepage = readFileSync(new URL("../../src/app/page.js", import.meta.url), "utf8");
   const deferredWidgets = readFileSync(new URL("../../src/components/DeferredHomepageWidgets.jsx", import.meta.url), "utf8");
+  const conversionWidgets = readFileSync(new URL("../../src/components/HomepageConversionWidgets.jsx", import.meta.url), "utf8");
 
   assert.match(homepage, /DeferredServiceFinder/u);
-  assert.match(homepage, /import RequestForm from "\.\.\/components\/RequestForm"/u);
-  assert.match(homepage, /import SocialLinksPublic from "\.\.\/components\/SocialLinksPublic"/u);
-  assert.match(homepage, /<RequestForm services=\{requestServices\} \/>/u);
-  assert.match(homepage, /<SocialLinksPublic compact \/>/u);
+  assert.match(homepage, /HomepageRequestForm, HomepageFooterContacts/u);
+  assert.match(homepage, /<HomepageRequestForm services=\{requestServices\} \/>/u);
+  assert.match(homepage, /<HomepageFooterContacts \/>/u);
+  assert.match(conversionWidgets, /dynamic\(\(\) => import\("\.\/RequestForm"\)/u);\n  assert.match(conversionWidgets, /dynamic\(\(\) => import\("\.\/SocialLinksPublic"\)/u);\n  assert.doesNotMatch(conversionWidgets, /ssr:\s*false/u);
   assert.doesNotMatch(homepage, /DeferredRequestForm|DeferredSocialLinks/u);
   assert.match(deferredWidgets, /"use client"/u);
   assert.match(deferredWidgets, /const loadServiceFinder = \(\) => import\("\.\/ServiceFinder"\)/u);
