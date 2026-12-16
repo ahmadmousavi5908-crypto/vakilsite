@@ -53,6 +53,71 @@ function buildKhuzestanAreaServed() {
   ];
 }
 
+export function buildItemListSchema(pageUrl, { id, name, items } = {}) {
+  if (
+    typeof pageUrl !== "string"
+    || typeof id !== "string"
+    || !/^[a-z0-9-]{1,80}$/.test(id)
+    || typeof name !== "string"
+    || !name.trim()
+    || !Array.isArray(items)
+  ) return null;
+
+  let url;
+  try {
+    url = new URL(pageUrl);
+    if (url.protocol !== "https:") return null;
+  } catch {
+    return null;
+  }
+
+  const itemListElement = items
+    .map((entry) => {
+      if (!entry || typeof entry.name !== "string" || !entry.name.trim()) return null;
+
+      const item = {
+        "@type": entry.type === "Place" || entry.type === "Service" ? entry.type : "Thing",
+        name: entry.name.trim(),
+      };
+
+      if (typeof entry.description === "string" && entry.description.trim()) {
+        item.description = entry.description.trim();
+      }
+
+      if (typeof entry.url === "string" && entry.url.trim()) {
+        try {
+          const itemUrl = new URL(entry.url, url.origin);
+          if (itemUrl.protocol !== "https:" || itemUrl.origin !== url.origin) return null;
+          item.url = itemUrl.href;
+        } catch {
+          return null;
+        }
+      }
+
+      return item;
+    })
+    .filter(Boolean)
+    .map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item,
+    }));
+
+  if (itemListElement.length === 0) return null;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "@id": url.href.replace(/#.*$/, "") + "#" + id,
+    name: name.trim(),
+    url: url.href.replace(/#.*$/, ""),
+    inLanguage: "fa-IR",
+    itemListOrder: "https://schema.org/ItemListOrderAscending",
+    numberOfItems: itemListElement.length,
+    itemListElement,
+  };
+}
+
 export function buildLegalServiceSchema(siteUrl, officeLocation) {
   const origin = getOrigin(siteUrl);
   if (!origin || !officeLocation || officeLocation.is_location_public !== true) return null;
