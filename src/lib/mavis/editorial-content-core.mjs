@@ -63,11 +63,62 @@ export function formatEditorialSources(sources) {
   }).filter(Boolean).join("\n");
 }
 
+export function mergePublishedArticleSources(primarySources, fallbackSources = []) {
+  const normalize = (source) => {
+    if (!source || typeof source !== "object" || Array.isArray(source)) return null;
+    const rawUrl = typeof source.url === "string" ? source.url.trim() : "";
+    let url;
+    try {
+      url = new URL(rawUrl);
+    } catch {
+      return null;
+    }
+    if (!["https:", "http:"].includes(url.protocol) || !url.hostname || url.username || url.password) return null;
+
+    const sourceType = source.source_type === "secondary" ? "other" : source.source_type;
+    const relationType = source.relation_type
+      || (source.source_type === "secondary" ? "secondary_reference" : undefined);
+
+    return {
+      ...source,
+      url: url.toString(),
+      ...(sourceType ? { source_type: sourceType } : {}),
+      ...(relationType ? { relation_type: relationType } : {}),
+    };
+  };
+
+  const primary = (Array.isArray(primarySources) ? primarySources : []).map(normalize).filter(Boolean);
+  const fallback = (Array.isArray(fallbackSources) ? fallbackSources : []).map(normalize).filter(Boolean);
+  const selectedFallback = primary.length
+    ? fallback.filter((source) =>
+        source.relation_type === "primary_authority"
+        || ["official_law", "government", "judiciary"].includes(source.source_type),
+      )
+    : fallback;
+
+  const merged = new Map();
+  for (const source of [...primary, ...selectedFallback]) {
+    const key = source.url.toLowerCase();
+    const current = merged.get(key);
+    if (!current || (source.relation_type === "primary_authority" && current.relation_type !== "primary_authority")) {
+      merged.set(key, source);
+    }
+  }
+
+  return [...merged.values()];
+}
+
+export function resolvePublishedArticleSources({ contentSources, snapshotSources, recordSources } = {}, fallbackSources = []) {
+  const candidates = [contentSources, snapshotSources, recordSources];
+  const primarySources = candidates.find((candidate) => Array.isArray(candidate) && candidate.length > 0) || [];
+  return mergePublishedArticleSources(primarySources, fallbackSources);
+}
+
 export function validateEditorialSlug(value) {
   return typeof value === "string" && value.length <= 120 && SLUG_PATTERN.test(value);
 }
 
-export function mapPublishedEditorialRecord(record) {
+export function mapPublishedEditorialRecord(record, { fallbackSources = [] } = {}) {
   if (!record || record.status !== "published" || !record.published_content) return null;
 
   const snapshot = record.published_content;
@@ -83,9 +134,11 @@ export function mapPublishedEditorialRecord(record) {
   const checklist = Array.isArray(content.checklist)
     ? content.checklist
     : Array.isArray(snapshot.checklist) ? snapshot.checklist : [];
-  const sources = Array.isArray(content.sources)
-    ? content.sources
-    : Array.isArray(snapshot.sources) ? snapshot.sources : [];
+  const sources = resolvePublishedArticleSources({
+    contentSources: content.sources,
+    snapshotSources: snapshot.sources,
+    recordSources: record.sources,
+  }, fallbackSources);
   const warning = typeof content.warning === "string"
     ? content.warning
     : typeof snapshot.warning === "string" ? snapshot.warning : "";
