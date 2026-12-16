@@ -61,8 +61,10 @@ test("records public contact API cache diagnostics without logging cookie values
   assert.notEqual(apiStart, -1);
   assert.notEqual(pageStart, -1);
   const apiFlow = worker.slice(apiStart, pageStart);
-  assert.match(apiFlow, /getSetCookie/);
-  assert.match(apiFlow, /responseSetCookieNames/);
+  assert.match(apiFlow, /getResponseSetCookieNames\(responseHeaders\)/);
+  const cookieHelperStart = worker.indexOf("function getResponseSetCookieNames");
+  const cookieHelperEnd = worker.indexOf("function logIranianMobileHomepageResponse", cookieHelperStart);
+  assert.match(worker.slice(cookieHelperStart, cookieHelperEnd), /getSetCookie/);
   assert.match(apiFlow, /responseDurationMs:/);
   assert.match(apiFlow, /responseCacheStatus:/);
   assert.match(apiFlow, /responseAge:/);
