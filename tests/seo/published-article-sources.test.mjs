@@ -109,5 +109,6 @@ test("provides direct official Dotic law sources for published legal articles", 
 
 test("does not render an empty legal source section on article pages", () => {
   const articlePage = readFileSync(new URL("../../src/app/articles/[slug]/page.js", import.meta.url), "utf8");
+  const publishedEditorial = readFileSync(new URL("../../src/lib/mavis/published-editorial.js", import.meta.url), "utf8");
   assert.match(articlePage, /article\.sources\.length\s*\?/);
 });
