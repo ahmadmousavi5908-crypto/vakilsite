@@ -547,7 +547,8 @@ jobs:
 
 
             echo "Edge cache request $path cold_ttfb_seconds=${metrics[0]#* } warm_ttfb_seconds=${metrics[2]#* } status=$status cache=${cache_status:-missing} cache_sequence=${cache_status_sequence:-missing} age_sequence=${age_sequence:-missing} cache_control=${cache_control:-missing} cache_control_sequence=${cache_control_sequence:-missing} cloudflare_cdn_cache_control_sequence=${cloudflare_cdn_cache_control_sequence:-missing} cdn_cache_control_sequence=${cdn_cache_control_sequence:-missing} colo=${colo:-unknown} cf_ray=${ray:-missing} vary=${vary:-none} set_cookie=$has_set_cookie"
-            if [[ "$cache_status" != "hit" && "$cache_status" != "updating" && "$cache_status" != "revalidated" ]]; then
+            # Cloudflare may serve a valid cached object as STALE while refreshing it in the background because this route explicitly opts into stale-while-revalidate.
+            if [[ "$cache_status" != "hit" && "$cache_status" != "updating" && "$cache_status" != "revalidated" && "$cache_status" != "stale" ]]; then
               echo "Expected a warm edge cache hit for $path on the same persistent Cloudflare connection; got ${cache_status:-missing}."
               return 1
             fi
@@ -585,6 +586,8 @@ jobs:
 
           # Warm the apex-host cache for the public HTML route allowlist.
           verify_edge_hit "/"
+          # Campaign parameters from Instagram/Facebook must reuse the same public HTML cache object.
+          verify_edge_hit "/?utm_source=instagram&utm_medium=bio&igshid=cache-smoke&fbclid=cache-smoke"
           verify_edge_hit "/articles"
           verify_edge_hit "/about"
           verify_edge_hit "/lawyer-cooperation"
@@ -617,6 +620,28 @@ jobs:
           verify_www_no_store "/?utm_source=gateway-cache-smoke" "https://vakilahmadmousavi.ir/?utm_source=gateway-cache-smoke"
           verify_www_no_store "/articles?utm_source=gateway-cache-smoke" "https://vakilahmadmousavi.ir/articles?utm_source=gateway-cache-smoke"
           verify_www_no_store "/services/property-law?utm_source=gateway-cache-smoke" "https://vakilahmadmousavi.ir/services/property-law?utm_source=gateway-cache-smoke"
+
+          # External social-app browsers and referral headers must receive the same canonical public page.
+          verify_external_referral() {
+            local label="$1"
+            local user_agent="$2"
+            local referer="$3"
+            local url="$base/?utm_source=instagram&utm_medium=bio&igshid=external-link-smoke"
+            local result status final_url redirects
+            result="$(curl --silent --show-error --connect-timeout 10 --max-time 45 --location --max-redirs 3 \
+              --user-agent "$user_agent" --referer "$referer" \
+              --output /dev/null --write-out '%{http_code}|%{url_effective}|%{num_redirects}' "$url")"
+            IFS='|' read -r status final_url redirects <<< "$result"
+            if [[ "$status" != "200" || "$final_url" != "$url" || "$redirects" != "0" ]]; then
+              echo "External referral failed for $label: status=$status url=$final_url redirects=$redirects"
+              return 1
+            fi
+            echo "External referral verified for $label: HTTP $status, canonical URL, no redirect loop."
+          }
+
+          verify_external_referral "Instagram Android WebView" "Mozilla/5.0 (Linux; Android 11; SM-A505F) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.0.0 Mobile Safari/537.36 Instagram 400.0.0.0.0 Android" "https://www.instagram.com/"
+          verify_external_referral "Facebook external crawler" "facebookexternalhit/1.1" "https://www.facebook.com/"
+          verify_external_referral "Android Chrome referral" "Mozilla/5.0 (Linux; Android 11; SM-A505F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36" "https://example.org/"
 
           # RSC/Flight requests bypass the cached entrypoint and remain private.
           rsc_headers_file="$(mktemp)"
