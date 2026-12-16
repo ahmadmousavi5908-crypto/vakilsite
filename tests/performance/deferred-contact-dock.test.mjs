@@ -102,7 +102,9 @@ test("server-renders conversion-critical request form and footer contact links",
   assert.match(homepage, /HomepageRequestForm, HomepageFooterContacts/);
   assert.match(homepage, /<HomepageRequestForm services=\{requestServices\} \/>/);
   assert.match(homepage, /<HomepageFooterContacts \/>/);
-  assert.match(conversionWidgets, /dynamic\(\(\) => import\("\.\/RequestForm"\)/);\n  assert.match(conversionWidgets, /dynamic\(\(\) => import\("\.\/SocialLinksPublic"\)/);\n  assert.doesNotMatch(conversionWidgets, /ssr:\s*false/);
+  assert.match(conversionWidgets, /dynamic\(\(\) => import\("\.\/RequestForm"\)/);
+  assert.match(conversionWidgets, /dynamic\(\(\) => import\("\.\/SocialLinksPublic"\)/);
+  assert.doesNotMatch(conversionWidgets, /ssr:\s*false/);
   assert.doesNotMatch(homepage, /DeferredRequestForm|DeferredSocialLinks/);
   assert.doesNotMatch(socialLinks, /new IntersectionObserver/);
   assert.doesNotMatch(socialLinks, /rootRef/);
