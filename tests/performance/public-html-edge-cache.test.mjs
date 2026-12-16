@@ -14,7 +14,7 @@ test("shares warmed cache across Worker versions without caching the gateway", (
 });
 
 test("sets a bounded Cloudflare edge TTL only on allowlisted public HTML responses", () => {
-  const pageBranch = worker.indexOf("if (isCacheablePublicPage(cacheRequest))");
+  const pageBranch = worker.indexOf("const publicPageCacheDecision = getPublicPageCacheDecision(cacheRequest)");
   const noStoreFallback = worker.indexOf("// Everything else bypasses the inner entrypoint cache by default.", pageBranch);
   assert.notEqual(pageBranch, -1);
   assert.notEqual(noStoreFallback, -1);
