@@ -24,11 +24,19 @@ test("keeps the mobile homepage hero compact without changing desktop layout", (
 test("loads the homepage service finder only when its section enters the viewport", () => {
   assert.match(
     deferredWidgets,
-    /loadComponent=\{loadServiceFinder\}[\s\S]*?rootMargin="0px"/,
+    /loadComponent=\{loadServiceFinder\}[\s\S]*?rootMargin="1200px 0px"/,
     "The service finder must not download or execute near the initial viewport.",
   );
 });
 
+
+
+test("preloads the request form and footer contact module before users reach the lower page", () => {
+  assert.match(deferredWidgets, /loadComponent=\{loadRequestForm\}[\s\S]*?rootMargin="2400px 0px"[\s\S]*?preloadOnIdle/);
+  assert.match(deferredWidgets, /loadComponent=\{loadSocialLinks\}[\s\S]*?rootMargin="2000px 0px"[\s\S]*?preloadOnIdle/);
+  assert.match(deferredWidgets, /requestIdleCallback\(preload, \{ timeout: 1500 \}\)/);
+  assert.match(deferredWidgets, /loadPromiseRef\.current/);
+});
 
 test("does not preload or generate an unused local font on the critical path", () => {
   assert.doesNotMatch(layout, /Vazirmatn-variable[.]woff2/);
