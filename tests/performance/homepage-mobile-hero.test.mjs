@@ -34,7 +34,7 @@ test("starts the homepage service finder before it reaches the mobile viewport",
 test("preloads the request form and footer contact module before users reach the lower page", () => {
   assert.match(deferredWidgets, /loadComponent=\{loadRequestForm\}[\s\S]*?rootMargin="2400px 0px"[\s\S]*?preloadOnIdle/);
   assert.match(deferredWidgets, /loadComponent=\{loadSocialLinks\}[\s\S]*?rootMargin="2000px 0px"[\s\S]*?preloadOnIdle/);
-  assert.match(deferredWidgets, /requestIdleCallback\(preload, \{ timeout: 1500 \}\)/);
+  assert.match(deferredWidgets, /requestIdleCallback\(preload, \{ timeout: 3000 \}\)/);
   assert.match(deferredWidgets, /loadPromiseRef\.current/);
 });
 
