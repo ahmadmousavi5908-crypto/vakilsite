@@ -50,7 +50,7 @@ function withCloudflareNetworkTiming(response, request, { setEdgeCacheControl = 
   if (setEdgeCacheControl) {
     // These Next.js router headers are bypassed before shared HTML caching, so they must not split public cache variants.
     stripNextRouterVaryHeaders(headers);
-    headers.set("Cloudflare-CDN-Cache-Control", "public, max-age=600, stale-while-revalidate=86400");
+    headers.set("Cloudflare-CDN-Cache-Control", "public, max-age=300, stale-while-revalidate=600");
   }
 
   const mobileDiagnostic = buildIranianMobileNetworkDiagnostic(request, response, { setEdgeCacheControl });
@@ -161,7 +161,7 @@ export default {
       // the route response headers, and private/RSC requests bypass this branch.
       const response = await app.fetch(cacheRequest, {
         cf: {
-          cacheControl: "public, max-age=600, stale-while-revalidate=86400",
+          cacheControl: "public, max-age=300, stale-while-revalidate=600",
         },
       });
       return withCloudflareNetworkTiming(response, request, { setEdgeCacheControl: true });
