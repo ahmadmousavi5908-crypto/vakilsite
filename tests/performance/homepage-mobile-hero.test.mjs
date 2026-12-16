@@ -38,6 +38,12 @@ test("preloads the request form and footer contact module before users reach the
   assert.match(deferredWidgets, /loadPromiseRef\.current/);
 });
 
+
+test("keeps the consultation form section observable instead of skipping its layout", () => {
+  assert.doesNotMatch(css, /\.contact-section\s*\{[^}]*content-visibility:\s*auto;/s);
+  assert.doesNotMatch(css, /\.contact-section\s*\{[^}]*contain-intrinsic-size:\s*auto none auto 64rem;/s);
+});
+
 test("does not preload or generate an unused local font on the critical path", () => {
   assert.doesNotMatch(layout, /Vazirmatn-variable[.]woff2/);
   assert.doesNotMatch(packageJson.scripts.prebuild, /prepare-local-font/);
