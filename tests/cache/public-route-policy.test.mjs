@@ -241,7 +241,7 @@ test("routes only the public contact API through its response-controlled edge ca
   assert.ok(worker.includes("if (publicApiCacheDecision.cacheable)"));
   assert.ok(worker.includes("[IR_MOBILE_API_CACHE_DECISION]"));
   assert.ok(worker.includes("[IR_MOBILE_API_RESPONSE]"));
-  assert.match(worker.slice(apiBranch, pageBranch), /return app\.fetch\(request\);/);
+  assert.match(worker.slice(apiBranch, pageBranch), /const response = publicApiCacheDecision\.cacheable\s*\?\s*await app\.fetch\(request\)\s*:\s*await app\.fetch\(request, \{ cache: "no-store" \}\)/);\n  assert.match(worker.slice(apiBranch, pageBranch), /return response;/);
   assert.ok(!worker.slice(apiBranch, pageBranch).includes("cacheControl"));
 });
 
