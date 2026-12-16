@@ -347,7 +347,11 @@ test("publishes useful Ahvaz and Khuzestan coverage without public keyword stuff
   assert.ok(source.includes("KHUZESTAN_SERVICE_AREAS.map"));
   assert.ok(source.includes("AHVAZ_NEIGHBORHOODS.map"));
   assert.ok(source.includes("buildKhuzestanRegionalServiceSchema"));
-  assert.match(source, /buildSchemaGraph\\([\\s\\S]*structuredBreadcrumb[\\s\\S]*structuredService[\\s\\S]*structuredCities[\\s\\S]*structuredNeighborhoods/);
+  assert.ok(source.includes("const structuredData = buildSchemaGraph("));
+  assert.ok(source.includes("structuredBreadcrumb,"));
+  assert.ok(source.includes("structuredService,"));
+  assert.ok(source.includes("structuredCities,"));
+  assert.ok(source.includes("structuredNeighborhoods,"));
   const homepageSource = readFileSync(new URL("../../src/app/page.js", import.meta.url), "utf8");
   assert.ok(homepageSource.includes('import { KHUZESTAN_SERVICE_AREAS } from "../data/khuzestan-service-areas.js";'));
   assert.ok(homepageSource.includes("const cities = KHUZESTAN_SERVICE_AREAS;"));
