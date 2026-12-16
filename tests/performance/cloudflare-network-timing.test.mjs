@@ -64,7 +64,7 @@ test("logs privacy-safe network diagnostics for MCI and Irancell homepage HTML r
     return request;
   };
 
-  const response = new Response("<html></html>", { status: 200 });
+  const response = new Response("<html></html>", { status: 200, headers: {\n    "Cache-Control": "public, max-age=0, stale-while-revalidate=300",\n    "Cloudflare-CDN-Cache-Control": "public, max-age=300, stale-while-revalidate=600",\n    Vary: "Accept-Encoding, Cookie",\n    "Set-Cookie": "session=private-value",\n  } });
   const mci = buildIranianMobileNetworkDiagnostic(createRequest(197207), response, { setEdgeCacheControl: true });
   assert.deepEqual(JSON.parse(mci), {
     asn: 197207,
@@ -76,10 +76,16 @@ test("logs privacy-safe network diagnostics for MCI and Irancell homepage HTML r
     quicRttMs: 0,
     deliveryRateBps: 11066,
     responseStatus: 200,
+    responseHasSetCookie: true,
+    responseVaryCookie: true,
+    responseVaryStar: false,
+    responseCacheControlPublic: true,
+    responseCacheControlNoStore: false,
+    responseCdnCacheControlPublic: true,
     edgeCachePolicy: "public",
   });
 
-  const irancell = buildIranianMobileNetworkDiagnostic(createRequest(44244, { protocol: "HTTP/3", tcpRtt: null, quicRtt: 18.6 }), response);
+  const privateResponse = new Response("<html></html>", { status: 200, headers: {\n    "Cache-Control": "private, no-store",\n    "Cloudflare-CDN-Cache-Control": "no-store",\n    Vary: "Cookie",\n  } });\n  const irancell = buildIranianMobileNetworkDiagnostic(createRequest(44244, { protocol: "HTTP/3", tcpRtt: null, quicRtt: 18.6 }), privateResponse);
   assert.deepEqual(JSON.parse(irancell), {
     asn: 44244,
     carrier: "IRANCELL",
@@ -90,11 +96,17 @@ test("logs privacy-safe network diagnostics for MCI and Irancell homepage HTML r
     quicRttMs: 19,
     deliveryRateBps: 11066,
     responseStatus: 200,
+    responseHasSetCookie: false,
+    responseVaryCookie: true,
+    responseVaryStar: false,
+    responseCacheControlPublic: false,
+    responseCacheControlNoStore: true,
+    responseCdnCacheControlPublic: false,
     edgeCachePolicy: "bypass",
   });
 
-  assert.doesNotMatch(mci, /private-value|Cookie|Authorization|utm_source/);
-  assert.doesNotMatch(irancell, /private-value|Cookie|Authorization|utm_source/);
+  assert.doesNotMatch(mci, /private-value|Authorization|utm_source/);
+  assert.doesNotMatch(irancell, /private-value|Authorization|utm_source/);
 });
 
 test("does not log diagnostics for untracked networks, assets, or non-HTML requests", () => {
