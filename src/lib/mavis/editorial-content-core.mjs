@@ -87,9 +87,9 @@ export function mergePublishedArticleSources(primarySources, fallbackSources = [
       ? "other"
       : source.source_type || inferredSourceType;
     const relationType = source.relation_type
-      || (source.source_type === "secondary" || inferredSourceType === "other"
-        ? "secondary_reference"
-        : "primary_authority");
+      || (["official_law", "judiciary", "government"].includes(sourceType)
+        ? "primary_authority"
+        : "secondary_reference");
 
     return {
       ...source,
