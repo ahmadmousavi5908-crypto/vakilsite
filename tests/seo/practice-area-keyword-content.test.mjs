@@ -612,3 +612,39 @@ test("uses a practice-neutral heading for local coverage on every service page",
   assert.match(template, /<h2 id="practice-local-coverage-title">پوشش خدمات در اهواز و خوزستان<\/h2>/);
   assert.doesNotMatch(template, /پرونده ملکی در محله‌های اهواز/);
 });
+
+test("publishes author, current review date, and question headings for priority service pages", () => {
+  const bySlug = new Map(practiceAreas.map((area) => [area.slug, area]));
+  const expected = {
+    "property-law": [
+      "در اختلاف ملکی اهواز چه نکاتی باید بررسی شود؟",
+      "چه دعاوی ملکی در اهواز قابل بررسی است؟",
+    ],
+    "registration-law": [
+      "در اختلافات ثبتی و اسناد رسمی چه مواردی باید بررسی شود؟",
+      "چه دعاوی و اختلافات ثبتی قابل بررسی است؟",
+    ],
+    "tax-law": [
+      "در پرونده مالیاتی اهواز چه موضوعاتی باید بررسی شود؟",
+      "چه اختلافات مالیاتی را می‌توان پیگیری کرد؟",
+    ],
+    "inheritance-estate": [
+      "در پرونده ارث و ترکه چه مواردی باید بررسی شود؟",
+      "چه اختلافات ارث و ترکه‌ای قابل پیگیری است؟",
+    ],
+  };
+
+  for (const [slug, headings] of Object.entries(expected)) {
+    const area = bySlug.get(slug);
+    assert.ok(area, `Missing priority service page: ${slug}`);
+    assert.equal(area.contentAuthor, "سید احمد موسوی");
+    assert.equal(area.contentAuthorRole, "وکیل پایه یک دادگستری");
+    assert.equal(area.lastReviewed, "2026-12-16");
+    assert.equal(area.lastReviewedLabel, "۱۶ دسامبر ۲۰۲۶");
+    for (const heading of headings) {
+      assert.ok(Object.values(area.sectionHeadings || {}).includes(heading), `Missing question heading on ${slug}: ${heading}`);
+    }
+    assert.ok(area.legalSources?.length, `Missing legal sources on ${slug}`);
+    assert.ok(area.faqs?.length >= 4, `Missing visible FAQs on ${slug}`);
+  }
+});
