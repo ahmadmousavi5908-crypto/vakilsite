@@ -12,6 +12,7 @@ export default function AttorneyProfileDockController({ children }) {
     const syncLabel = () => {
       const open = root.open;
       summary.setAttribute("aria-label", open ? "بستن معرفی وکیل" : "دیدن وکیل");
+      summary.setAttribute("aria-expanded", String(open));
       if (label) label.textContent = open ? "بستن معرفی" : "دیدن وکیل";
     };
 
@@ -63,5 +64,5 @@ export default function AttorneyProfileDockController({ children }) {
     };
   }, []);
 
-  return children;
+  return children ?? null;
 }
