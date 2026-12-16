@@ -42,21 +42,33 @@ function hasUnknownOrPrivateCookies(request, { allowPublicSupabaseSession = fals
   });
 }
 
-export function isCacheablePublicApi(request) {
-  if (!request || request.method !== "GET" || !request.headers) return false;
+export function getPublicApiCacheDecision(request) {
+  if (!request || request.method !== "GET" || !request.headers) {
+    return { cacheable: false, reason: "invalid_request", ...getCookieCacheDiagnostics({ headers: new Headers() }) };
+  }
+
   const url = new URL(request.url);
-  if (url.pathname !== "/api/social-links" || url.search !== "") return false;
-  if (hasUnknownOrPrivateCookies(request, { allowPublicSupabaseSession: true }) || request.headers.has("Authorization")) return false;
+  if (url.pathname !== "/api/social-links" || url.search !== "") {
+    return { cacheable: false, reason: "not_allowlisted", ...getCookieCacheDiagnostics(request, { allowPublicSupabaseSession: true }) };
+  }
+
+  const cookies = getCookieCacheDiagnostics(request, { allowPublicSupabaseSession: true });
+  if (cookies.unknownCookieCount > 0) return { cacheable: false, reason: "unknown_cookie", ...cookies };
+  if (request.headers.has("Authorization")) return { cacheable: false, reason: "authorization", ...cookies };
 
   if (
     request.headers.get("RSC") === "1" ||
     request.headers.has("Next-Router-Prefetch") ||
     request.headers.has("Next-Router-Segment-Prefetch")
   ) {
-    return false;
+    return { cacheable: false, reason: "rsc_or_prefetch", ...cookies };
   }
 
-  return true;
+  return { cacheable: true, reason: "public", ...cookies };
+}
+
+export function isCacheablePublicApi(request) {
+  return getPublicApiCacheDecision(request).cacheable;
 }
 
 export function isPublicHtmlPage(request) {
