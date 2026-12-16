@@ -54,6 +54,21 @@ test("adds per-request network diagnostics to cache-bypassed public HTML without
   assert.match(fallback, /: response;/);
 });
 
+
+test("records public contact API cache diagnostics without logging cookie values", () => {
+  const apiStart = worker.indexOf("const publicApiCacheDecision = getPublicApiCacheDecision(request)");
+  const pageStart = worker.indexOf("const publicPageCacheDecision = getPublicPageCacheDecision(cacheRequest)", apiStart);
+  assert.notEqual(apiStart, -1);
+  assert.notEqual(pageStart, -1);
+  const apiFlow = worker.slice(apiStart, pageStart);
+  assert.match(apiFlow, /getSetCookie/);
+  assert.match(apiFlow, /responseSetCookieNames/);
+  assert.match(apiFlow, /responseDurationMs:/);
+  assert.match(apiFlow, /responseCacheStatus:/);
+  assert.match(apiFlow, /responseAge:/);
+  assert.doesNotMatch(apiFlow, /responseSetCookieValues\s*:/);
+});
+
 test("removes only Next.js router headers from shared public HTML Vary", () => {
   const headers = new Headers({
     Vary: "RSC, Next-Router-State-Tree, Accept-Encoding, Next-Router-Prefetch, Next-Router-Segment-Prefetch",
