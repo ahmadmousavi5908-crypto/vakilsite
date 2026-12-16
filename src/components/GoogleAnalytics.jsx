@@ -108,7 +108,11 @@ export default function GoogleAnalytics({ measurementId }) {
       if (typeof href === "string") {
         try {
           const target = new URL(href, window.location.href);
-          if (target.origin === window.location.origin && target.hash === "#contact") {
+          const isContactAnchor = target.origin === window.location.origin && target.hash === "#contact";
+          const isNavigatorIntakeAnchor = target.origin === window.location.origin
+            && target.pathname === "/legal-navigator"
+            && target.hash === "#request-follow-up";
+          if (isContactAnchor || isNavigatorIntakeAnchor) {
             trackRequestCtaClick(window.location.pathname, getRequestCtaLocation(anchor));
           }
         } catch {}
