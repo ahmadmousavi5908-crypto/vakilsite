@@ -16,6 +16,7 @@ const profileController = read("../../src/components/AttorneyProfileDockControll
 const socialLinks = read("../../src/components/SocialLinksPublic.jsx");
 const socialLinksRoute = read("../../src/app/api/social-links/route.js");
 const homepage = read("../../src/app/page.js");
+const conversionWidgets = read("../../src/components/HomepageConversionWidgets.jsx");
 const requestForm = read("../../src/components/RequestForm.jsx");
 const dismissButton = read("../../src/components/DockDismissButton.jsx");
 
@@ -98,10 +99,10 @@ test("does not cache a no-store contact response", async () => {
   assert.equal(calls, 2);
 });
 test("server-renders conversion-critical request form and footer contact links", () => {
-  assert.match(homepage, /import RequestForm from "\.\.\/components\/RequestForm"/);
-  assert.match(homepage, /import SocialLinksPublic from "\.\.\/components\/SocialLinksPublic"/);
-  assert.match(homepage, /<RequestForm services=\{requestServices\} \/>/);
-  assert.match(homepage, /<SocialLinksPublic compact \/>/);
+  assert.match(homepage, /HomepageRequestForm, HomepageFooterContacts/);
+  assert.match(homepage, /<HomepageRequestForm services=\{requestServices\} \/>/);
+  assert.match(homepage, /<HomepageFooterContacts \/>/);
+  assert.match(conversionWidgets, /dynamic\(\(\) => import\("\.\/RequestForm"\)/);\n  assert.match(conversionWidgets, /dynamic\(\(\) => import\("\.\/SocialLinksPublic"\)/);\n  assert.doesNotMatch(conversionWidgets, /ssr:\s*false/);
   assert.doesNotMatch(homepage, /DeferredRequestForm|DeferredSocialLinks/);
   assert.doesNotMatch(socialLinks, /new IntersectionObserver/);
   assert.doesNotMatch(socialLinks, /rootRef/);
