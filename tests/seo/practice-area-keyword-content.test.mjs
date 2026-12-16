@@ -211,7 +211,7 @@ test("provides substantive legal distinctions and cited primary references for p
     "ماده ۲۲ قانون ثبت: مالک رسمی چگونه شناسایی می‌شود؟",
     "ملک موروثی و تقسیم ترکه: پیش از تقسیم، وراث و دیون را احراز کنید",
     "مواد ۸۶۷ تا ۸۷۰ قانون مدنی",
-    "۲۶ نوامبر ۲۰۲۶",
+    "۱۶ دسامبر ۲۰۲۶",
     "سید احمد موسوی",
     "تاریخ شمول سایر املاک"
   ]) {
@@ -229,7 +229,7 @@ test("adds verifiable author, review date and question-led headings to the prope
   assert.ok(property);
   assert.equal(property.contentAuthor, "سید احمد موسوی");
   assert.equal(property.contentAuthorRole, "وکیل پایه یک دادگستری");
-  assert.equal(property.lastReviewed, "2026-11-26");
+  assert.equal(property.lastReviewed, "2026-12-16");
   assert.ok(property.sectionHeadings.topics.endsWith("؟"));
   assert.ok(property.sectionHeadings.checks.endsWith("؟"));
 
