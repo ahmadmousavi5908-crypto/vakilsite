@@ -40,7 +40,7 @@ export function isProductionAnalyticsHost(value) {
   return typeof value === "string" && PRODUCTION_ANALYTICS_HOSTS.includes(value.trim().toLowerCase());
 }
 
-const REQUEST_CTA_LOCATIONS = new Set(["hero", "header", "connection", "service_header", "service_aside", "city", "footer", "other"]);
+const REQUEST_CTA_LOCATIONS = new Set(["hero", "header", "connection", "service_header", "service_aside", "city", "article", "footer", "other"]);
 
 function getSafePagePath(pagePath) {
   return typeof pagePath === "string" && pagePath.startsWith("/")
@@ -62,6 +62,7 @@ export function getRequestCtaLocation(anchor) {
   if (anchor.closest(".connection-actions")) return "connection";
   if (anchor.closest(".article-header-cta")) return "service_header";
   if (anchor.closest(".practice-detail-aside")) return "service_aside";
+  if (anchor.closest(".article-sidebar-card") || anchor.closest(".article-next-actions")) return "article";
   if (anchor.closest(".city-section")) return "city";
   if (anchor.closest("footer")) return "footer";
   return "other";
