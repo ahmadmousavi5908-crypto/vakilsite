@@ -37,7 +37,7 @@ function safeProfileUrl(platform, value) {
   } catch { return null; }
 }
 
-export function buildFallbackPublicContactChannels() {
+export function buildFallbackPublicContactChannels({ includeMessengers = false } = {}) {
   const phones = PUBLIC_OFFICE_PHONE_FALLBACKS
     .map((phone, index) => {
       const url = normalizeIranianPhoneLink(phone);
@@ -54,6 +54,14 @@ export function buildFallbackPublicContactChannels() {
   if (whatsappNumber) {
     phones.push({ platform: "whatsapp", label: "واتساپ دفتر", url: "https://wa.me/" + whatsappNumber });
   }
+
+  if (includeMessengers) {
+    const baleUrl = safeProfileUrl("bale", "https://ble.ir/vakilahmadmousavi");
+    const rubikaUrl = safeProfileUrl("rubika", "https://rubika.ir/vakilahmadmousavi");
+    if (baleUrl) phones.push({ platform: "bale", label: "پیام‌رسان بله", url: baleUrl });
+    if (rubikaUrl) phones.push({ platform: "rubika", label: "پیام‌رسان روبیکا", url: rubikaUrl });
+  }
+
   return phones;
 }
 
