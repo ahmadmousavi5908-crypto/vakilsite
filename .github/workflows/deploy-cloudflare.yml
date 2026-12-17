@@ -159,6 +159,82 @@ jobs:
 
           npx wrangler deploy --secrets-file .wrangler-runtime-secrets.json
 
+      - name: Purge stale public HTML and verify current Next.js assets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ZONE_ID: 64fec8ea649d9897521b41aa3fb42a26
+        run: |
+          node --input-type=module <<'NODE'
+          import { CACHEABLE_PUBLIC_PATHS } from "./src/lib/cache/public-route-policy.mjs";
+
+          const apiToken = process.env.CLOUDFLARE_API_TOKEN;
+          const zoneId = process.env.CLOUDFLARE_ZONE_ID;
+          if (!apiToken || !zoneId) {
+            throw new Error("Cloudflare cache-purge credentials are unavailable.");
+          }
+
+          const baseUrl = "https://vakilahmadmousavi.ir";
+          const files = [...CACHEABLE_PUBLIC_PATHS].map((path) => new URL(path, baseUrl).toString());
+          if (files.length !== 24) {
+            throw new Error(`Expected 24 allowlisted public HTML URLs, found ${files.length}.`);
+          }
+
+          const purgeResponse = await fetch(`https://api.cloudflare.com/client/v4/zones/${zoneId}/purge_cache`, {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${apiToken}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ files }),
+          });
+          const purge = await purgeResponse.json();
+          if (!purgeResponse.ok || purge.success !== true) {
+            const errors = Array.isArray(purge.errors)
+              ? purge.errors.map((item) => item.message).join("; ")
+              : "unknown Cloudflare API error";
+            throw new Error(`Targeted public HTML cache purge failed: HTTP ${purgeResponse.status}: ${errors}`);
+          }
+          console.log(`Cloudflare accepted targeted purge for ${files.length} public HTML URLs; images and static assets were not purged.`);
+
+          const homepageUrl = new URL("/", baseUrl);
+          const homepageResponse = await fetch(homepageUrl, {
+            headers: { Accept: "text/html" },
+            redirect: "follow",
+          });
+          const cacheStatus = homepageResponse.headers.get("cf-cache-status")?.toLowerCase() ?? "missing";
+          if (!homepageResponse.ok) {
+            throw new Error(`Homepage returned HTTP ${homepageResponse.status} after cache purge.`);
+          }
+          if (cacheStatus !== "miss") {
+            throw new Error(`Expected a fresh homepage cache MISS after purge, received ${cacheStatus}.`);
+          }
+
+          const html = await homepageResponse.text();
+          const assetUrls = [...new Set(
+            [...html.matchAll(/(?:src|href)\\s*=\\s*["']([^"']+)["']/g)]
+              .map((match) => {
+                try { return new URL(match[1], baseUrl); } catch { return null; }
+              })
+              .filter((url) => url && url.origin === baseUrl && url.pathname.startsWith("/_next/static/") && url.pathname.endsWith(".js"))
+              .map((url) => url.toString())
+          )];
+          if (assetUrls.length === 0) {
+            throw new Error("Fresh homepage HTML did not expose any Next.js JavaScript assets to verify.");
+          }
+
+          const assetResults = await Promise.all(assetUrls.map(async (url) => {
+            const response = await fetch(url, { redirect: "follow" });
+            const contentType = response.headers.get("content-type") ?? "";
+            return { url, status: response.status, contentType };
+          }));
+          const failures = assetResults.filter((item) => !item.status.toString().startsWith("2") || !/javascript|ecmascript/i.test(item.contentType));
+          if (failures.length) {
+            throw new Error("Fresh homepage references missing or invalid Next.js assets: " + JSON.stringify(failures));
+          }
+
+          console.log(`Fresh homepage cache status: ${cacheStatus}; verified ${assetResults.length} current Next.js JavaScript assets with HTTP 2xx and JavaScript MIME types.`);
+          NODE
+
       - name: Verify production publication and analytics endpoints
         shell: bash
         run: |
