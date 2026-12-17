@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { getPublicApiCacheDecision, getPublicPageCacheDecision, isCacheableMavisAsset, isCacheablePublicApi, isCacheablePublicImage, isCacheablePublicPage, isPublicHtmlPage } from "../../src/lib/cache/public-route-policy.mjs";
+import { CACHEABLE_PUBLIC_PATHS, getPublicApiCacheDecision, getPublicPageCacheDecision, isCacheableMavisAsset, isCacheablePublicApi, isCacheablePublicImage, isCacheablePublicPage, isPublicHtmlPage } from "../../src/lib/cache/public-route-policy.mjs";
 
 const publicPaths = [
   "/",
@@ -90,6 +90,10 @@ test("explains public contact API cache bypasses without exposing cookie values"
   assert.equal(publicSession.cacheable, true);
   assert.equal(publicSession.reason, "public");
   assert.equal(publicSession.hasSupabaseSessionCookie, true);
+});
+
+test("keeps the deployment HTML purge allowlist synchronized with public cache routes", () => {
+  assert.deepEqual([...CACHEABLE_PUBLIC_PATHS].sort(), [...publicPaths].sort());
 });
 
 test("allows only explicitly approved public HTML routes", () => {
