@@ -257,6 +257,6 @@ test("keeps the shared route loading fallback as a concise accessible status reg
   assert.match(loading, /role="status"/);
   assert.match(loading, /aria-live="polite"/);
   assert.match(loading, /route-loading-mark" aria-hidden="true"/);
-  assert.doesNotMatch(loading, /<main\\b/);
+  assert.doesNotMatch(loading, /<main/);
   assert.doesNotMatch(loading, /وکیل سید احمد موسوی، وب‌سایت رسمی معرفی خدمات حقوقی/);
 });
