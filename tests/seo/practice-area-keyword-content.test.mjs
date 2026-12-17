@@ -237,7 +237,7 @@ test("adds verifiable author, review date and question-led headings to the prope
     new URL("../../src/app/services/[slug]/page.js", import.meta.url),
     "utf8",
   );
-  assert.ok(template.includes("dateModified: area.lastReviewed"));
+  assert.ok(template.includes("dateModified: pageLastModified"));
   assert.ok(template.includes('author: { "@id": siteUrl + "/#attorney" }'));
   assert.ok(template.includes("area.contentAuthor"));
   assert.ok(template.includes("area.sectionHeadings?.topics"));
