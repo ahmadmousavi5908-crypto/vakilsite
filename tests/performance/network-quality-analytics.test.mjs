@@ -56,6 +56,7 @@ test("ignores missing, malformed, and unrelated Server-Timing entries", () => {
 test("builds privacy-safe LCP, TTFB, connection, and resource timing snapshots", () => {
   const payload = buildBrowserPerformancePayload({
     navigationEntry: {
+      name: "https://vakilahmadmousavi.ir/",
       requestStart: 100,
       responseStart: 650,
       responseEnd: 4300,
@@ -75,7 +76,7 @@ test("builds privacy-safe LCP, TTFB, connection, and resource timing snapshots",
     },
     lcpEntry: {
       startTime: 2842,
-      url: "https://vakilahmadmousavi.ir/images/lawyer.avif",
+      url: "https://vakilahmadmousavi.ir/images/lawyer.avif?token=secret",
       element: { tagName: "IMG" },
     },
     paintEntries: [{ name: "first-contentful-paint", startTime: 1024 }],
