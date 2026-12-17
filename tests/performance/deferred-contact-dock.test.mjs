@@ -104,6 +104,8 @@ test("server-renders the homepage request form while keeping footer contacts def
   assert.doesNotMatch(socialLinks, /new IntersectionObserver/);
   assert.doesNotMatch(socialLinks, /rootRef/);
   assert.ok(socialLinks.includes("loadPublicSocialLinks()"));
+  assert.match(socialLinks, /useState\(\(\) => buildFallbackPublicContactChannels\(\{ includeMessengers: true \}\)\)/);
+  assert.match(dock, /useState\(\(\) => buildFallbackPublicContactChannels\(\{ includeMessengers: true \}\)\)/);
   assert.match(socialLinksRoute, /"Cache-Control": "public, max-age=30, stale-while-revalidate=300"/);
   assert.match(socialLinksRoute, /"Cloudflare-CDN-Cache-Control": "public, max-age=120, stale-while-revalidate=300"/);
   assert.match(socialLinksRoute, /AbortSignal\.timeout\(1_200\)/);
