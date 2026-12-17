@@ -11,9 +11,9 @@ test("normalizes social referral parameters before the public HTML cache lookup"
   assert.match(worker, /stripPublicTrackingParamsForCache\(stripPerformanceDiagnosticParam\(request\)\)/);
 });
 
-test("shares warmed cache across Worker versions without caching the gateway", () => {
+test("isolates Worker cache entries across deployments to prevent stale HTML", () => {
   assert.equal(wrangler.cache?.enabled, true);
-  assert.equal(wrangler.cache?.cross_version_cache, true);
+  assert.notEqual(wrangler.cache?.cross_version_cache, true);
   assert.equal(wrangler.exports?.default?.cache?.enabled, false);
   assert.equal(wrangler.exports?.OpenNextApp?.cache?.enabled, true);
 });
