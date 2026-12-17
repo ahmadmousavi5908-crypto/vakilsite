@@ -98,6 +98,13 @@ test("provides immediate fallback phone and WhatsApp links before public setting
   assert.equal(channels[2].url, "https://wa.me/989169165902");
 });
 
+test("includes official Bale and Rubika links in the immediate fallback when requested", () => {
+  const channels = buildFallbackPublicContactChannels({ includeMessengers: true });
+  assert.deepEqual(channels.map((item) => item.platform), ["phone", "phone", "whatsapp", "bale", "rubika"]);
+  assert.equal(channels[3].url, "https://ble.ir/vakilahmadmousavi");
+  assert.equal(channels[4].url, "https://rubika.ir/vakilahmadmousavi");
+});
+
 test("prefers admin-managed phone and messenger settings over fallback links", () => {
   const configured = buildPublicContactChannels({
     phone: "09388322230",
