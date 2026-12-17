@@ -51,7 +51,7 @@ export async function getPublicOfficeLocation() {
   );
 }
 
-export function getOfficeLocationForStructuredData() {
+export async function getOfficeLocationForStructuredData() {
   return withResponseBudget(
     readCachedOfficeLocation(
       "server:office-location-structured-data:v1",
