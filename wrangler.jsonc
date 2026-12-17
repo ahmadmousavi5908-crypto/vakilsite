@@ -38,7 +38,7 @@
     }
   ],
   "cache": {
-    "enabled": true,
+    "enabled": true
   },
   "exports": {
     "default": {
