@@ -19,4 +19,7 @@ test("server-renders public fallback phone links and upgrades them from the shar
   assert.match(homepage, /<HomepageOfficePhoneLinks variant="hero" \/>/);
   assert.match(homepage, /<HomepageOfficePhoneLinks \/>/);
   assert.doesNotMatch(homepage, /<Suspense[^>]*><HomepageOfficePhoneLinks/);
+  assert.match(homepage, /import SocialLinksPublic from "\.\.\/components\/SocialLinksPublic"/);
+  assert.match(homepage, /<SocialLinksPublic compact \/>/);
+  assert.doesNotMatch(homepage, /<DeferredSocialLinks compact \/>/);
 });

@@ -41,7 +41,7 @@ function LinkCard({ item, compact = false }) {
 
 export default function SocialLinksPublic({ compact = false }) {
   const [links, setLinks] = useState([]);
-  const [channels, setChannels] = useState(buildFallbackPublicContactChannels);
+  const [channels, setChannels] = useState(() => buildFallbackPublicContactChannels({ includeMessengers: true }));
 
   useEffect(() => {
     let active = true;
@@ -56,7 +56,7 @@ export default function SocialLinksPublic({ compact = false }) {
       .catch(() => {
         if (active) {
           setLinks([]);
-          setChannels(buildFallbackPublicContactChannels());
+          setChannels(buildFallbackPublicContactChannels({ includeMessengers: true }));
         }
       });
 

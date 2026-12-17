@@ -3,7 +3,8 @@ import { Suspense } from "react";
 import { preload } from "react-dom";
 
 /* eslint-disable @next/next/no-img-element -- Build-generated responsive assets avoid unsupported runtime image transforms. */
-import { DeferredRequestForm, DeferredServiceFinder, DeferredSocialLinks } from "../components/DeferredHomepageWidgets";
+import { DeferredRequestForm, DeferredServiceFinder } from "../components/DeferredHomepageWidgets";
+import SocialLinksPublic from "../components/SocialLinksPublic";
 import { practiceAreas } from "../data/practice-areas";
 import { KHUZESTAN_SERVICE_AREAS } from "../data/khuzestan-service-areas.js";
 import { articles as staticArticles } from "../data/articles";
@@ -359,7 +360,7 @@ export default async function Home() {
         <div className="container footer-content">
           <section className="footer-contact-block" aria-label="راه‌های ارتباطی">
             <h2>ارتباط با دفتر</h2>
-            <DeferredSocialLinks compact />
+            <SocialLinksPublic compact />
             <Suspense fallback={<OfficeLocationPublic initialLocation={{ city: "اهواز", province: "خوزستان" }} />}><HomepageOfficeDetails /></Suspense>
           </section>
           <nav className="footer-navigation" aria-label="پیوندهای اصلی">
