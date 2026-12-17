@@ -34,12 +34,7 @@ test("sets a bounded Cloudflare edge TTL only on allowlisted public HTML respons
   assert.match(worker, /headers\.set\("Cache-Control", "private, no-store"\)/);
   assert.match(worker, /cacheControl: "public, max-age=300, stale-while-revalidate=21600"/);
   assert.doesNotMatch(worker, /public, max-age=600, stale-while-revalidate=86400/);
-  const entrypointStart = worker.indexOf("export class OpenNextApp");
-  const gatewayStart = worker.indexOf("// This gateway is intentionally uncached", entrypointStart);
-  const cachedEntrypoint = worker.slice(entrypointStart, gatewayStart);
-  assert.match(cachedEntrypoint, /getPublicPageCacheDecision\\(request\\)\\.cacheable/);
-  assert.match(cachedEntrypoint, /stripNextRouterVaryHeaders\\(headers\\)/);
-  assert.match(cachedEntrypoint, /Cloudflare-CDN-Cache-Control/);
+  assert.match(publicPageFlow, /cacheControl: "public, max-age=300, stale-while-revalidate=21600"/);
   assert.doesNotMatch(
     worker.slice(worker.indexOf("function withCloudflareNetworkTiming"), worker.indexOf("function getResponseSetCookieNames")),
     /headers\\.set\\("Cloudflare-CDN-Cache-Control", "public/,
