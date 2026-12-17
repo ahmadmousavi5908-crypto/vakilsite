@@ -202,8 +202,8 @@ test("renders service and FAQ structured data on pages with visible matching con
   assert.equal((home.match(/<JsonLd data=/g) || []).length, 1);
   assert.match(servicePage, /buildPracticeAreaServiceSchema\(siteUrl, area\)/);
   assert.match(servicePage, /buildFaqPageSchema\(pageUrl, area\.faqs\)/);
-  assert.match(servicePage, /const pageSchema = pageUrl && area\.lastReviewed/);
-  assert.match(servicePage, /dateModified: area\.lastReviewed/);
+  assert.match(servicePage, /const pageLastModified = area\.lastReviewed \|\|/);
+  assert.match(servicePage, /dateModified: pageLastModified/);
   assert.match(servicePage, /buildSchemaGraph\(structuredBreadcrumb, serviceSchema, faqSchema, pageSchema\)/);
   assert.equal((servicePage.match(/<JsonLd data=/g) || []).length, 1);
 });
@@ -253,9 +253,10 @@ test("combines multiple JSON-LD entities into one parser-friendly schema graph",
   assert.equal(buildSchemaGraph(null, undefined), null);
 });
 
-test("keeps the shared route loading fallback descriptive for non-rendering crawlers", () => {
-  assert.match(loading, /وکیل سید احمد موسوی، وب‌سایت رسمی معرفی خدمات حقوقی وکیل پایه یک دادگستری در اهواز و خوزستان است/);
+test("keeps the shared route loading fallback as a concise accessible status region", () => {
+  assert.match(loading, /role="status"/);
+  assert.match(loading, /aria-live="polite"/);
   assert.match(loading, /route-loading-mark" aria-hidden="true"/);
-  assert.match(loading, /امکان ثبت درخواست اولیه از سراسر ایران/);
-  assert.doesNotMatch(loading, /<small>در حال بارگذاری صفحه/);
+  assert.doesNotMatch(loading, /<main\\b/);
+  assert.doesNotMatch(loading, /وکیل سید احمد موسوی، وب‌سایت رسمی معرفی خدمات حقوقی/);
 });
