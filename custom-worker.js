@@ -48,11 +48,8 @@ function withCloudflareNetworkTiming(response, request, { setEdgeCacheControl = 
 
   // Only cache-eligible public pages receive a shared edge-cache policy.
   // Cache-bypassed public HTML still gets per-request network diagnostics below.
-  if (setEdgeCacheControl) {
-    // These Next.js router headers are bypassed before shared HTML caching, so they must not split public cache variants.
-    stripNextRouterVaryHeaders(headers);
-    headers.set("Cloudflare-CDN-Cache-Control", "public, max-age=300, stale-while-revalidate=21600");
-  }
+  // Shared-cache policy is attached inside OpenNextApp before Workers Cache stores the response.
+  // This wrapper only adds per-viewer diagnostics after the cached response is returned.
 
   const mobileDiagnostic = buildIranianMobileNetworkDiagnostic(request, { status: response.status, headers }, { setEdgeCacheControl });
   if (mobileDiagnostic) console.info("[IR_MOBILE_NETWORK]", mobileDiagnostic);
@@ -126,7 +123,24 @@ export class OpenNextApp extends WorkerEntrypoint {
       return rejectUnknownHost();
     }
 
-    const response = await handler.fetch(request, this.env, this.ctx);
+    let response = await handler.fetch(request, this.env, this.ctx);
+
+    if (
+      response.status === 200 &&
+      response.headers.get("Content-Type")?.toLowerCase().includes("text/html") &&
+      getPublicPageCacheDecision(request).cacheable
+    ) {
+      const headers = new Headers(response.headers);
+      // Apply the edge-only freshness policy before this cached entrypoint stores the response.
+      stripNextRouterVaryHeaders(headers);
+      headers.set("Cloudflare-CDN-Cache-Control", "public, max-age=300, stale-while-revalidate=21600");
+      response = new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
+      });
+    }
+
     return isCacheablePublicImage(request)
       ? withPublicImageCacheHeaders(response)
       : response;
