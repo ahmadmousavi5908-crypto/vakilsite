@@ -473,6 +473,10 @@ jobs:
             local path="$1"
             local headers_file response status cache_status cache_control cdn_cache_control ray colo vary has_set_cookie content_type
             local -a metrics
+            local accept_header="text/html"
+            if [[ "$path" == /images/* || "$path" == /fonts/* || "$path" == /_next/image* || "$path" == /mavis-offline/* || "$path" == /api/* ]]; then
+              accept_header="*/*"
+            fi
             headers_file="$(mktemp)"
 
             # Keep all warm-up requests in one curl process so the persistent
@@ -480,6 +484,7 @@ jobs:
             response="$(curl --silent --show-error --connect-timeout 10 --max-time 60 \
               --retry 2 --retry-connrefused --retry-delay 2 --retry-max-time 75 \
               --dump-header "$headers_file" \
+              -H "Accept: $accept_header" \
               --output /dev/null --write-out '%{http_code} %{time_starttransfer}\n' "$base$path" \
               --output /dev/null --write-out '%{http_code} %{time_starttransfer}\n' "$base$path" \
               --output /dev/null --write-out '%{http_code} %{time_starttransfer}\n' "$base$path")"
