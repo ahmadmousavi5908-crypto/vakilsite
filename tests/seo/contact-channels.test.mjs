@@ -140,5 +140,8 @@ test("hides the office phone option only inside the initial request form", () =>
   assert.ok(requestForm.includes("setChannels(requestChannels)"));
   assert.ok(requestForm.includes("buildFallbackPublicContactChannels().filter((channel) => channel.platform !== \"phone\")"));
   assert.ok(requestForm.includes('const [selectedChannel, setSelectedChannel] = useState("whatsapp")'));
+  assert.ok(requestForm.includes("const hasUserSelectedChannelRef = useRef(false)"));
+  assert.ok(requestForm.includes('if (requestChannels.some((channel) => channel.platform === "bale")) return "bale";'));
+  assert.ok(requestForm.includes("hasUserSelectedChannelRef.current = true"));
   assert.ok(requestForm.includes('channel.platform === "whatsapp"'));
 });
