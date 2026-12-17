@@ -187,5 +187,6 @@ test("builds privacy-safe LCP, TTFB, connection, and resource timing snapshots",
       delivery_rate_bytes_per_second: 11066,
     },
   });
-  assert.doesNotMatch(JSON.stringify(payload), /images\/lawyer|vakilahmadmousavi\.ir/);
+  assert.doesNotMatch(JSON.stringify(payload), /https?:\/\/|token=secret|vakilahmadmousavi\.ir/);
+  assert.equal(payload.slowResources[0].path, "/images/lawyer.avif");
 });
