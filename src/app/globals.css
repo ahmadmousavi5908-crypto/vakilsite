@@ -4362,3 +4362,11 @@ div.section-heading > div > h2 > em {
     right: clamp(24px, 2.5vw, 36px) !important;
   }
 }
+
+
+/* Avoid mobile backdrop-filter compositing on the first-screen profile panel. */
+@media (max-width: 700px) {
+  .attorney-profile-visual .attorney-credentials {
+    backdrop-filter: none;
+  }
+}
