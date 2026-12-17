@@ -51,7 +51,7 @@ function withCloudflareNetworkTiming(response, request, { setEdgeCacheControl = 
   if (setEdgeCacheControl) {
     // These Next.js router headers are bypassed before shared HTML caching, so they must not split public cache variants.
     stripNextRouterVaryHeaders(headers);
-    headers.set("Cloudflare-CDN-Cache-Control", "public, max-age=300, stale-while-revalidate=600");
+    headers.set("Cloudflare-CDN-Cache-Control", "public, max-age=300, stale-while-revalidate=21600");
   }
 
   const mobileDiagnostic = buildIranianMobileNetworkDiagnostic(request, { status: response.status, headers }, { setEdgeCacheControl });
@@ -266,13 +266,13 @@ export default {
     }
 
     if (publicPageCacheDecision.cacheable) {
-      // Keep explicitly public HTML fresh at the edge for five minutes, then refresh
-      // stale content in the background. Browser caching remains controlled by
-      // the route response headers, and private/RSC requests bypass this branch.
+      // Keep explicitly public HTML fresh for five minutes, then serve stale content
+      // while refreshing it in the background for up to six hours. Deployments
+      // isolate cache versions and the release workflow purges the public edge cache.
       const responseStartedAt = Date.now();
       const response = await app.fetch(cacheRequest, {
         cf: {
-          cacheControl: "public, max-age=300, stale-while-revalidate=600",
+          cacheControl: "public, max-age=300, stale-while-revalidate=21600",
         },
       });
       logIranianMobileHomepageResponse(response, request, mobileCarrier, responseStartedAt);

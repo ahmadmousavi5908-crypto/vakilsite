@@ -10,6 +10,64 @@ function safeTagName(value) {
   return typeof value === "string" && /^[A-Za-z]{1,10}$/.test(value) ? value.toUpperCase() : null;
 }
 
+const ALLOWED_EXTERNAL_RESOURCE_HOSTS = new Set([
+  "challenges.cloudflare.com",
+  "fonts.googleapis.com",
+  "fonts.gstatic.com",
+  "www.googletagmanager.com",
+  "www.google-analytics.com",
+]);
+const ALLOWED_RESOURCE_TYPES = new Set(["img", "script", "link", "fetch", "xmlhttprequest", "css", "iframe", "beacon"]);
+
+function buildSlowResourceDiagnostics(resourceEntries, navigationEntry) {
+  let pageOrigin = null;
+  try {
+    pageOrigin = new URL(navigationEntry?.name).origin;
+  } catch {
+    return [];
+  }
+
+  return resourceEntries
+    .map((entry) => {
+      if (typeof entry?.name !== "string") return null;
+      let url;
+      try {
+        url = new URL(entry.name, pageOrigin);
+      } catch {
+        return null;
+      }
+
+      let host;
+      let path = null;
+      if (url.origin === pageOrigin) {
+        if (url.pathname === "/_edge/rum" || url.pathname.startsWith("/cdn-cgi/challenge-platform/")) return null;
+        host = "self";
+        path = url.pathname.slice(0, 160);
+      } else {
+        if (!ALLOWED_EXTERNAL_RESOURCE_HOSTS.has(url.hostname)) return null;
+        host = url.hostname;
+      }
+
+      const durationMs = safeDuration(entry.duration);
+      const status = safeDuration(entry.responseStatus, 599);
+      if (durationMs === null || (durationMs < 250 && (status === null || status < 400))) return null;
+
+      return {
+        host,
+        path,
+        type: typeof entry.initiatorType === "string" && ALLOWED_RESOURCE_TYPES.has(entry.initiatorType.toLowerCase())
+          ? entry.initiatorType.toLowerCase()
+          : "other",
+        durationMs,
+        transferBytes: safeDuration(entry.transferSize, 20000000),
+        status,
+      };
+    })
+    .filter(Boolean)
+    .sort((left, right) => right.durationMs - left.durationMs)
+    .slice(0, 4);
+}
+
 export function buildBrowserPerformancePayload({
   navigationEntry = null,
   lcpEntry = null,
@@ -134,6 +192,7 @@ export function buildBrowserPerformancePayload({
       longTaskMaxMs: safeDuration(longTaskMaxMs),
     },
     network: parseCloudflareNetworkTiming(navigationEntry?.serverTiming),
+    slowResources: buildSlowResourceDiagnostics(resourceEntries, navigationEntry),
   };
 }
 

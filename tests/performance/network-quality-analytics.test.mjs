@@ -56,6 +56,7 @@ test("ignores missing, malformed, and unrelated Server-Timing entries", () => {
 test("builds privacy-safe LCP, TTFB, connection, and resource timing snapshots", () => {
   const payload = buildBrowserPerformancePayload({
     navigationEntry: {
+      name: "https://vakilahmadmousavi.ir/",
       requestStart: 100,
       responseStart: 650,
       responseEnd: 4300,
@@ -75,7 +76,7 @@ test("builds privacy-safe LCP, TTFB, connection, and resource timing snapshots",
     },
     lcpEntry: {
       startTime: 2842,
-      url: "https://vakilahmadmousavi.ir/images/lawyer.avif",
+      url: "https://vakilahmadmousavi.ir/images/lawyer.avif?token=secret",
       element: { tagName: "IMG" },
     },
     paintEntries: [{ name: "first-contentful-paint", startTime: 1024 }],
@@ -95,13 +96,15 @@ test("builds privacy-safe LCP, TTFB, connection, and resource timing snapshots",
       { duration: 30 },
     ],
     resourceEntries: [{
-      name: "https://vakilahmadmousavi.ir/images/lawyer.avif",
+      name: "https://vakilahmadmousavi.ir/images/lawyer.avif?token=secret",
+      initiatorType: "img",
       startTime: 712,
       responseEnd: 2222,
       duration: 1510,
       transferSize: 34500,
     }, {
       name: "https://vakilahmadmousavi.ir/api/social-links",
+      initiatorType: "fetch",
       startTime: 300,
       requestStart: 320,
       responseStart: 1120,
@@ -123,6 +126,7 @@ test("builds privacy-safe LCP, TTFB, connection, and resource timing snapshots",
       transferSize: 24863,
     }, {
       name: "https://vakilahmadmousavi.ir/_next/static/chunks/failed-widget.js",
+      initiatorType: "script",
       startTime: 3100,
       responseEnd: 3200,
       duration: 100,
@@ -170,6 +174,11 @@ test("builds privacy-safe LCP, TTFB, connection, and resource timing snapshots",
       longTaskTotalMs: 734,
       longTaskMaxMs: 659,
     },
+    slowResources: [
+      { host: "self", path: "/images/lawyer.avif", type: "img", durationMs: 1510, transferBytes: 34500, status: null },
+      { host: "self", path: "/api/social-links", type: "fetch", durationMs: 900, transferBytes: 1024, status: 200 },
+      { host: "self", path: "/_next/static/chunks/failed-widget.js", type: "script", durationMs: 100, transferBytes: 0, status: 503 },
+    ],
     network: {
       carrier_asn: 197207,
       edge_colo: "FRA",
@@ -178,5 +187,6 @@ test("builds privacy-safe LCP, TTFB, connection, and resource timing snapshots",
       delivery_rate_bytes_per_second: 11066,
     },
   });
-  assert.doesNotMatch(JSON.stringify(payload), /images\/lawyer|vakilahmadmousavi\.ir/);
+  assert.doesNotMatch(JSON.stringify(payload), /https?:\/\/|token=secret|vakilahmadmousavi\.ir/);
+  assert.equal(payload.slowResources[0].path, "/images/lawyer.avif");
 });
