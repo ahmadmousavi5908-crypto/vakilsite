@@ -11,6 +11,7 @@ on:
       - ".lighthouserc.homepage-no-precursor.json"
       - "public/_headers"
       - ".github/workflows/lighthouse-production.yml"
+      - ".github/workflows/deploy-cloudflare.yml"
       - "src/app/page.js"
       - "src/app/layout.js"
       - "src/components/GoogleAnalytics.jsx"
