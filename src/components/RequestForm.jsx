@@ -41,6 +41,7 @@ export default function RequestForm({ services }) {
   const [details, setDetails] = useState("");
   const [channels, setChannels] = useState(() => buildFallbackPublicContactChannels().filter((channel) => channel.platform !== "phone"));
   const [selectedChannel, setSelectedChannel] = useState("whatsapp");
+  const hasUserSelectedChannelRef = useRef(false);
   const [feedback, setFeedback] = useState("");
   const [manualCopyMessage, setManualCopyMessage] = useState("");
   const [manualCopyChannel, setManualCopyChannel] = useState(null);
@@ -57,7 +58,12 @@ export default function RequestForm({ services }) {
         if (!active || !Array.isArray(data.channels)) return;
         const requestChannels = mergePublicContactChannels(data.channels, data.links).filter((channel) => channel?.platform !== "phone");
         setChannels(requestChannels);
-        setSelectedChannel((current) => requestChannels.some((channel) => channel.platform === current) ? current : requestChannels[0]?.platform || "");
+        setSelectedChannel((current) => {
+          const currentChannelAvailable = requestChannels.some((channel) => channel.platform === current);
+          if (hasUserSelectedChannelRef.current) return currentChannelAvailable ? current : requestChannels[0]?.platform || "";
+          if (requestChannels.some((channel) => channel.platform === "bale")) return "bale";
+          return currentChannelAvailable ? current : requestChannels[0]?.platform || "";
+        });
       }).catch(() => {});
 
     const params = new URLSearchParams(window.location.search);
@@ -227,7 +233,7 @@ export default function RequestForm({ services }) {
           <div className="request-channel-options">
             {channels.map((channel) => (
               <label className={"request-channel-option" + (selectedChannel === channel.platform ? " is-selected" : "")} key={channel.platform}>
-                <input type="radio" name="request-channel" value={channel.platform} checked={selectedChannel === channel.platform} onChange={() => { setSelectedChannel(channel.platform); clearManualCopy(); }} />
+                <input type="radio" name="request-channel" value={channel.platform} checked={selectedChannel === channel.platform} onChange={() => { hasUserSelectedChannelRef.current = true; setSelectedChannel(channel.platform); clearManualCopy(); }} />
                 <span className={"request-channel-mark request-channel-mark-" + channel.platform} aria-hidden="true"><ChannelIcon platform={channel.platform} /></span>
                 <span className="request-channel-copy"><strong>{CHANNEL_LABELS[channel.platform] || channel.label}</strong><small>{CHANNEL_DESCRIPTIONS[channel.platform]}</small></span>
                 <span className="request-channel-check" aria-hidden="true">✓</span>
