@@ -7,6 +7,7 @@ import JsonLd from "../../../components/JsonLd";
 import { getSiteUrl } from "../../../lib/site-url.mjs";
 import { buildBreadcrumbSchema } from "../../../lib/seo/breadcrumb-schema.mjs";
 import { buildFaqPageSchema, buildPracticeAreaServiceSchema, buildSchemaGraph } from "../../../lib/seo/structured-content-schema.mjs";
+import { getStaticPageSearchSignals } from "../../../lib/seo/static-page-search-signals.mjs";
 
 const RELATED_PRACTICE_AREA_SLUGS = Object.freeze({
   "family-law": ["inheritance-estate", "legal-consultation", "claims-and-enforcement"],
@@ -53,7 +54,8 @@ export default async function PracticeAreaPage({ params }) {
   const serviceSchema = buildPracticeAreaServiceSchema(siteUrl, area);
   const pageUrl = siteUrl ? new URL("/services/" + area.slug, siteUrl).href : null;
   const faqSchema = pageUrl ? buildFaqPageSchema(pageUrl, area.faqs) : null;
-  const pageSchema = pageUrl && area.lastReviewed
+  const pageLastModified = area.lastReviewed || (siteUrl ? getStaticPageSearchSignals("/services/" + area.slug, siteUrl).lastModified : null);
+  const pageSchema = pageUrl && pageLastModified
     ? {
         "@context": "https://schema.org",
         "@type": "WebPage",
@@ -61,7 +63,7 @@ export default async function PracticeAreaPage({ params }) {
         url: pageUrl,
         name: getPracticeAreaSearchTitle(slug, area.title),
         inLanguage: "fa-IR",
-        dateModified: area.lastReviewed,
+        dateModified: pageLastModified,
         author: { "@id": siteUrl + "/#attorney" },
         ...(serviceSchema?.["@id"] ? { mainEntity: { "@id": serviceSchema["@id"] } } : {}),
       }
@@ -101,7 +103,7 @@ export default async function PracticeAreaPage({ params }) {
               <time dateTime={area.lastReviewed}>آخرین بازبینی: {area.lastReviewedLabel || area.lastReviewed}</time>
             </div>
           ) : null}
-          <h2>{area.sectionHeadings?.intro || "درباره این حوزه"}</h2><p>{area.intro}</p>
+          <h2>{area.sectionHeadings?.intro || "درباره این حوزه"}</h2><p>{area.intro}{slug === "criminal-law" ? " پشتوانه تحصیلی کارشناسی ارشد حقوق جزا و جرم‌شناسی نیز در کنار بررسی مستند ادله، عنوان اتهام و مرحله رسیدگی، مبنای تحلیل حقوقی این حوزه است؛ با این حال خدمات و بررسی پرونده‌ها به حوزه کیفری محدود نیست." : ""}</p>
           {area.localCoverage ? (
             <section className="practice-search-intent" aria-labelledby="practice-local-coverage-title">
               <h2 id="practice-local-coverage-title">پوشش خدمات در اهواز و خوزستان</h2>
