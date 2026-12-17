@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { KHUZESTAN_SERVICE_AREAS } from "../../src/data/khuzestan-service-areas.js";
+import { practiceAreas } from "../../src/data/practice-areas.js";
+import { getStaticPageSearchSignals } from "../../src/lib/seo/static-page-search-signals.mjs";
 import { buildLegalServiceSchema, buildPracticeAreaServiceSchema, buildKhuzestanRegionalServiceSchema, normalizePublicOfficeName } from "../../src/lib/seo/structured-content-schema.mjs";
 
 const siteUrl = "https://vakilahmadmousavi.ir";
@@ -208,4 +210,32 @@ test("uses the same verified Khuzestan service area for practice-area pages", ()
     "@type": "AdministrativeArea",
     name: "استان خوزستان",
   });
+});
+
+
+test("publishes an honest last-modified date for all practice-area pages", () => {
+  const page = readFileSync(new URL("../../src/app/services/[slug]/page.js", import.meta.url), "utf8");
+  assert.ok(page.includes('import { getStaticPageSearchSignals }'));
+  assert.ok(page.includes('const pageLastModified = area.lastReviewed || (siteUrl ? getStaticPageSearchSignals("/services/" + area.slug, siteUrl).lastModified : null);'));
+  assert.ok(page.includes("dateModified: pageLastModified"));
+  assert.equal(practiceAreas.length, 13);
+  for (const area of practiceAreas) {
+    const signals = getStaticPageSearchSignals("/services/" + area.slug, siteUrl);
+    assert.ok(area.lastReviewed || signals.lastModified, "Missing verified modification date for " + area.slug);
+  }
+});
+
+test("keeps the route loading fallback as a status region, not a second main landmark", () => {
+  const loading = readFileSync(new URL("../../src/app/loading.js", import.meta.url), "utf8");
+  assert.match(loading, /role="status"/u);
+  assert.match(loading, /aria-live="polite"/u);
+  assert.doesNotMatch(loading, /<main\b/u);
+  assert.doesNotMatch(loading, /<p>/u);
+});
+
+test("highlights criminal-law education without narrowing the firm's other legal services", () => {
+  const page = readFileSync(new URL("../../src/app/services/[slug]/page.js", import.meta.url), "utf8");
+  assert.ok(page.includes('slug === "criminal-law"'));
+  assert.ok(page.includes("کارشناسی ارشد حقوق جزا و جرم‌شناسی"));
+  assert.ok(page.includes("خدمات و بررسی پرونده‌ها به حوزه کیفری محدود نیست"));
 });
