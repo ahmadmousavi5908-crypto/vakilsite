@@ -96,7 +96,7 @@ const panelStyle = {
 export default function SocialContactDock({ initialOpen = false } = {}) {
   const [open, setOpen] = useState(initialOpen);
   const [links, setLinks] = useState([]);
-  const [channels, setChannels] = useState(buildFallbackPublicContactChannels);
+  const [channels, setChannels] = useState(() => buildFallbackPublicContactChannels({ includeMessengers: true }));
   const rootRef = useRef(null);
   const loadedLinksRef = useRef(false);
   const initialOpenEventSentRef = useRef(false);
