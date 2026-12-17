@@ -46,10 +46,8 @@ function withCloudflareNetworkTiming(response, request, { setEdgeCacheControl = 
     headers.set("X-Robots-Tag", "noindex, nofollow");
   }
 
-  // Only cache-eligible public pages receive a shared edge-cache policy.
-  // Cache-bypassed public HTML still gets per-request network diagnostics below.
-  // Shared-cache policy is attached inside OpenNextApp before Workers Cache stores the response.
-  // This wrapper only adds per-viewer diagnostics after the cached response is returned.
+  // The calling entrypoint supplies cf.cacheControl to the cached OpenNextApp fetch.
+  // This outer wrapper adds only per-viewer diagnostics after the shared cache lookup.
 
   const mobileDiagnostic = buildIranianMobileNetworkDiagnostic(request, { status: response.status, headers }, { setEdgeCacheControl });
   if (mobileDiagnostic) console.info("[IR_MOBILE_NETWORK]", mobileDiagnostic);
@@ -123,24 +121,7 @@ export class OpenNextApp extends WorkerEntrypoint {
       return rejectUnknownHost();
     }
 
-    let response = await handler.fetch(request, this.env, this.ctx);
-
-    if (
-      response.status === 200 &&
-      response.headers.get("Content-Type")?.toLowerCase().includes("text/html") &&
-      getPublicPageCacheDecision(request).cacheable
-    ) {
-      const headers = new Headers(response.headers);
-      // Apply the edge-only freshness policy before this cached entrypoint stores the response.
-      stripNextRouterVaryHeaders(headers);
-      headers.set("Cloudflare-CDN-Cache-Control", "public, max-age=300, stale-while-revalidate=21600");
-      response = new Response(response.body, {
-        status: response.status,
-        statusText: response.statusText,
-        headers,
-      });
-    }
-
+    const response = await handler.fetch(request, this.env, this.ctx);
     return isCacheablePublicImage(request)
       ? withPublicImageCacheHeaders(response)
       : response;
