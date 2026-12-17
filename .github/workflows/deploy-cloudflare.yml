@@ -45,6 +45,12 @@ jobs:
       - name: Install project dependencies
         run: npm ci --no-audit --no-fund
 
+      - name: Run SEO and consultation regression tests
+        run: npm run test:seo-ai-readiness
+
+      - name: Lint changed production components
+        run: npm run lint -- src/app/loading.js src/components/RequestForm.jsx 'src/app/services/[slug]/page.js'
+
       - name: Install pinned Cloudflare tooling
         run: >-
           npm install --no-save --package-lock=false --no-audit --no-fund
