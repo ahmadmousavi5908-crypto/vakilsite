@@ -2,7 +2,16 @@ import { getIranianMobileCarrierName } from "./cloudflare-network-timing.mjs";
 
 const ALLOWED_PROTOCOLS = new Set(["HTTP/1.1", "HTTP/2", "HTTP/3"]);
 const ALLOWED_PAGE_TYPES = new Set(["home"]);
-const MAX_BODY_BYTES = 2048;
+const MAX_BODY_BYTES = 4096;
+const MAX_SLOW_RESOURCES = 4;
+const ALLOWED_EXTERNAL_RESOURCE_HOSTS = new Set([
+  "challenges.cloudflare.com",
+  "fonts.googleapis.com",
+  "fonts.gstatic.com",
+  "www.googletagmanager.com",
+  "www.google-analytics.com",
+]);
+const ALLOWED_RESOURCE_TYPES = new Set(["img", "script", "link", "fetch", "xmlhttprequest", "css", "iframe", "beacon", "other"]);
 
 function safeMetric(value, max = 120000) {
   return Number.isFinite(value) && value >= 0 && value <= max ? Math.round(value) : null;
@@ -20,6 +29,45 @@ function safeColo(value) {
 
 function safeProtocol(value) {
   return typeof value === "string" && ALLOWED_PROTOCOLS.has(value) ? value : null;
+}
+
+function sanitizeSlowResources(value) {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, MAX_SLOW_RESOURCES).flatMap((entry) => {
+    if (!entry || typeof entry !== "object") return [];
+    const host = entry.host === "self"
+      ? "self"
+      : (ALLOWED_EXTERNAL_RESOURCE_HOSTS.has(entry.host) ? entry.host : null);
+    if (!host) return [];
+
+    let path = null;
+    if (host === "self") {
+      if (
+        typeof entry.path !== "string" ||
+        !entry.path.startsWith("/") ||
+        entry.path.length > 160 ||
+        /[?#\\]/.test(entry.path) ||
+        entry.path === "/_edge/rum" ||
+        entry.path.startsWith("/cdn-cgi/challenge-platform/")
+      ) return [];
+      path = entry.path;
+    } else if (entry.path !== null && entry.path !== undefined) {
+      return [];
+    }
+
+    const durationMs = safeMetric(entry.durationMs);
+    const status = safeMetric(entry.status, 599);
+    if (durationMs === null || (durationMs < 250 && (status === null || status < 400))) return [];
+
+    return [{
+      host,
+      path,
+      type: ALLOWED_RESOURCE_TYPES.has(entry.type) ? entry.type : "other",
+      durationMs,
+      transferBytes: safeMetric(entry.transferBytes, 20000000),
+      status,
+    }];
+  }).sort((left, right) => right.durationMs - left.durationMs).slice(0, MAX_SLOW_RESOURCES);
 }
 
 export function stripPerformanceDiagnosticParam(request) {
@@ -101,6 +149,7 @@ export function sanitizePerformanceRumPayload(payload) {
     pageType: "home",
     metrics,
     pageNetwork,
+    slowResources: sanitizeSlowResources(payload.slowResources),
   };
 }
 
@@ -124,6 +173,7 @@ export function buildIranianMobileRumDiagnostic(cf, payload) {
     beaconDeliveryRateBytesPerSecond: safeMetric(cf.edgeL4?.deliveryRate, 1000000000),
     pageNetwork,
     pageAsnMatches: pageNetwork.asn === null ? null : pageNetwork.asn === asn,
+    slowResources: sanitized.slowResources,
     ...sanitized.metrics,
   });
 }
@@ -241,6 +291,13 @@ export async function handleIranianMobileRumRequest(request) {
     console.info("[IR_MOBILE_RUM_LCP]", JSON.stringify(lcp));
     console.info("[IR_MOBILE_RUM_DOCUMENT]", JSON.stringify(document));
     console.info("[IR_MOBILE_RUM_CHALLENGE]", JSON.stringify(challenge));
+    if (record.slowResources.length) {
+      console.info("[IR_MOBILE_RUM_RESOURCES]", JSON.stringify({
+        carrier: record.carrier,
+        asn: record.asn,
+        slowResources: record.slowResources,
+      }));
+    }
   }
 
   return new Response(null, { status: 204, headers });
