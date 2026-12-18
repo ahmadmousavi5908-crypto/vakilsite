@@ -16,6 +16,7 @@ const menuController = read("../../src/components/GlobalMobileMenuController.jsx
 const profileController = read("../../src/components/AttorneyProfileDockController.jsx");
 const socialLinks = read("../../src/components/SocialLinksPublic.jsx");
 const socialLinksRoute = read("../../src/app/api/social-links/route.js");
+const worker = read("../../custom-worker.js");
 
 test("the root layout mounts the deferred contact dock shell", () => {
   assert.match(layout, /import DeferredSocialContactDock from "\.\.\/components\/DeferredSocialContactDock"/);
@@ -111,6 +112,11 @@ test("server-renders the homepage request form while keeping footer contacts def
   assert.match(socialLinksRoute, /AbortSignal\.timeout\(1_200\)/);
   assert.match(socialLinksRoute, /\.abortSignal\(timeoutSignal\)/);
   assert.match(socialLinksRoute, /headers: \{ "Cache-Control": "no-store" \}/);
+  const publicApiStart = worker.indexOf("if (isIranianMobileSocialLinksRequest)");
+  const publicApiEnd = worker.indexOf("if (publicApiCacheDecision.cacheable)", publicApiStart);
+  const publicApiFlow = worker.slice(publicApiStart, publicApiEnd);
+  assert.match(publicApiFlow, /cacheControl: "public, max-age=120, stale-while-revalidate=300"/);
+  assert.match(publicApiFlow, /: await app\.fetch\(request, \{ cache: "no-store" \}\)/);
 });
 
 test("the deferred dock opens on first activation and preserves lazy contact loading", () => {
