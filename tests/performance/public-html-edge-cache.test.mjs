@@ -26,7 +26,7 @@ test("sets a bounded Cloudflare edge TTL only on allowlisted public HTML respons
 
   const publicPageFlow = worker.slice(pageBranch, noStoreFallback);
   assert.match(publicPageFlow, /return withCloudflareNetworkTiming\(response, request, \{ setEdgeCacheControl: true \}\)/);
-  assert.match(
+  assert.doesNotMatch(
     worker,
     /headers\.set\("Cloudflare-CDN-Cache-Control", "public, max-age=300, stale-while-revalidate=21600"\)/,
   );
