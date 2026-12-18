@@ -48,7 +48,7 @@ test("keeps viewer-specific network diagnostics separate from shared cache metad
   );
   assert.doesNotMatch(timingFunction, /Cloudflare-CDN-Cache-Control/);
   assert.doesNotMatch(timingFunction, /stripNextRouterVaryHeaders\(headers\)/);
-  assert.match(timingFunction, /The calling entrypoint supplies cf\\.cacheControl/);
+  assert.ok(timingFunction.includes("The calling entrypoint supplies cf.cacheControl"));
   assert.match(timingFunction, /buildCloudflareNetworkTiming\(request\.cf\)/);
   assert.match(timingFunction, /Server-Timing/);
   assert.match(timingFunction, /request\.method !== "GET"/);
