@@ -44,7 +44,7 @@ test("sets a bounded Cloudflare edge TTL only on allowlisted public HTML respons
 test("keeps viewer-specific network diagnostics separate from shared cache metadata", () => {
   const timingFunction = worker.slice(
     worker.indexOf("function withCloudflareNetworkTiming"),
-    worker.indexOf("function rejectUnknownHost"),
+    worker.indexOf("function getResponseSetCookieNames"),
   );
   assert.doesNotMatch(timingFunction, /Cloudflare-CDN-Cache-Control/);
   assert.doesNotMatch(timingFunction, /stripNextRouterVaryHeaders\(headers\)/);
