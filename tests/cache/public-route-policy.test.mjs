@@ -245,8 +245,10 @@ test("routes only the public contact API through its response-controlled edge ca
   assert.ok(worker.includes("if (publicApiCacheDecision.cacheable)"));
   assert.ok(worker.includes("[IR_MOBILE_API_CACHE_DECISION]"));
   assert.ok(worker.includes("[IR_MOBILE_API_RESPONSE]"));
-  assert.match(worker.slice(apiBranch, pageBranch), /return app\.fetch\(request\);/);
-  assert.ok(!worker.slice(apiBranch, pageBranch).includes("cacheControl"));
+  const apiBranchSource = worker.slice(apiBranch, pageBranch);
+  assert.match(apiBranchSource, /cacheControl: "public, max-age=120, stale-while-revalidate=300"/);
+  assert.match(apiBranchSource, /await app\\.fetch\\(request, \\{ cache: "no-store" \\}\\)/);
+  assert.match(apiBranchSource, /responseCacheStatus/);
 });
 
 test("normalizes opt-in performance diagnostics to the normal homepage cache key", () => {
