@@ -117,6 +117,9 @@ test("server-renders the homepage request form while keeping footer contacts def
   const publicApiFlow = worker.slice(publicApiStart, publicApiEnd);
   assert.match(publicApiFlow, /cacheControl: "public, max-age=120, stale-while-revalidate=300"/);
   assert.match(publicApiFlow, /: await app\.fetch\(request, \{ cache: "no-store" \}\)/);
+  assert.match(publicApiFlow, /responseDurationMs: Math\.max\(0, Date\.now\(\) - responseStartedAt\)/);
+  assert.match(publicApiFlow, /responseCacheStatus: responseHeaders\.get\("CF-Cache-Status"\)/);
+  assert.match(publicApiFlow, /responseAge: responseHeaders\.get\("Age"\)/);
 });
 
 test("the deferred dock opens on first activation and preserves lazy contact loading", () => {
