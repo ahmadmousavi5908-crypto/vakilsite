@@ -211,7 +211,11 @@ export default {
         hasPrefetchHeader: request.headers.has("Next-Router-Prefetch") || request.headers.has("Next-Router-Segment-Prefetch"),
       }));
       const response = publicApiCacheDecision.cacheable
-        ? await app.fetch(request)
+        ? await app.fetch(request, {
+          cf: {
+            cacheControl: "public, max-age=120, stale-while-revalidate=300",
+          },
+        })
         : await app.fetch(request, { cache: "no-store" });
       const responseHeaders = response.headers;
       const vary = responseHeaders.get("Vary") || "";
