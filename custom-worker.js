@@ -210,6 +210,7 @@ export default {
         hasRscHeader: request.headers.get("RSC") === "1",
         hasPrefetchHeader: request.headers.has("Next-Router-Prefetch") || request.headers.has("Next-Router-Segment-Prefetch"),
       }));
+      const responseStartedAt = Date.now();
       const response = publicApiCacheDecision.cacheable
         ? await app.fetch(request, {
           cf: {
@@ -224,6 +225,11 @@ export default {
         asn: Number(request.cf.asn),
         colo: request.cf.colo,
         status: response.status,
+        responseDurationMs: Math.max(0, Date.now() - responseStartedAt),
+        responseCacheStatus: responseHeaders.get("CF-Cache-Status"),
+        responseAge: responseHeaders.get("Age"),
+        responseCacheControl: responseHeaders.get("Cache-Control"),
+        responseCdnCacheControl: responseHeaders.get("Cloudflare-CDN-Cache-Control"),
         responseHasSetCookie: responseHeaders.has("Set-Cookie"),
         responseVaryCookie: /(?:^|,)\s*cookie\s*(?:,|$)/i.test(vary),
         responseCacheControlPublic: /\bpublic\b/i.test(responseHeaders.get("Cache-Control") || ""),
