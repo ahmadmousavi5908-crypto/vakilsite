@@ -46,13 +46,8 @@ function withCloudflareNetworkTiming(response, request, { setEdgeCacheControl = 
     headers.set("X-Robots-Tag", "noindex, nofollow");
   }
 
-  // Only cache-eligible public pages receive a shared edge-cache policy.
-  // Cache-bypassed public HTML still gets per-request network diagnostics below.
-  if (setEdgeCacheControl) {
-    // These Next.js router headers are bypassed before shared HTML caching, so they must not split public cache variants.
-    stripNextRouterVaryHeaders(headers);
-    headers.set("Cloudflare-CDN-Cache-Control", "public, max-age=300, stale-while-revalidate=21600");
-  }
+  // The calling entrypoint supplies cf.cacheControl to the cached OpenNextApp fetch.
+  // This outer wrapper adds only per-viewer diagnostics after the shared cache lookup.
 
   const mobileDiagnostic = buildIranianMobileNetworkDiagnostic(request, { status: response.status, headers }, { setEdgeCacheControl });
   if (mobileDiagnostic) console.info("[IR_MOBILE_NETWORK]", mobileDiagnostic);
@@ -215,8 +210,13 @@ export default {
         hasRscHeader: request.headers.get("RSC") === "1",
         hasPrefetchHeader: request.headers.has("Next-Router-Prefetch") || request.headers.has("Next-Router-Segment-Prefetch"),
       }));
+      const responseStartedAt = Date.now();
       const response = publicApiCacheDecision.cacheable
-        ? await app.fetch(request)
+        ? await app.fetch(request, {
+          cf: {
+            cacheControl: "public, max-age=120, stale-while-revalidate=300",
+          },
+        })
         : await app.fetch(request, { cache: "no-store" });
       const responseHeaders = response.headers;
       const vary = responseHeaders.get("Vary") || "";
@@ -225,6 +225,11 @@ export default {
         asn: Number(request.cf.asn),
         colo: request.cf.colo,
         status: response.status,
+        responseDurationMs: Math.max(0, Date.now() - responseStartedAt),
+        responseCacheStatus: responseHeaders.get("CF-Cache-Status"),
+        responseAge: responseHeaders.get("Age"),
+        responseCacheControl: responseHeaders.get("Cache-Control"),
+        responseCdnCacheControl: responseHeaders.get("Cloudflare-CDN-Cache-Control"),
         responseHasSetCookie: responseHeaders.has("Set-Cookie"),
         responseVaryCookie: /(?:^|,)\s*cookie\s*(?:,|$)/i.test(vary),
         responseCacheControlPublic: /\bpublic\b/i.test(responseHeaders.get("Cache-Control") || ""),

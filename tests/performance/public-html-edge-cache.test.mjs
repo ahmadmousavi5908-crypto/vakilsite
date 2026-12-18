@@ -26,7 +26,7 @@ test("sets a bounded Cloudflare edge TTL only on allowlisted public HTML respons
 
   const publicPageFlow = worker.slice(pageBranch, noStoreFallback);
   assert.match(publicPageFlow, /return withCloudflareNetworkTiming\(response, request, \{ setEdgeCacheControl: true \}\)/);
-  assert.match(
+  assert.doesNotMatch(
     worker,
     /headers\.set\("Cloudflare-CDN-Cache-Control", "public, max-age=300, stale-while-revalidate=21600"\)/,
   );
@@ -34,16 +34,21 @@ test("sets a bounded Cloudflare edge TTL only on allowlisted public HTML respons
   assert.match(worker, /headers\.set\("Cache-Control", "private, no-store"\)/);
   assert.match(worker, /cacheControl: "public, max-age=300, stale-while-revalidate=21600"/);
   assert.doesNotMatch(worker, /public, max-age=600, stale-while-revalidate=86400/);
+  assert.match(publicPageFlow, /cacheControl: "public, max-age=300, stale-while-revalidate=21600"/);
+  assert.doesNotMatch(
+    worker.slice(worker.indexOf("function withCloudflareNetworkTiming"), worker.indexOf("function getResponseSetCookieNames")),
+    /headers\.set\("Cloudflare-CDN-Cache-Control", "public/,
+  );
 });
 
 test("keeps viewer-specific network diagnostics separate from shared cache metadata", () => {
   const timingFunction = worker.slice(
     worker.indexOf("function withCloudflareNetworkTiming"),
-    worker.indexOf("function rejectUnknownHost"),
+    worker.indexOf("function getResponseSetCookieNames"),
   );
-  assert.match(timingFunction, /if \(setEdgeCacheControl\)/);
-  assert.match(timingFunction, /Cloudflare-CDN-Cache-Control/);
-  assert.match(timingFunction, /stripNextRouterVaryHeaders\(headers\)/);
+  assert.doesNotMatch(timingFunction, /Cloudflare-CDN-Cache-Control/);
+  assert.doesNotMatch(timingFunction, /stripNextRouterVaryHeaders\(headers\)/);
+  assert.ok(timingFunction.includes("The calling entrypoint supplies cf.cacheControl"));
   assert.match(timingFunction, /buildCloudflareNetworkTiming\(request\.cf\)/);
   assert.match(timingFunction, /Server-Timing/);
   assert.match(timingFunction, /request\.method !== "GET"/);
