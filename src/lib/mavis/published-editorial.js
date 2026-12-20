@@ -3,6 +3,7 @@ import { articles as siteArticles } from "../../data/articles";
 import { createPublicClient } from "../supabase/public";
 import { getInMemoryCachedValue } from "../cache/in-memory-cache.mjs";
 import { mapPublishedEditorialRecord } from "./editorial-content-core.mjs";
+import { OFFICIAL_ARTICLE_SOURCES } from "../../data/official-article-sources.mjs";
 
 async function loadPublishedArticles() {
   const supabase = createPublicClient();
@@ -13,11 +14,18 @@ async function loadPublishedArticles() {
   }
 
   return data
-    .map((record) => mapPublishedEditorialRecord({
-      ...record,
-      updated_at: record.published_at,
-      status: "published",
-    }))
+    .map((record) => {
+      const legacyArticle = siteArticles.find((article) => article.slug === record.slug);
+      const fallbackSources = [
+        ...(Array.isArray(legacyArticle?.sources) ? legacyArticle.sources : []),
+        ...(OFFICIAL_ARTICLE_SOURCES[record.slug] || []),
+      ];
+      return mapPublishedEditorialRecord({
+        ...record,
+        updated_at: record.published_at,
+        status: "published",
+      }, { fallbackSources });
+    })
     .filter(Boolean);
 }
 

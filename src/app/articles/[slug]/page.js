@@ -116,6 +116,13 @@ export default async function ArticleDetailPage({ params }) {
         inLanguage: "fa-IR",
         articleSection: article.category,
         ...(structuredKeywords.length ? { keywords: structuredKeywords.join(", ") } : {}),
+        ...(article.sources.length ? {
+          citation: article.sources.map((source) => ({
+            "@type": "CreativeWork",
+            name: source.label || source.title,
+            url: source.url,
+          })),
+        } : {}),
         mainEntityOfPage: {
           "@type": "WebPage",
           "@id": articleUrl,
@@ -194,6 +201,7 @@ export default async function ArticleDetailPage({ params }) {
               </ul>
             </section>
           ) : null}
+          {article.sources.length ? (
           <section className="article-sources">
             <h2>مستندات و منابع قانونی</h2>
             <p>برای مطالعه متن قوانین و تطبیق آخرین اصلاحات، از منابع زیر استفاده کنید:</p>
@@ -234,6 +242,7 @@ export default async function ArticleDetailPage({ params }) {
               );
             })}</ul>
           </section>
+          ) : null}
           <div className="article-next-actions">
             <Link href="/articles">← بازگشت به همه مقالات</Link>
             <Link href="/#contact">درخواست بررسی موضوع من <span>←</span></Link>
