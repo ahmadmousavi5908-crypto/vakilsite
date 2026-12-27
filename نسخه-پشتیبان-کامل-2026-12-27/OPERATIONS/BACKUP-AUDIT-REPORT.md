@@ -55,3 +55,19 @@ Source snapshot audit baseline: `47261d58404ed8c7cc23d6af5aa63467a6de1ca0`
 `RESTORE_TEST` — NOT DONE.
 
 The source snapshot and metadata inventory are verified. This is not yet a complete disaster-recovery backup. Do not relabel it as complete until encrypted private exports, checksums, and an isolated restore test all pass.
+
+
+## Verification pass 6 — live Cloudflare production metadata (2026-12-27)
+- Queried Worker `vakilahmadmousavi-ir` in account `01718af5c2dfbfe5e4ccedb0fd130cc2`.
+- Captured Worker compatibility date `2026-11-11`, flags `nodejs_compat` and `enable_ctx_exports`, usage model and binding names/types only.
+- Paginated and captured all 351 Worker version metadata records and all 351 deployment metadata records returned by the API.
+- Confirmed latest version number 351, latest deployment is 100% on version `7522e839-e8aa-4c27-88a4-928b3549f799`.
+- Captured both custom hostnames (apex and www), all 4 DNS records, and zero zone Worker routes.
+- Saved the sanitized full metadata inventory in `OPERATIONS/CLOUDFLARE-PRODUCTION-INVENTORY-2026-12-27.json`.
+- No Worker secret values or Google verification TXT values were exported.
+- Compiled Worker package bytes, secret values, complete zone settings/rules/access configuration and isolated restore remain outstanding.
+
+## Updated audit status
+`CLOUDFLARE_VERSION_AND_DEPLOYMENT_METADATA` — PASS (351/351 versions and 351/351 deployments).
+`CLOUDFLARE_COMPILED_WORKER_EXPORT` — NOT DONE.
+`CLOUDFLARE_SECRET_AND_ZONE_CONFIGURATION_EXPORT` — NOT DONE.
