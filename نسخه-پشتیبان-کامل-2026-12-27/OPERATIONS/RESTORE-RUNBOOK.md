@@ -36,3 +36,15 @@ Supabase database backups do not include Storage object bytes. The default CLI `
 
 ## Cloudflare-specific caution
 The deployed compiled Worker package was too large for the available API transfer path (56,434,798 bytes versus a 32 MiB connector limit). The Git source tree and deployment metadata are preserved, but this is not a binary rollback package. Keep Cloudflare's own deployment/version history available and create a reproducible build artifact in private artifact storage during the full backup stage.
+
+
+## Live production baseline captured 2026-12-27
+Use `OPERATIONS/PRODUCTION-DATA-INVENTORY-2026-12-27.json` as the sanitized baseline for reconciliation. It identifies the production ref separately from staging and records current table counts, Auth counts, Storage object count/bytes, migration count, Edge Function version and cron/Vault counts. Re-query counts immediately before export because these values can change.
+
+## Export verification additions
+- Confirm CLI `Target:` resolves to `jroflcmiczfwtmiaxmpd` before accepting output.
+- Export application schema and data separately; export custom roles separately.
+- Preserve migration history separately if it is not represented by the checked-in migrations.
+- Do not infer Auth restoreability from a table count. Use Supabase's documented Auth migration/recovery process and validate sign-in in isolated staging.
+- For Storage, enumerate every object, download object bytes, preserve metadata, and compare SHA-256 per object. A database row count is not an object backup.
+- Encrypt all SQL/Auth/Storage artifacts before moving them to private storage. The recovery key must be stored separately/offline.
