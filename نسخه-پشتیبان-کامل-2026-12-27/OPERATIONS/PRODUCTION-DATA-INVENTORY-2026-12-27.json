@@ -65,11 +65,34 @@
       }
     ],
     "vault_secret_record_count": 0,
-    "cron_job_count": 1
+    "cron_job_count": 1,
+    "storage_object_bytes_exported": false,
+    "auth_data_exported": false
   },
   "database_export_status": "NOT_EXPORTED",
   "storage_object_export_status": "NOT_EXPORTED",
   "auth_restore_validation_status": "NOT_TESTED",
   "restore_test_status": "NOT_TESTED",
-  "privacy": "No client content, credential values, access tokens, secret values, object names, or raw user records are included."
+  "privacy": "No client content, credential values, access tokens, secret values, object names, or raw user records are included.",
+  "storage_buckets": [
+    {
+      "id": "mavis-article-images",
+      "name": "mavis-article-images",
+      "public": true,
+      "file_size_limit": 3145728,
+      "allowed_mime_types": [
+        "image/webp"
+      ],
+      "object_count": 6,
+      "total_bytes": 377056
+    }
+  ],
+  "cron_jobs": [
+    {
+      "jobid": 1,
+      "jobname": "mavis-client-intake-retention-90d",
+      "schedule": "0 * * * *",
+      "active": true
+    }
+  ]
 }
