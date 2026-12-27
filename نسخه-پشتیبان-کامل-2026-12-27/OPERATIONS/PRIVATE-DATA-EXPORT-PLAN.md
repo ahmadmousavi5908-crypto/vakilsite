@@ -129,3 +129,9 @@ Supabase's docs say automatic daily database backups are available on Pro/Team/E
 - Both connected GitHub accounts were re-listed. Neither exposes a repository named `vakilsite-private-backups`. The current `vakilsite` source repository remains public.
 - Therefore, the next safe step is for the owner to create an empty PRIVATE repository named `vakilsite-private-backups` under `ahmadmousavi5908-crypto`, then grant the connected GitHub integration access to it. Do not send database passwords, API keys, or encryption keys in chat.
 - Once the destination is visible, resume with encrypted SQL exports, Storage object download plus per-object SHA-256, managed Auth recovery verification, Cloudflare secret re-provisioning inventory, and an isolated restore test. No production changes are required for these steps.
+
+
+## Alternate destination check — 2026-12-27
+- A read-only search of the connected Dropbox account found no existing `vakilsite-private-backups` folder.
+- Dropbox is not used as an automatic fallback: creating a new folder requires a confirmed exact destination, and the available upload connector requires a conversation file attachment rather than accepting a raw database dump stream. No sensitive production data was uploaded.
+- The current GitHub repository is public; neither connected GitHub account exposes the required private repository. Do not write SQL data, Storage bytes, Auth data, or secret values to the public source repository.
