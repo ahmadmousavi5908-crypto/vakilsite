@@ -95,3 +95,29 @@ The Supabase documentation's current v3 examples use separate role, schema and d
 
 ## Non-negotiable completion gate
 The public source branch is not a destination for SQL dumps, Auth exports, client records, Storage bytes or secret material. Create a separate PRIVATE repository or private encrypted object store first. The full data export must be encrypted before transfer; retain the recovery key offline. Do not claim completion until private artifacts exist, checksums reconcile, and a restore has been tested in an isolated environment.
+
+
+## Exact Storage bucket and safe copy commands
+Production currently has one public bucket:
+- Bucket: `mavis-article-images`
+- Public: `true`
+- Allowed MIME: `image/webp`
+- File-size limit: 3,145,728 bytes
+- Objects: 6
+- Total bytes: 377,056
+
+The following Supabase CLI v3 commands are the supported method to list and download the object bytes. Run them only in a private local backup directory after configuring the project ref:
+```bash
+export SUPABASE_PROJECT_REF="jroflcmiczfwtmiaxmpd"
+mkdir -p "$OUT_DIR/storage"
+supabase storage ls "ss:///mavis-article-images" --recursive --remote="$SUPABASE_PROJECT_REF" --experimental \
+  > "$OUT_DIR/storage/object-list.txt"
+supabase storage cp "ss:///mavis-article-images" "$OUT_DIR/storage/mavis-article-images" \
+  --recursive --remote="$SUPABASE_PROJECT_REF" --experimental
+```
+After download, compare the local file count and total byte size to the live inventory (6 objects / 377,056 bytes), then generate SHA-256 per object. A matching count and total size are necessary but not sufficient; each file checksum must be retained. Do not write the files to the public source repository.
+
+## Auth and managed-schema boundary
+The CLI `db dump` excludes Supabase-managed schemas including `auth` and `storage`. The app-schema SQL dumps therefore do not include Auth users, identities, MFA factors, sessions or refresh tokens. Never claim that Auth has been backed up by the `public,mavis_private` dump. Use the Supabase-managed physical/daily backup or PITR recovery path for Auth and other managed database state, and validate recovery on a separate project. The exact plan retention and latest recovery point for production have not yet been queried, so they remain unverified.
+
+Supabase's docs say automatic daily database backups are available on Pro/Team/Enterprise, with retention depending on plan, and that Storage object bytes are excluded. Check the actual project's Database > Backups panel or Management API before relying on this safety net. References: https://supabase.com/docs/guides/platform/backups and https://supabase.com/docs/guides/storage/management/download-objects .
