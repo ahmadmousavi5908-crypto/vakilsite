@@ -16,6 +16,7 @@ Source commit: `7a41d722b44c7e522f714eb65952af120b8ecc28`
 7. `OPERATIONS/SUPABASE_EDGE_FUNCTIONS/`: exact deployed source for the active `client-intake` Edge Function and its shared validator, as returned by the connected Supabase project.
 8. `OPERATIONS/BACKUP-AUDIT-REPORT.md`: four-pass source verification report and explicit status of all uncompleted disaster-recovery items.
 9. `OPERATIONS/PRIVATE-DATA-EXPORT-PLAN.md`: secure export requirements for database, Auth, Storage, Cloudflare and historical provider data.
+10. `OPERATIONS/CLOUDFLARE-TELEMETRY-2026-12-27.json`: sanitized 30-day production Worker telemetry, error counts, CPU-limit events, HTTP status distribution and the small MCI ASN sample.
 
 ## Critical distinction: source snapshot versus complete disaster-recovery backup
 
