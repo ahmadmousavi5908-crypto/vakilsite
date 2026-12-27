@@ -73,3 +73,14 @@ Additional production metadata:
 - `OPERATIONS/PRODUCTION-SCHEMA-METADATA-2026-12-27.json`: 19 base tables, 1 view, 42 function signatures, columns, constraints, indexes, RLS policies and triggers.
 - `OPERATIONS/PRODUCTION-MIGRATIONS-EXTENSIONS-2026-12-27.json`: all 25 migration records, 78 extension catalog entries with installed versions distinguished, and live Edge Function metadata.
 - Live deployed `client-intake` v3 source was compared byte-for-byte against both archived source files; both matched.
+
+
+## Additional verified production inventory — 2026-12-27
+- `OPERATIONS/PRODUCTION-SCHEMA-METADATA-2026-12-27.json`: 19 base tables, 1 view, 42 application function signatures, full columns, constraints, indexes, RLS flags/policies and user triggers.
+- `OPERATIONS/PRODUCTION-MIGRATIONS-EXTENSIONS-2026-12-27.json`: all 25 migrations, 78 extension catalog entries with installed versions identified, and live Edge Function metadata.
+- `OPERATIONS/PRODUCTION-DATA-INVENTORY-2026-12-27.json`: production Auth counts, exact Storage bucket metadata, object count/bytes, and hourly retention cron job.
+- `OPERATIONS/CLOUDFLARE-PRODUCTION-INVENTORY-2026-12-27.json`: all 351 Worker versions and all 351 deployments, custom domains, DNS, binding names/types and compatibility settings.
+- Live deployed `client-intake` v3 source was retrieved; both source files match the archived copies byte-for-byte.
+
+## Current hard boundary
+No PostgreSQL row dump, Auth managed-data export, Storage object bytes, Cloudflare secret values, private account configuration bundle, or isolated restore has been completed. The current repository is public; do not put those artifacts here. Keep this backup classified as source + metadata verified, not a complete disaster-recovery backup.
