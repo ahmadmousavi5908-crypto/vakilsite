@@ -87,3 +87,17 @@ The source snapshot and metadata inventory are verified. This is not yet a compl
 `PRODUCTION_DATABASE_ROW_EXPORT` — NOT DONE.
 `AUTH_EXPORT_AND_RESTORE_VALIDATION` — NOT DONE.
 `STORAGE_OBJECT_BYTES_EXPORT` — NOT DONE.
+
+
+## Verification pass 8 — Storage bucket and scheduled retention metadata
+- Confirmed the production Storage bucket is `mavis-article-images`, public, WebP-only, 3 MiB maximum file size.
+- Confirmed 6 objects / 377,056 bytes and recorded the metadata.
+- Confirmed the active retention job `mavis-client-intake-retention-90d` runs hourly (`0 * * * *`).
+- No object names, object bytes or client intake records were exported.
+- Added exact CLI v3 Storage list/copy commands and per-file checksum requirements to the private export plan.
+- Added Auth managed-schema exclusion and restore gates.
+
+`STORAGE_BUCKET_METADATA_CAPTURED` — PASS.
+`STORAGE_OBJECT_BYTES_EXPORT` — NOT DONE.
+`CRON_RETENTION_METADATA_CAPTURED` — PASS.
+`AUTH_MANAGED_BACKUP_VERIFIED` — NOT DONE.
