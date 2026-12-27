@@ -1,0 +1,75 @@
+{
+  "captured_at_utc": "2026-12-27",
+  "environment": "production",
+  "project": {
+    "name": "vakilsite",
+    "ref": "jroflcmiczfwtmiaxmpd",
+    "region": "eu-west-1",
+    "status": "ACTIVE_HEALTHY",
+    "postgres_version": "17.11.0.011"
+  },
+  "staging_separation": {
+    "project_ref": "srbwniqhaxwaoepjfizf",
+    "status": "INACTIVE",
+    "note": "Production inventory was queried only against the production project ref above."
+  },
+  "application_schema_inventory": {
+    "public_base_tables": 14,
+    "mavis_private_base_tables": 5,
+    "public_rows_reported_by_table_inventory": {
+      "profiles": 1,
+      "social_links": 3,
+      "site_settings": 1,
+      "mavis_editorial_articles": 2,
+      "mavis_article_versions": 4,
+      "mavis_article_approvals": 2,
+      "mavis_article_audit_events": 10,
+      "mavis_article_version_images": 2,
+      "mavis_sources": 0,
+      "mavis_article_sources": 0,
+      "mavis_search_console_connections": 0,
+      "mavis_source_candidates": 0,
+      "mavis_source_candidate_events": 0,
+      "mavis_provider_usage_daily": 0
+    },
+    "mavis_private_rows_reported_by_table_inventory": {
+      "knowledge_search_rate_limits": 1,
+      "source_discovery_rate_limits": 0,
+      "editorial_ai_rate_limits": 0,
+      "client_intake_requests": 0,
+      "client_intake_rate_limits": 0
+    }
+  },
+  "auth_metadata_only": {
+    "auth_users": 1,
+    "auth_identities": 1,
+    "auth_sessions": 14,
+    "auth_refresh_tokens": 256,
+    "note": "Counts only. No emails, tokens, hashes, IPs, session payloads, or identity contents were exported."
+  },
+  "storage_metadata_only": {
+    "bucket_count": 1,
+    "object_count": 6,
+    "total_object_bytes": 377056,
+    "note": "Metadata counts only. Object bytes have NOT been downloaded or archived."
+  },
+  "platform_metadata": {
+    "migration_count": 25,
+    "edge_functions": [
+      {
+        "name": "client-intake",
+        "status": "ACTIVE",
+        "version": 3,
+        "verify_jwt": false,
+        "source_sha256": "b17aae744b32becca2bd0443dc09f4131c1e27b5c30637154783874a4ae69b6"
+      }
+    ],
+    "vault_secret_record_count": 0,
+    "cron_job_count": 1
+  },
+  "database_export_status": "NOT_EXPORTED",
+  "storage_object_export_status": "NOT_EXPORTED",
+  "auth_restore_validation_status": "NOT_TESTED",
+  "restore_test_status": "NOT_TESTED",
+  "privacy": "No client content, credential values, access tokens, secret values, object names, or raw user records are included."
+}
