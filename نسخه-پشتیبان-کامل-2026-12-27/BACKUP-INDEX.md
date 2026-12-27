@@ -67,3 +67,9 @@ Current production baseline: 14 public tables, 5 `mavis_private` tables, 1 Auth 
 Do not use this index as evidence that the full disaster-recovery backup is complete.
 
 Cloudflare production metadata is also captured in `OPERATIONS/CLOUDFLARE-PRODUCTION-INVENTORY-2026-12-27.json`, including all 351 Worker versions and all 351 deployment records, both custom hostnames, all 4 DNS records, compatibility settings, and binding names/types only. Compiled Worker bytes, secret values and full zone security settings remain unexported.
+
+
+Additional production metadata:
+- `OPERATIONS/PRODUCTION-SCHEMA-METADATA-2026-12-27.json`: 19 base tables, 1 view, 42 function signatures, columns, constraints, indexes, RLS policies and triggers.
+- `OPERATIONS/PRODUCTION-MIGRATIONS-EXTENSIONS-2026-12-27.json`: all 25 migration records, 78 extension catalog entries with installed versions distinguished, and live Edge Function metadata.
+- Live deployed `client-intake` v3 source was compared byte-for-byte against both archived source files; both matched.
