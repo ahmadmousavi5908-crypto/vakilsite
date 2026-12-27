@@ -14,6 +14,8 @@ Source commit: `7a41d722b44c7e522f714eb65952af120b8ecc28`
 5. `OPERATIONS/INCIDENT-HISTORY.md`: known speed, MCI/Irancell, contact dock, intake form, footer, cache and deployment incident history recovered from project records.
 6. `OPERATIONS/RESTORE-RUNBOOK.md`: recovery sequence, safety gates and validation requirements.
 7. `OPERATIONS/SUPABASE_EDGE_FUNCTIONS/`: exact deployed source for the active `client-intake` Edge Function and its shared validator, as returned by the connected Supabase project.
+8. `OPERATIONS/BACKUP-AUDIT-REPORT.md`: four-pass source verification report and explicit status of all uncompleted disaster-recovery items.
+9. `OPERATIONS/PRIVATE-DATA-EXPORT-PLAN.md`: secure export requirements for database, Auth, Storage, Cloudflare and historical provider data.
 
 ## Critical distinction: source snapshot versus complete disaster-recovery backup
 
