@@ -3,7 +3,7 @@
 Audit date: 2026-12-27
 Branch: `backup/complete-source-snapshot-20261227`
 Source commit: `7a41d722b44c7e522f714eb65952af120b8ecc28`
-Latest backup commit at time of audit: `47261d58404ed8c7cc23d6af5aa63467a6de1ca0`
+Source snapshot audit baseline: `47261d58404ed8c7cc23d6af5aa63467a6de1ca0`
 
 ## Verification pass 1 — source inventory
 - Fetched the recursive Git tree for the source commit.
@@ -20,26 +20,38 @@ Latest backup commit at time of audit: `47261d58404ed8c7cc23d6af5aa63467a6de1ca0
 - Result: all 519 source files matched exactly.
 
 ## Verification pass 4 — repository integrity and operational docs
-- Confirmed backup branch head points to the audited backup commit.
-- Confirmed `main` still points to source commit `7a41d722b44c7e522f714eb65952af120b8ecc28`.
-- Confirmed all seven operational documents/source files existed and were readable.
+- Confirmed backup branch head was checked against the audited backup commit during the source snapshot audit.
+- Confirmed `main` still points to source commit `7a41d722b44c7e522f714eb65952af120b8ecc28` at that audit.
+- Confirmed the operational documents and Edge Function source were present and readable.
 - Confirmed deployed Edge Function source includes the expected `submit_public_client_intake` RPC call.
-- Result: all checks passed.
+- Result: all checks passed for the source snapshot.
+
+## Verification pass 5 — live production metadata (2026-12-27)
+- Resolved the production Supabase project in its owning connected account: `jroflcmiczfwtmiaxmpd`.
+- Confirmed production status `ACTIVE_HEALTHY`, region `eu-west-1`, PostgreSQL `17.11.0.011`.
+- Re-enumerated 14 public and 5 `mavis_private` application tables.
+- Captured sanitized row counts for application tables and counts-only Auth metadata.
+- Queried Storage metadata: 1 bucket, 6 objects, 377,056 bytes.
+- Confirmed 25 migration records, one active `client-intake` function at version 3, zero Vault secret records and one cron job.
+- Saved the sanitized snapshot in `OPERATIONS/PRODUCTION-DATA-INVENTORY-2026-12-27.json`.
+- No client content, credentials, token values, object names or raw user records were copied into the public repository.
 
 ## What this audit does NOT prove
-- It does not prove that PostgreSQL rows have been exported.
-- It does not prove that Auth users/identities can be restored.
-- It does not prove Storage object bytes have been copied.
-- It does not prove Cloudflare secrets, GitHub secrets, OAuth credentials or DNS/rules have been reconstructed.
-- It does not prove that a new staging environment can be restored and run.
-- It does not prove a full end-to-end disaster recovery.
+- PostgreSQL application rows have been exported.
+- Auth users/identities have been exported and can be restored.
+- Storage object bytes have been copied.
+- Cloudflare secrets, GitHub secrets, OAuth credentials or DNS/rules have been reconstructed.
+- A new staging environment can be restored and run.
+- A full end-to-end disaster recovery has succeeded.
 
 ## Final status
 `SOURCE_SNAPSHOT_VERIFIED` — PASS.
 `OPERATIONAL_DOCUMENTATION_CAPTURED` — PASS.
+`PRODUCTION_METADATA_REINVENTORIED` — PASS (metadata/counts only).
 `PRODUCTION_DATABASE_EXPORT` — NOT DONE.
+`AUTH_EXPORT_AND_RESTORE_VALIDATION` — NOT DONE.
 `STORAGE_OBJECT_EXPORT` — NOT DONE.
 `SECRET_AND_ACCOUNT_CONFIGURATION_BACKUP` — NOT DONE.
 `RESTORE_TEST` — NOT DONE.
 
-Do not mark this backup complete until all NOT DONE items have evidence and a successful isolated restore test.
+The source snapshot and metadata inventory are verified. This is not yet a complete disaster-recovery backup. Do not relabel it as complete until encrypted private exports, checksums, and an isolated restore test all pass.
