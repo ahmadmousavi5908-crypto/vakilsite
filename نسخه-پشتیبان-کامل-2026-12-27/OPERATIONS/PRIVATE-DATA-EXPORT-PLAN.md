@@ -121,3 +121,11 @@ After download, compare the local file count and total byte size to the live inv
 The CLI `db dump` excludes Supabase-managed schemas including `auth` and `storage`. The app-schema SQL dumps therefore do not include Auth users, identities, MFA factors, sessions or refresh tokens. Never claim that Auth has been backed up by the `public,mavis_private` dump. Use the Supabase-managed physical/daily backup or PITR recovery path for Auth and other managed database state, and validate recovery on a separate project. The exact plan retention and latest recovery point for production have not yet been queried, so they remain unverified.
 
 Supabase's docs say automatic daily database backups are available on Pro/Team/Enterprise, with retention depending on plan, and that Storage object bytes are excluded. Check the actual project's Database > Backups panel or Management API before relying on this safety net. References: https://supabase.com/docs/guides/platform/backups and https://supabase.com/docs/guides/storage/management/download-objects .
+
+
+## Recheck result — 2026-12-27
+- The production Supabase project `jroflcmiczfwtmiaxmpd` is confirmed under the connected Supabase account labelled `Abmad`; its current status is `ACTIVE_HEALTHY` in `eu-west-1` on PostgreSQL `17.11.0.011`.
+- The staging project `srbwniqhaxwaoepjfizf` is visible under the other connected Supabase accounts and is `INACTIVE`. Never substitute it for production.
+- Both connected GitHub accounts were re-listed. Neither exposes a repository named `vakilsite-private-backups`. The current `vakilsite` source repository remains public.
+- Therefore, the next safe step is for the owner to create an empty PRIVATE repository named `vakilsite-private-backups` under `ahmadmousavi5908-crypto`, then grant the connected GitHub integration access to it. Do not send database passwords, API keys, or encryption keys in chat.
+- Once the destination is visible, resume with encrypted SQL exports, Storage object download plus per-object SHA-256, managed Auth recovery verification, Cloudflare secret re-provisioning inventory, and an isolated restore test. No production changes are required for these steps.
