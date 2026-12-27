@@ -39,7 +39,7 @@
 - Project created: 2026-10-31.
 - Production URL hostname: `jroflcmiczfwtmiaxmpd.supabase.co` (public endpoint only; no credentials recorded).
 - Staging project ref: `srbwniqhaxwaoepjfizf`; prior inspection indicated inactive/paused. Never assume it is production.
-- Production inventory counts at inspection: 41 non-system schemas; 63 base tables; 4 views; 153 routines; 19 non-internal triggers; 23 RLS policies; 6,? extension rows returned by the high-level summary were 6, while the extension listing exposed a larger catalog of available extensions. Use the actual installed-extension query in the next export, not the broad catalog list.
+- Production inventory counts at inspection: 41 non-system schemas; 63 base tables; 4 views; 153 routines; 19 non-internal triggers; 23 RLS policies; 6 installed extensions reported by the summary query. The separate extension listing exposed a larger catalog of available extensions, not all necessarily installed. Confirm installed extensions using `pg_extension` in the actual dump.
 - Active Edge Function: `client-intake`, version 3, status ACTIVE, verify_jwt false, deployed source hash `b17aae744b32becca2bd0443dcf09f4131c1e27b5c30637154783874a4ae69b6`.
 - Storage metadata inventory previously showed one bucket and six objects. Object bytes have not been exported.
 
