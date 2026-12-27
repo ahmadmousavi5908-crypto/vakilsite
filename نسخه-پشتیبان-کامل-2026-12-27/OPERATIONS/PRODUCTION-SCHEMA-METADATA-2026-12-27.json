@@ -1,0 +1,3431 @@
+{
+  "enums": null,
+  "tables": [
+    {
+      "kind": "r",
+      "name": "client_intake_rate_limits",
+      "schema": "mavis_private",
+      "columns": [
+        {
+          "name": "ip_hash",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "window_started_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "request_count",
+          "type": "integer",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "mavis_private.client_intake_rate_limits_pkey",
+          "definition": "CREATE UNIQUE INDEX client_intake_rate_limits_pkey ON mavis_private.client_intake_rate_limits USING btree (ip_hash)"
+        },
+        {
+          "name": "mavis_private.client_intake_rate_limits_expires_at_idx",
+          "definition": "CREATE INDEX client_intake_rate_limits_expires_at_idx ON mavis_private.client_intake_rate_limits USING btree (expires_at)"
+        }
+      ],
+      "policies": [],
+      "triggers": [],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "client_intake_rate_limits_ip_hash_check",
+          "type": "c",
+          "definition": "CHECK (ip_hash ~ '^[0-9a-f]{64}$'::text)"
+        },
+        {
+          "name": "client_intake_rate_limits_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (ip_hash)"
+        },
+        {
+          "name": "client_intake_rate_limits_request_count_check",
+          "type": "c",
+          "definition": "CHECK (request_count >= 1 AND request_count <= 4)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "kind": "r",
+      "name": "client_intake_requests",
+      "schema": "mavis_private",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "phone",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "legal_area",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "city",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "consent_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "consent_version",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "default": "(now() + '90 days'::interval)",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "mavis_private.client_intake_requests_pkey",
+          "definition": "CREATE UNIQUE INDEX client_intake_requests_pkey ON mavis_private.client_intake_requests USING btree (id)"
+        },
+        {
+          "name": "mavis_private.client_intake_requests_created_at_idx",
+          "definition": "CREATE INDEX client_intake_requests_created_at_idx ON mavis_private.client_intake_requests USING btree (created_at DESC)"
+        },
+        {
+          "name": "mavis_private.client_intake_requests_expires_at_idx",
+          "definition": "CREATE INDEX client_intake_requests_expires_at_idx ON mavis_private.client_intake_requests USING btree (expires_at)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "client_intake_admin_read",
+          "check": null,
+          "roles": [
+            "authenticated"
+          ],
+          "using": "is_site_admin()",
+          "command": "SELECT"
+        },
+        {
+          "name": "client_intake_admin_delete",
+          "check": null,
+          "roles": [
+            "authenticated"
+          ],
+          "using": "is_site_admin()",
+          "command": "DELETE"
+        }
+      ],
+      "triggers": [],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "client_intake_requests_city_check",
+          "type": "c",
+          "definition": "CHECK (char_length(btrim(city)) >= 2 AND char_length(btrim(city)) <= 80 AND city !~ '[[:cntrl:]]'::text)"
+        },
+        {
+          "name": "client_intake_requests_consent_version_check",
+          "type": "c",
+          "definition": "CHECK (consent_version = '2026-12-06'::text)"
+        },
+        {
+          "name": "client_intake_requests_legal_area_check",
+          "type": "c",
+          "definition": "CHECK (legal_area = ANY (ARRAY['criminal-law'::text, 'family-law'::text, 'property-law'::text, 'contracts-and-obligations'::text, 'claims-and-enforcement'::text, 'registration-law'::text, 'labor-social-security'::text, 'administrative-law'::text, 'tax-law'::text, 'insurance-liability'::text, 'commercial-law'::text, 'inheritance-estate'::text, 'legal-consultation'::text]))"
+        },
+        {
+          "name": "client_intake_requests_name_check",
+          "type": "c",
+          "definition": "CHECK (char_length(btrim(name)) >= 2 AND char_length(btrim(name)) <= 80 AND name !~ '[[:cntrl:]]'::text)"
+        },
+        {
+          "name": "client_intake_requests_phone_check",
+          "type": "c",
+          "definition": "CHECK (phone ~ '^\\+?[0-9]{8,15}$'::text)"
+        },
+        {
+          "name": "client_intake_requests_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "kind": "r",
+      "name": "editorial_ai_rate_limits",
+      "schema": "mavis_private",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "window_started_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "request_count",
+          "type": "integer",
+          "default": "0",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "mavis_private.editorial_ai_rate_limits_pkey",
+          "definition": "CREATE UNIQUE INDEX editorial_ai_rate_limits_pkey ON mavis_private.editorial_ai_rate_limits USING btree (user_id)"
+        }
+      ],
+      "policies": [],
+      "triggers": [],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "editorial_ai_rate_limits_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (user_id)"
+        },
+        {
+          "name": "editorial_ai_rate_limits_user_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "mavis_editorial_ai_rate_count_nonnegative",
+          "type": "c",
+          "definition": "CHECK (request_count >= 0)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "kind": "r",
+      "name": "knowledge_search_rate_limits",
+      "schema": "mavis_private",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "window_started_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "request_count",
+          "type": "integer",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "mavis_private.knowledge_search_rate_limits_pkey",
+          "definition": "CREATE UNIQUE INDEX knowledge_search_rate_limits_pkey ON mavis_private.knowledge_search_rate_limits USING btree (user_id)"
+        }
+      ],
+      "policies": [],
+      "triggers": [],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "knowledge_search_rate_limits_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (user_id)"
+        },
+        {
+          "name": "knowledge_search_rate_limits_request_count_check",
+          "type": "c",
+          "definition": "CHECK (request_count >= 1 AND request_count <= 31)"
+        },
+        {
+          "name": "knowledge_search_rate_limits_user_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "kind": "r",
+      "name": "source_discovery_rate_limits",
+      "schema": "mavis_private",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "window_started_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "request_count",
+          "type": "integer",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "mavis_private.source_discovery_rate_limits_pkey",
+          "definition": "CREATE UNIQUE INDEX source_discovery_rate_limits_pkey ON mavis_private.source_discovery_rate_limits USING btree (user_id)"
+        }
+      ],
+      "policies": [],
+      "triggers": [],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "source_discovery_rate_limits_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (user_id)"
+        },
+        {
+          "name": "source_discovery_rate_limits_request_count_check",
+          "type": "c",
+          "definition": "CHECK (request_count >= 1 AND request_count <= 31)"
+        },
+        {
+          "name": "source_discovery_rate_limits_user_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "kind": "r",
+      "name": "mavis_article_approvals",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "article_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "article_version",
+          "type": "integer",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "decision",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "reviewer_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "decision_note",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "mavis_article_approvals_pkey",
+          "definition": "CREATE UNIQUE INDEX mavis_article_approvals_pkey ON public.mavis_article_approvals USING btree (id)"
+        },
+        {
+          "name": "mavis_article_approvals_version_idx",
+          "definition": "CREATE INDEX mavis_article_approvals_version_idx ON public.mavis_article_approvals USING btree (article_id, article_version, created_at DESC)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "Site admins can read MAVIS article approvals",
+          "check": null,
+          "roles": [
+            "authenticated"
+          ],
+          "using": "is_site_admin()",
+          "command": "SELECT"
+        }
+      ],
+      "triggers": [],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "mavis_article_approvals_decision",
+          "type": "c",
+          "definition": "CHECK (decision = ANY (ARRAY['approved'::text, 'changes_requested'::text, 'rejected'::text]))"
+        },
+        {
+          "name": "mavis_article_approvals_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "mavis_article_approvals_reviewer_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (reviewer_id) REFERENCES auth.users(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "mavis_article_approvals_version_fk",
+          "type": "f",
+          "definition": "FOREIGN KEY (article_id, article_version) REFERENCES mavis_article_versions(article_id, version) ON DELETE RESTRICT"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "kind": "r",
+      "name": "mavis_article_audit_events",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "article_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "source_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "actor_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "event_type",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "previous_status",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "next_status",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "article_version",
+          "type": "integer",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "request_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb",
+          "default": "'{}'::jsonb",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "mavis_article_audit_events_pkey",
+          "definition": "CREATE UNIQUE INDEX mavis_article_audit_events_pkey ON public.mavis_article_audit_events USING btree (id)"
+        },
+        {
+          "name": "mavis_article_audit_article_created_idx",
+          "definition": "CREATE INDEX mavis_article_audit_article_created_idx ON public.mavis_article_audit_events USING btree (article_id, created_at DESC)"
+        },
+        {
+          "name": "mavis_article_audit_created_idx",
+          "definition": "CREATE INDEX mavis_article_audit_created_idx ON public.mavis_article_audit_events USING btree (created_at DESC)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "Site admins can read MAVIS article audit events",
+          "check": null,
+          "roles": [
+            "authenticated"
+          ],
+          "using": "is_site_admin()",
+          "command": "SELECT"
+        }
+      ],
+      "triggers": [],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "mavis_article_audit_event_type",
+          "type": "c",
+          "definition": "CHECK (event_type = ANY (ARRAY['article_created'::text, 'article_updated'::text, 'source_added'::text, 'source_rights_changed'::text, 'review_submitted'::text, 'approval_recorded'::text, 'article_published'::text, 'article_unpublished'::text, 'article_archived'::text, 'article_restored'::text, 'import_discovered'::text, 'import_completed'::text, 'import_failed'::text]))"
+        },
+        {
+          "name": "mavis_article_audit_events_actor_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (actor_id) REFERENCES auth.users(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "mavis_article_audit_events_article_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (article_id) REFERENCES mavis_editorial_articles(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "mavis_article_audit_events_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "mavis_article_audit_events_source_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (source_id) REFERENCES mavis_sources(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "mavis_article_audit_metadata_object",
+          "type": "c",
+          "definition": "CHECK (jsonb_typeof(metadata) = 'object'::text)"
+        },
+        {
+          "name": "mavis_article_audit_version_positive",
+          "type": "c",
+          "definition": "CHECK (article_version IS NULL OR article_version > 0)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "kind": "r",
+      "name": "mavis_article_sources",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "article_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "source_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "relation_type",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "citation_label",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "section_key",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "sort_order",
+          "type": "integer",
+          "default": "0",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "mavis_article_sources_pkey",
+          "definition": "CREATE UNIQUE INDEX mavis_article_sources_pkey ON public.mavis_article_sources USING btree (id)"
+        },
+        {
+          "name": "mavis_article_sources_unique_relation",
+          "definition": "CREATE UNIQUE INDEX mavis_article_sources_unique_relation ON public.mavis_article_sources USING btree (article_id, source_id, relation_type)"
+        },
+        {
+          "name": "mavis_article_sources_source_idx",
+          "definition": "CREATE INDEX mavis_article_sources_source_idx ON public.mavis_article_sources USING btree (source_id, article_id)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "Site admins can read MAVIS article source links",
+          "check": null,
+          "roles": [
+            "authenticated"
+          ],
+          "using": "is_site_admin()",
+          "command": "SELECT"
+        }
+      ],
+      "triggers": [],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "mavis_article_sources_article_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (article_id) REFERENCES mavis_editorial_articles(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "mavis_article_sources_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "mavis_article_sources_relation_type",
+          "type": "c",
+          "definition": "CHECK (relation_type = ANY (ARRAY['primary_authority'::text, 'secondary_reference'::text, 'research_background'::text, 'image'::text, 'dataset'::text]))"
+        },
+        {
+          "name": "mavis_article_sources_source_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (source_id) REFERENCES mavis_sources(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "mavis_article_sources_unique_relation",
+          "type": "u",
+          "definition": "UNIQUE (article_id, source_id, relation_type)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "kind": "r",
+      "name": "mavis_article_version_images",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "article_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "article_version",
+          "type": "integer",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "image",
+          "type": "jsonb",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "mavis_article_version_images_pk",
+          "definition": "CREATE UNIQUE INDEX mavis_article_version_images_pk ON public.mavis_article_version_images USING btree (article_id, article_version)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "MAVIS admins can read versioned article images",
+          "check": null,
+          "roles": [
+            "authenticated"
+          ],
+          "using": "is_site_admin()",
+          "command": "SELECT"
+        }
+      ],
+      "triggers": [],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "mavis_article_version_images_image_object",
+          "type": "c",
+          "definition": "CHECK (jsonb_typeof(image) = 'object'::text)"
+        },
+        {
+          "name": "mavis_article_version_images_pk",
+          "type": "p",
+          "definition": "PRIMARY KEY (article_id, article_version)"
+        },
+        {
+          "name": "mavis_article_version_images_version_fk",
+          "type": "f",
+          "definition": "FOREIGN KEY (article_id, article_version) REFERENCES mavis_article_versions(article_id, version) ON DELETE CASCADE"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "kind": "r",
+      "name": "mavis_article_versions",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "article_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "version",
+          "type": "integer",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "snapshot",
+          "type": "jsonb",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "change_note",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "mavis_article_versions_pkey",
+          "definition": "CREATE UNIQUE INDEX mavis_article_versions_pkey ON public.mavis_article_versions USING btree (id)"
+        },
+        {
+          "name": "mavis_article_versions_unique",
+          "definition": "CREATE UNIQUE INDEX mavis_article_versions_unique ON public.mavis_article_versions USING btree (article_id, version)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "Site admins can read MAVIS article versions",
+          "check": null,
+          "roles": [
+            "authenticated"
+          ],
+          "using": "is_site_admin()",
+          "command": "SELECT"
+        }
+      ],
+      "triggers": [
+        {
+          "name": "mavis_article_version_seo_metadata_sync",
+          "enabled": "O",
+          "definition": "CREATE TRIGGER mavis_article_version_seo_metadata_sync BEFORE INSERT ON mavis_article_versions FOR EACH ROW EXECUTE FUNCTION sync_mavis_article_version_seo_metadata()"
+        }
+      ],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "mavis_article_versions_article_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (article_id) REFERENCES mavis_editorial_articles(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "mavis_article_versions_created_by_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "mavis_article_versions_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "mavis_article_versions_snapshot_object",
+          "type": "c",
+          "definition": "CHECK (jsonb_typeof(snapshot) = 'object'::text)"
+        },
+        {
+          "name": "mavis_article_versions_unique",
+          "type": "u",
+          "definition": "UNIQUE (article_id, version)"
+        },
+        {
+          "name": "mavis_article_versions_version_positive",
+          "type": "c",
+          "definition": "CHECK (version > 0)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "kind": "v",
+      "name": "mavis_articles",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "author_name",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "excerpt",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "category",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "tags",
+          "type": "text[]",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "content",
+          "type": "jsonb",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "content_schema_version",
+          "type": "smallint",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "seo_title",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "seo_description",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "current_version",
+          "type": "integer",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "published_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "focus_keyword",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "related_keywords",
+          "type": "text[]",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        }
+      ],
+      "indexes": [],
+      "policies": [],
+      "triggers": [],
+      "rls_forced": false,
+      "constraints": [],
+      "rls_enabled": false
+    },
+    {
+      "kind": "r",
+      "name": "mavis_editorial_articles",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "author_name",
+          "type": "text",
+          "default": "''::text",
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "excerpt",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "category",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "tags",
+          "type": "text[]",
+          "default": "'{}'::text[]",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "content",
+          "type": "jsonb",
+          "default": "'{}'::jsonb",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "content_schema_version",
+          "type": "smallint",
+          "default": "1",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "seo_title",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "seo_description",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "default": "'draft'::text",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "origin_type",
+          "type": "text",
+          "default": "'admin_created'::text",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "current_version",
+          "type": "integer",
+          "default": "1",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "last_change_note",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "updated_by",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "published_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "archived_from_status",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "search_vector",
+          "type": "tsvector",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "draft_content",
+          "type": "jsonb",
+          "default": "'{}'::jsonb",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "published_content",
+          "type": "jsonb",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "legal_review_status",
+          "type": "text",
+          "default": "'pending'::text",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "reviewer_name",
+          "type": "text",
+          "default": "''::text",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "is_indexable",
+          "type": "boolean",
+          "default": "false",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "last_legal_review_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "draft_updated_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "published_version",
+          "type": "integer",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "focus_keyword",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "related_keywords",
+          "type": "text[]",
+          "default": "'{}'::text[]",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "mavis_articles_pkey",
+          "definition": "CREATE UNIQUE INDEX mavis_articles_pkey ON public.mavis_editorial_articles USING btree (id)"
+        },
+        {
+          "name": "mavis_articles_slug_key",
+          "definition": "CREATE UNIQUE INDEX mavis_articles_slug_key ON public.mavis_editorial_articles USING btree (slug)"
+        },
+        {
+          "name": "mavis_articles_publication_idx",
+          "definition": "CREATE INDEX mavis_articles_publication_idx ON public.mavis_editorial_articles USING btree (published_at DESC, id DESC) WHERE (status = 'published'::text)"
+        },
+        {
+          "name": "mavis_articles_category_status_updated_idx",
+          "definition": "CREATE INDEX mavis_articles_category_status_updated_idx ON public.mavis_editorial_articles USING btree (category, status, updated_at DESC, id DESC)"
+        },
+        {
+          "name": "mavis_articles_status_updated_idx",
+          "definition": "CREATE INDEX mavis_articles_status_updated_idx ON public.mavis_editorial_articles USING btree (status, updated_at DESC, id DESC)"
+        },
+        {
+          "name": "mavis_articles_editable_updated_idx",
+          "definition": "CREATE INDEX mavis_articles_editable_updated_idx ON public.mavis_editorial_articles USING btree (updated_at DESC, id DESC) WHERE (status = ANY (ARRAY['draft'::text, 'changes_requested'::text, 'needs_update'::text]))"
+        },
+        {
+          "name": "mavis_articles_search_vector_gin_idx",
+          "definition": "CREATE INDEX mavis_articles_search_vector_gin_idx ON public.mavis_editorial_articles USING gin (search_vector)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "Site admins can read all MAVIS articles",
+          "check": null,
+          "roles": [
+            "authenticated"
+          ],
+          "using": "is_site_admin()",
+          "command": "SELECT"
+        },
+        {
+          "name": "Public can read published MAVIS articles",
+          "check": null,
+          "roles": [
+            "anon",
+            "authenticated"
+          ],
+          "using": "(status = 'published'::text)",
+          "command": "SELECT"
+        }
+      ],
+      "triggers": [
+        {
+          "name": "mavis_articles_refresh_search_vector",
+          "enabled": "O",
+          "definition": "CREATE TRIGGER mavis_articles_refresh_search_vector BEFORE INSERT OR UPDATE OF title, excerpt, tags, content ON mavis_editorial_articles FOR EACH ROW EXECUTE FUNCTION refresh_mavis_article_search_vector()"
+        },
+        {
+          "name": "mavis_editorial_legacy_fields_sync",
+          "enabled": "O",
+          "definition": "CREATE TRIGGER mavis_editorial_legacy_fields_sync BEFORE INSERT OR UPDATE ON mavis_editorial_articles FOR EACH ROW EXECUTE FUNCTION sync_mavis_editorial_legacy_fields()"
+        },
+        {
+          "name": "mavis_article_sources_content_sync",
+          "enabled": "O",
+          "definition": "CREATE TRIGGER mavis_article_sources_content_sync BEFORE INSERT OR UPDATE OF content ON mavis_editorial_articles FOR EACH ROW EXECUTE FUNCTION sync_mavis_article_sources_into_content()"
+        }
+      ],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "mavis_articles_archived_from_status",
+          "type": "c",
+          "definition": "CHECK (archived_from_status IS NULL OR (archived_from_status = ANY (ARRAY['draft'::text, 'in_review'::text, 'approved'::text, 'published'::text, 'changes_requested'::text, 'rejected'::text, 'needs_update'::text])))"
+        },
+        {
+          "name": "mavis_articles_category_length",
+          "type": "c",
+          "definition": "CHECK (char_length(btrim(category)) >= 2 AND char_length(btrim(category)) <= 100)"
+        },
+        {
+          "name": "mavis_articles_content_object",
+          "type": "c",
+          "definition": "CHECK (jsonb_typeof(content) = 'object'::text)"
+        },
+        {
+          "name": "mavis_articles_content_schema_version",
+          "type": "c",
+          "definition": "CHECK (content_schema_version >= 1 AND content_schema_version <= 20)"
+        },
+        {
+          "name": "mavis_articles_created_by_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "mavis_articles_current_version",
+          "type": "c",
+          "definition": "CHECK (current_version > 0)"
+        },
+        {
+          "name": "mavis_articles_excerpt_length",
+          "type": "c",
+          "definition": "CHECK (char_length(btrim(excerpt)) >= 10 AND char_length(btrim(excerpt)) <= 1200)"
+        },
+        {
+          "name": "mavis_articles_origin_type",
+          "type": "c",
+          "definition": "CHECK (origin_type = ANY (ARRAY['admin_created'::text, 'legacy_static_import'::text, 'licensed_import'::text, 'metadata_only'::text, 'link_only'::text]))"
+        },
+        {
+          "name": "mavis_articles_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "mavis_articles_published_timestamp",
+          "type": "c",
+          "definition": "CHECK (status <> 'published'::text OR published_at IS NOT NULL)"
+        },
+        {
+          "name": "mavis_articles_slug_format",
+          "type": "c",
+          "definition": "CHECK (slug ~ '^[a-z0-9]+([a-z0-9-]*[a-z0-9])?$'::text AND char_length(slug) >= 3 AND char_length(slug) <= 180)"
+        },
+        {
+          "name": "mavis_articles_slug_key",
+          "type": "u",
+          "definition": "UNIQUE (slug)"
+        },
+        {
+          "name": "mavis_articles_status",
+          "type": "c",
+          "definition": "CHECK (status = ANY (ARRAY['discovered'::text, 'imported'::text, 'draft'::text, 'in_review'::text, 'approved'::text, 'published'::text, 'changes_requested'::text, 'rejected'::text, 'archived'::text, 'needs_update'::text]))"
+        },
+        {
+          "name": "mavis_articles_tags_limit",
+          "type": "c",
+          "definition": "CHECK (cardinality(tags) <= 40)"
+        },
+        {
+          "name": "mavis_articles_title_length",
+          "type": "c",
+          "definition": "CHECK (char_length(btrim(title)) >= 3 AND char_length(btrim(title)) <= 300)"
+        },
+        {
+          "name": "mavis_articles_updated_by_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (updated_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "mavis_editorial_draft_content_object",
+          "type": "c",
+          "definition": "CHECK (jsonb_typeof(draft_content) = 'object'::text)"
+        },
+        {
+          "name": "mavis_editorial_focus_keyword_length",
+          "type": "c",
+          "definition": "CHECK (focus_keyword IS NULL OR char_length(focus_keyword) <= 240)"
+        },
+        {
+          "name": "mavis_editorial_legal_review_status",
+          "type": "c",
+          "definition": "CHECK (legal_review_status = ANY (ARRAY['pending'::text, 'approved'::text, 'changes_requested'::text]))"
+        },
+        {
+          "name": "mavis_editorial_published_content_object",
+          "type": "c",
+          "definition": "CHECK (published_content IS NULL OR jsonb_typeof(published_content) = 'object'::text)"
+        },
+        {
+          "name": "mavis_editorial_published_snapshot_check",
+          "type": "c",
+          "definition": "CHECK (status <> 'published'::text OR published_content IS NOT NULL)"
+        },
+        {
+          "name": "mavis_editorial_published_version_positive",
+          "type": "c",
+          "definition": "CHECK (published_version IS NULL OR published_version > 0)"
+        },
+        {
+          "name": "mavis_editorial_related_keywords_count",
+          "type": "c",
+          "definition": "CHECK (cardinality(related_keywords) <= 20)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "kind": "r",
+      "name": "mavis_provider_usage_daily",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "provider",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "usage_date",
+          "type": "date",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "request_count",
+          "type": "integer",
+          "default": "0",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "reserved_usd",
+          "type": "numeric(10,4)",
+          "default": "0",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "mavis_provider_usage_daily_pkey",
+          "definition": "CREATE UNIQUE INDEX mavis_provider_usage_daily_pkey ON public.mavis_provider_usage_daily USING btree (provider, usage_date)"
+        }
+      ],
+      "policies": [],
+      "triggers": [],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "mavis_provider_usage_daily_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (provider, usage_date)"
+        },
+        {
+          "name": "mavis_provider_usage_daily_provider_check",
+          "type": "c",
+          "definition": "CHECK (provider = 'openalex'::text)"
+        },
+        {
+          "name": "mavis_provider_usage_daily_request_count_check",
+          "type": "c",
+          "definition": "CHECK (request_count >= 0 AND request_count <= 50)"
+        },
+        {
+          "name": "mavis_provider_usage_daily_reserved_usd_check",
+          "type": "c",
+          "definition": "CHECK (reserved_usd >= 0::numeric AND reserved_usd <= 0.0500)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "kind": "r",
+      "name": "mavis_search_console_connections",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "smallint",
+          "default": "1",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "encrypted_refresh_token",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "site_url",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "connected_by",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "connected_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "mavis_search_console_connections_pkey",
+          "definition": "CREATE UNIQUE INDEX mavis_search_console_connections_pkey ON public.mavis_search_console_connections USING btree (id)"
+        }
+      ],
+      "policies": [],
+      "triggers": [],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "mavis_search_console_connections_connected_by_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (connected_by) REFERENCES auth.users(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "mavis_search_console_connections_id_check",
+          "type": "c",
+          "definition": "CHECK (id = 1)"
+        },
+        {
+          "name": "mavis_search_console_connections_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "mavis_search_console_encrypted_token_format",
+          "type": "c",
+          "definition": "CHECK (char_length(encrypted_refresh_token) >= 32 AND char_length(encrypted_refresh_token) <= 8192 AND encrypted_refresh_token ~ '^v1\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$'::text)"
+        },
+        {
+          "name": "mavis_search_console_site_url_format",
+          "type": "c",
+          "definition": "CHECK (site_url ~ '^https://[^/@[:space:]]+(/[^[:space:]]*)?$'::text OR site_url ~ '^sc-domain:[a-z0-9.-]+$'::text)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "kind": "r",
+      "name": "mavis_source_candidate_events",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "candidate_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "actor_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "event_type",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb",
+          "default": "'{}'::jsonb",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "mavis_source_candidate_events_pkey",
+          "definition": "CREATE UNIQUE INDEX mavis_source_candidate_events_pkey ON public.mavis_source_candidate_events USING btree (id)"
+        },
+        {
+          "name": "mavis_source_candidate_events_candidate_idx",
+          "definition": "CREATE INDEX mavis_source_candidate_events_candidate_idx ON public.mavis_source_candidate_events USING btree (candidate_id, created_at DESC)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "Admins can read source candidate events",
+          "check": null,
+          "roles": [
+            "authenticated"
+          ],
+          "using": "is_site_admin()",
+          "command": "SELECT"
+        }
+      ],
+      "triggers": [],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "mavis_source_candidate_events_actor_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (actor_id) REFERENCES auth.users(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "mavis_source_candidate_events_candidate_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (candidate_id) REFERENCES mavis_source_candidates(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "mavis_source_candidate_events_event_type_check",
+          "type": "c",
+          "definition": "CHECK (event_type = ANY (ARRAY['discovered'::text, 'refreshed'::text, 'imported'::text, 'ignored'::text]))"
+        },
+        {
+          "name": "mavis_source_candidate_events_metadata_check",
+          "type": "c",
+          "definition": "CHECK (jsonb_typeof(metadata) = 'object'::text)"
+        },
+        {
+          "name": "mavis_source_candidate_events_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "kind": "r",
+      "name": "mavis_source_candidates",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "provider",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "provider_record_id",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "provider_aliases",
+          "type": "jsonb",
+          "default": "'[]'::jsonb",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "doi",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "doi_normalized",
+          "type": "text",
+          "default": "lower(NULLIF(btrim(doi), ''::text))",
+          "identity": "",
+          "not_null": false,
+          "generated": "s"
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "authors",
+          "type": "text[]",
+          "default": "'{}'::text[]",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "publisher",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "venue",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "publication_date_text",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "publication_date_precision",
+          "type": "text",
+          "default": "'unknown'::text",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "canonical_url",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "source_type",
+          "type": "text",
+          "default": "'academic'::text",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "rights_status",
+          "type": "text",
+          "default": "'unknown'::text",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "state",
+          "type": "text",
+          "default": "'discovered'::text",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb",
+          "default": "'{}'::jsonb",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "imported_source_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "imported_article_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "discovered_by",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "search_vector",
+          "type": "tsvector",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "mavis_source_candidates_pkey",
+          "definition": "CREATE UNIQUE INDEX mavis_source_candidates_pkey ON public.mavis_source_candidates USING btree (id)"
+        },
+        {
+          "name": "mavis_source_candidates_provider_provider_record_id_key",
+          "definition": "CREATE UNIQUE INDEX mavis_source_candidates_provider_provider_record_id_key ON public.mavis_source_candidates USING btree (provider, provider_record_id)"
+        },
+        {
+          "name": "mavis_source_candidates_doi_uidx",
+          "definition": "CREATE UNIQUE INDEX mavis_source_candidates_doi_uidx ON public.mavis_source_candidates USING btree (doi_normalized) WHERE (doi_normalized IS NOT NULL)"
+        },
+        {
+          "name": "mavis_source_candidates_state_updated_idx",
+          "definition": "CREATE INDEX mavis_source_candidates_state_updated_idx ON public.mavis_source_candidates USING btree (state, updated_at DESC, id DESC)"
+        },
+        {
+          "name": "mavis_source_candidates_search_vector_gin_idx",
+          "definition": "CREATE INDEX mavis_source_candidates_search_vector_gin_idx ON public.mavis_source_candidates USING gin (search_vector)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "Admins can read source candidates",
+          "check": null,
+          "roles": [
+            "authenticated"
+          ],
+          "using": "is_site_admin()",
+          "command": "SELECT"
+        }
+      ],
+      "triggers": [
+        {
+          "name": "mavis_source_candidates_refresh_search_vector",
+          "enabled": "O",
+          "definition": "CREATE TRIGGER mavis_source_candidates_refresh_search_vector BEFORE INSERT OR UPDATE OF title, authors, venue, publisher, doi, canonical_url ON mavis_source_candidates FOR EACH ROW EXECUTE FUNCTION refresh_mavis_source_candidate_search_vector()"
+        }
+      ],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "mavis_source_candidates_canonical_url_check",
+          "type": "c",
+          "definition": "CHECK (canonical_url ~ '^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?([/?#][^[:space:]]*)?$'::text)"
+        },
+        {
+          "name": "mavis_source_candidates_check",
+          "type": "c",
+          "definition": "CHECK ((state = 'imported'::text) = (imported_article_id IS NOT NULL AND imported_source_id IS NOT NULL))"
+        },
+        {
+          "name": "mavis_source_candidates_discovered_by_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (discovered_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "mavis_source_candidates_imported_article_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (imported_article_id) REFERENCES mavis_editorial_articles(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "mavis_source_candidates_imported_source_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (imported_source_id) REFERENCES mavis_sources(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "mavis_source_candidates_metadata_check",
+          "type": "c",
+          "definition": "CHECK (jsonb_typeof(metadata) = 'object'::text)"
+        },
+        {
+          "name": "mavis_source_candidates_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "mavis_source_candidates_provider_aliases_check",
+          "type": "c",
+          "definition": "CHECK (jsonb_typeof(provider_aliases) = 'array'::text)"
+        },
+        {
+          "name": "mavis_source_candidates_provider_check",
+          "type": "c",
+          "definition": "CHECK (provider = ANY (ARRAY['crossref'::text, 'semantic_scholar'::text, 'openalex'::text]))"
+        },
+        {
+          "name": "mavis_source_candidates_provider_provider_record_id_key",
+          "type": "u",
+          "definition": "UNIQUE (provider, provider_record_id)"
+        },
+        {
+          "name": "mavis_source_candidates_provider_record_id_check",
+          "type": "c",
+          "definition": "CHECK (char_length(btrim(provider_record_id)) >= 1 AND char_length(btrim(provider_record_id)) <= 300)"
+        },
+        {
+          "name": "mavis_source_candidates_publication_date_precision_check",
+          "type": "c",
+          "definition": "CHECK (publication_date_precision = ANY (ARRAY['unknown'::text, 'year'::text, 'month'::text, 'day'::text]))"
+        },
+        {
+          "name": "mavis_source_candidates_rights_status_check",
+          "type": "c",
+          "definition": "CHECK (rights_status = 'unknown'::text)"
+        },
+        {
+          "name": "mavis_source_candidates_source_type_check",
+          "type": "c",
+          "definition": "CHECK (source_type = 'academic'::text)"
+        },
+        {
+          "name": "mavis_source_candidates_state_check",
+          "type": "c",
+          "definition": "CHECK (state = ANY (ARRAY['discovered'::text, 'imported'::text, 'ignored'::text]))"
+        },
+        {
+          "name": "mavis_source_candidates_title_check",
+          "type": "c",
+          "definition": "CHECK (char_length(btrim(title)) >= 3 AND char_length(btrim(title)) <= 500)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "kind": "r",
+      "name": "mavis_sources",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "canonical_url",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "source_type",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "external_id",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "author_name",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "publisher",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "published_on",
+          "type": "date",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "retrieved_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "rights_status",
+          "type": "text",
+          "default": "'unknown'::text",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "license_name",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "license_url",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "permission_evidence_ref",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "attribution_requirements",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "permitted_transformations",
+          "type": "text[]",
+          "default": "'{}'::text[]",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "rights_reviewed_by",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "rights_reviewed_at",
+          "type": "timestamp with time zone",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "rights_review_note",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "publication_date_precision",
+          "type": "text",
+          "default": "'unknown'::text",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "search_vector",
+          "type": "tsvector",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb",
+          "default": "'{}'::jsonb",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "mavis_sources_pkey",
+          "definition": "CREATE UNIQUE INDEX mavis_sources_pkey ON public.mavis_sources USING btree (id)"
+        },
+        {
+          "name": "mavis_sources_canonical_url_key",
+          "definition": "CREATE UNIQUE INDEX mavis_sources_canonical_url_key ON public.mavis_sources USING btree (canonical_url)"
+        },
+        {
+          "name": "mavis_sources_external_id_idx",
+          "definition": "CREATE INDEX mavis_sources_external_id_idx ON public.mavis_sources USING btree (source_type, external_id) WHERE (external_id IS NOT NULL)"
+        },
+        {
+          "name": "mavis_sources_search_vector_gin_idx",
+          "definition": "CREATE INDEX mavis_sources_search_vector_gin_idx ON public.mavis_sources USING gin (search_vector)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "Site admins can read MAVIS sources",
+          "check": null,
+          "roles": [
+            "authenticated"
+          ],
+          "using": "is_site_admin()",
+          "command": "SELECT"
+        }
+      ],
+      "triggers": [
+        {
+          "name": "mavis_sources_refresh_search_vector",
+          "enabled": "O",
+          "definition": "CREATE TRIGGER mavis_sources_refresh_search_vector BEFORE INSERT OR UPDATE OF title, author_name, publisher, canonical_url ON mavis_sources FOR EACH ROW EXECUTE FUNCTION refresh_mavis_source_search_vector()"
+        }
+      ],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "mavis_sources_canonical_url_key",
+          "type": "u",
+          "definition": "UNIQUE (canonical_url)"
+        },
+        {
+          "name": "mavis_sources_http_url",
+          "type": "c",
+          "definition": "CHECK (canonical_url ~ '^https?://'::text)"
+        },
+        {
+          "name": "mavis_sources_metadata_object",
+          "type": "c",
+          "definition": "CHECK (jsonb_typeof(metadata) = 'object'::text)"
+        },
+        {
+          "name": "mavis_sources_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "mavis_sources_publication_date_precision",
+          "type": "c",
+          "definition": "CHECK (publication_date_precision = ANY (ARRAY['unknown'::text, 'year'::text, 'month'::text, 'day'::text]))"
+        },
+        {
+          "name": "mavis_sources_review_consistency",
+          "type": "c",
+          "definition": "CHECK ((rights_reviewed_at IS NULL) = (rights_reviewed_by IS NULL))"
+        },
+        {
+          "name": "mavis_sources_rights_reviewed_by_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (rights_reviewed_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "mavis_sources_rights_status",
+          "type": "c",
+          "definition": "CHECK (rights_status = ANY (ARRAY['unknown'::text, 'metadata_only'::text, 'link_only'::text, 'licensed'::text, 'public_domain'::text, 'permission_denied'::text]))"
+        },
+        {
+          "name": "mavis_sources_title_length",
+          "type": "c",
+          "definition": "CHECK (char_length(btrim(title)) >= 2 AND char_length(btrim(title)) <= 500)"
+        },
+        {
+          "name": "mavis_sources_type",
+          "type": "c",
+          "definition": "CHECK (source_type = ANY (ARRAY['official_law'::text, 'judiciary'::text, 'government'::text, 'journal'::text, 'academic'::text, 'news'::text, 'rss'::text, 'manual'::text, 'other'::text]))"
+        },
+        {
+          "name": "mavis_sources_url_length",
+          "type": "c",
+          "definition": "CHECK (char_length(canonical_url) >= 8 AND char_length(canonical_url) <= 2000)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "kind": "r",
+      "name": "profiles",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "role",
+          "type": "text",
+          "default": "'editor'::text",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "profiles_pkey",
+          "definition": "CREATE UNIQUE INDEX profiles_pkey ON public.profiles USING btree (id)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "Admins can view profiles",
+          "check": null,
+          "roles": [
+            "authenticated"
+          ],
+          "using": "(is_site_admin() OR (id = ( SELECT auth.uid() AS uid)))",
+          "command": "SELECT"
+        }
+      ],
+      "triggers": [],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "profiles_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "profiles_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "profiles_role_check",
+          "type": "c",
+          "definition": "CHECK (role = ANY (ARRAY['admin'::text, 'editor'::text]))"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "kind": "r",
+      "name": "site_settings",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "setting_key",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "office_name",
+          "type": "text",
+          "default": "''::text",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "address",
+          "type": "text",
+          "default": "''::text",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "city",
+          "type": "text",
+          "default": "''::text",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "province",
+          "type": "text",
+          "default": "''::text",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "postal_code",
+          "type": "text",
+          "default": "''::text",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "latitude",
+          "type": "double precision",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "longitude",
+          "type": "double precision",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "map_url",
+          "type": "text",
+          "default": "''::text",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "phone",
+          "type": "text",
+          "default": "''::text",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "is_location_public",
+          "type": "boolean",
+          "default": "false",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "updated_by",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "site_settings_pkey",
+          "definition": "CREATE UNIQUE INDEX site_settings_pkey ON public.site_settings USING btree (setting_key)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "Admins can update site settings",
+          "check": "is_site_admin()",
+          "roles": [
+            "authenticated"
+          ],
+          "using": "is_site_admin()",
+          "command": "UPDATE"
+        },
+        {
+          "name": "Public can read published office location",
+          "check": null,
+          "roles": [
+            "anon",
+            "authenticated"
+          ],
+          "using": "((setting_key = 'office_location'::text) AND (is_location_public = true))",
+          "command": "SELECT"
+        },
+        {
+          "name": "Admins can read all site settings",
+          "check": null,
+          "roles": [
+            "authenticated"
+          ],
+          "using": "is_site_admin()",
+          "command": "SELECT"
+        },
+        {
+          "name": "Admins can insert site settings",
+          "check": "is_site_admin()",
+          "roles": [
+            "authenticated"
+          ],
+          "using": null,
+          "command": "INSERT"
+        }
+      ],
+      "triggers": [],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "office_address_length",
+          "type": "c",
+          "definition": "CHECK (char_length(address) <= 500)"
+        },
+        {
+          "name": "office_city_length",
+          "type": "c",
+          "definition": "CHECK (char_length(city) <= 80)"
+        },
+        {
+          "name": "office_coordinates_pair",
+          "type": "c",
+          "definition": "CHECK ((latitude IS NULL) = (longitude IS NULL))"
+        },
+        {
+          "name": "office_latitude_range",
+          "type": "c",
+          "definition": "CHECK (latitude IS NULL OR latitude >= '-90'::integer::double precision AND latitude <= 90::double precision)"
+        },
+        {
+          "name": "office_longitude_range",
+          "type": "c",
+          "definition": "CHECK (longitude IS NULL OR longitude >= '-180'::integer::double precision AND longitude <= 180::double precision)"
+        },
+        {
+          "name": "office_map_url_length",
+          "type": "c",
+          "definition": "CHECK (char_length(map_url) <= 1000)"
+        },
+        {
+          "name": "office_name_length",
+          "type": "c",
+          "definition": "CHECK (char_length(office_name) <= 120)"
+        },
+        {
+          "name": "office_phone_length",
+          "type": "c",
+          "definition": "CHECK (char_length(phone) <= 30)"
+        },
+        {
+          "name": "office_postal_code_length",
+          "type": "c",
+          "definition": "CHECK (char_length(postal_code) <= 20)"
+        },
+        {
+          "name": "office_province_length",
+          "type": "c",
+          "definition": "CHECK (char_length(province) <= 80)"
+        },
+        {
+          "name": "site_settings_key_length",
+          "type": "c",
+          "definition": "CHECK (char_length(setting_key) >= 2 AND char_length(setting_key) <= 60)"
+        },
+        {
+          "name": "site_settings_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (setting_key)"
+        },
+        {
+          "name": "site_settings_updated_by_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (updated_by) REFERENCES auth.users(id) ON DELETE SET NULL"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "kind": "r",
+      "name": "social_links",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "platform",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "label",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "url",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "default": "true",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "sort_order",
+          "type": "integer",
+          "default": "0",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "link_type",
+          "type": "text",
+          "default": "'social'::text",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        {
+          "name": "social_links_pkey",
+          "definition": "CREATE UNIQUE INDEX social_links_pkey ON public.social_links USING btree (id)"
+        },
+        {
+          "name": "social_links_active_order_idx",
+          "definition": "CREATE INDEX social_links_active_order_idx ON public.social_links USING btree (is_active, sort_order)"
+        },
+        {
+          "name": "social_links_type_active_order_idx",
+          "definition": "CREATE INDEX social_links_type_active_order_idx ON public.social_links USING btree (link_type, is_active, sort_order)"
+        }
+      ],
+      "policies": [
+        {
+          "name": "Admins can manage social links",
+          "check": "is_site_admin()",
+          "roles": [
+            "authenticated"
+          ],
+          "using": "is_site_admin()",
+          "command": "ALL"
+        },
+        {
+          "name": "Public can read active social links",
+          "check": null,
+          "roles": [
+            "anon",
+            "authenticated"
+          ],
+          "using": "(is_active = true)",
+          "command": "SELECT"
+        }
+      ],
+      "triggers": [],
+      "rls_forced": false,
+      "constraints": [
+        {
+          "name": "social_links_label_length",
+          "type": "c",
+          "definition": "CHECK (char_length(label) >= 2 AND char_length(label) <= 60)"
+        },
+        {
+          "name": "social_links_link_type_check",
+          "type": "c",
+          "definition": "CHECK (link_type = ANY (ARRAY['contact'::text, 'social'::text]))"
+        },
+        {
+          "name": "social_links_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "social_links_platform_length",
+          "type": "c",
+          "definition": "CHECK (char_length(platform) >= 2 AND char_length(platform) <= 40)"
+        },
+        {
+          "name": "social_links_url_length",
+          "type": "c",
+          "definition": "CHECK (char_length(url) >= 8 AND char_length(url) <= 500)"
+        }
+      ],
+      "rls_enabled": true
+    }
+  ],
+  "functions": [
+    {
+      "name": "cleanup_expired_client_intake",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "mavis_private",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "integer",
+      "security_definer": true,
+      "identity_arguments": ""
+    },
+    {
+      "name": "consume_editorial_ai_limit",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "mavis_private",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "TABLE(allowed boolean, remaining integer, retry_after_seconds integer)",
+      "security_definer": true,
+      "identity_arguments": ""
+    },
+    {
+      "name": "consume_knowledge_search_limit",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "mavis_private",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "TABLE(allowed boolean, retry_after_seconds integer)",
+      "security_definer": true,
+      "identity_arguments": ""
+    },
+    {
+      "name": "consume_source_discovery_limit",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "mavis_private",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "TABLE(allowed boolean, retry_after_seconds integer)",
+      "security_definer": true,
+      "identity_arguments": ""
+    },
+    {
+      "name": "add_mavis_manual_article_source",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "jsonb",
+      "security_definer": true,
+      "identity_arguments": "p_article_id uuid, p_expected_version integer, p_source jsonb, p_relation_type text"
+    },
+    {
+      "name": "archive_mavis_article",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "jsonb",
+      "security_definer": true,
+      "identity_arguments": "p_article_id uuid, p_expected_version integer, p_note text"
+    },
+    {
+      "name": "attach_mavis_source_to_article",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "jsonb",
+      "security_definer": true,
+      "identity_arguments": "p_article_id uuid, p_expected_version integer, p_source_id uuid, p_relation_type text, p_citation_label text"
+    },
+    {
+      "name": "consume_mavis_editorial_ai_limit",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "sql",
+      "volatility": "v",
+      "return_type": "jsonb",
+      "security_definer": false,
+      "identity_arguments": ""
+    },
+    {
+      "name": "consume_mavis_knowledge_search_limit",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "sql",
+      "volatility": "v",
+      "return_type": "TABLE(allowed boolean, retry_after_seconds integer)",
+      "security_definer": false,
+      "identity_arguments": ""
+    },
+    {
+      "name": "consume_mavis_openalex_daily_budget",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "jsonb",
+      "security_definer": true,
+      "identity_arguments": ""
+    },
+    {
+      "name": "consume_mavis_source_discovery_limit",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "sql",
+      "volatility": "v",
+      "return_type": "TABLE(allowed boolean, retry_after_seconds integer)",
+      "security_definer": false,
+      "identity_arguments": ""
+    },
+    {
+      "name": "decide_mavis_article_review",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "jsonb",
+      "security_definer": true,
+      "identity_arguments": "p_article_id uuid, p_article_version integer, p_decision text, p_decision_note text"
+    },
+    {
+      "name": "delete_client_intake_request",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "boolean",
+      "security_definer": false,
+      "identity_arguments": "p_request_id uuid"
+    },
+    {
+      "name": "disconnect_mavis_search_console",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "jsonb",
+      "security_definer": true,
+      "identity_arguments": ""
+    },
+    {
+      "name": "get_client_intake_requests",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "TABLE(id uuid, name text, phone text, legal_area text, city text, consent_at timestamp with time zone, consent_version text, created_at timestamp with time zone, expires_at timestamp with time zone)",
+      "security_definer": false,
+      "identity_arguments": "p_limit integer"
+    },
+    {
+      "name": "get_mavis_published_articles",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "sql",
+      "volatility": "s",
+      "return_type": "TABLE(slug text, published_content jsonb, is_indexable boolean, published_at timestamp with time zone, updated_at timestamp with time zone)",
+      "security_definer": true,
+      "identity_arguments": ""
+    },
+    {
+      "name": "get_mavis_search_console_connection",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "plpgsql",
+      "volatility": "s",
+      "return_type": "jsonb",
+      "security_definer": true,
+      "identity_arguments": ""
+    },
+    {
+      "name": "get_public_mavis_article_sources",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "sql",
+      "volatility": "s",
+      "return_type": "jsonb",
+      "security_definer": true,
+      "identity_arguments": "p_article_id uuid"
+    },
+    {
+      "name": "ignore_mavis_source_candidate",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "jsonb",
+      "security_definer": true,
+      "identity_arguments": "p_candidate_id uuid, p_note text"
+    },
+    {
+      "name": "import_mavis_source_candidate",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "jsonb",
+      "security_definer": true,
+      "identity_arguments": "p_candidate jsonb"
+    },
+    {
+      "name": "import_mavis_source_candidate_from_queue",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "jsonb",
+      "security_definer": true,
+      "identity_arguments": "p_candidate_id uuid"
+    },
+    {
+      "name": "is_site_admin",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "sql",
+      "volatility": "s",
+      "return_type": "boolean",
+      "security_definer": true,
+      "identity_arguments": ""
+    },
+    {
+      "name": "mavis_normalize_search_text",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "sql",
+      "volatility": "i",
+      "return_type": "text",
+      "security_definer": false,
+      "identity_arguments": "p_value text"
+    },
+    {
+      "name": "publish_mavis_article",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "jsonb",
+      "security_definer": true,
+      "identity_arguments": "p_article_id uuid, p_expected_version integer"
+    },
+    {
+      "name": "refresh_mavis_article_search_vector",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "trigger",
+      "security_definer": false,
+      "identity_arguments": ""
+    },
+    {
+      "name": "refresh_mavis_source_candidate_search_vector",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "trigger",
+      "security_definer": false,
+      "identity_arguments": ""
+    },
+    {
+      "name": "refresh_mavis_source_search_vector",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "trigger",
+      "security_definer": false,
+      "identity_arguments": ""
+    },
+    {
+      "name": "restore_mavis_article",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "jsonb",
+      "security_definer": true,
+      "identity_arguments": "p_article_id uuid, p_expected_version integer"
+    },
+    {
+      "name": "rls_auto_enable",
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "schema": "public",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "event_trigger",
+      "security_definer": true,
+      "identity_arguments": ""
+    },
+    {
+      "name": "rollback_mavis_article_version",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "jsonb",
+      "security_definer": true,
+      "identity_arguments": "p_article_id uuid, p_expected_current_version integer, p_target_version integer, p_note text"
+    },
+    {
+      "name": "save_mavis_article_draft",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "uuid",
+      "security_definer": true,
+      "identity_arguments": "p_payload jsonb, p_article_id uuid, p_expected_version integer, p_change_note text"
+    },
+    {
+      "name": "save_mavis_article_draft_with_image",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "uuid",
+      "security_definer": true,
+      "identity_arguments": "p_payload jsonb, p_image jsonb, p_article_id uuid, p_expected_version integer, p_change_note text"
+    },
+    {
+      "name": "save_mavis_article_draft_with_metadata",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "uuid",
+      "security_definer": true,
+      "identity_arguments": "p_payload jsonb, p_focus_keyword text, p_related_keywords text[], p_article_id uuid, p_expected_version integer, p_change_note text, p_image jsonb"
+    },
+    {
+      "name": "search_mavis_local_archive",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "TABLE(record_type text, record_id uuid, title text, excerpt text, status text, source_url text, target_path text, updated_at timestamp with time zone, relevance real)",
+      "security_definer": true,
+      "identity_arguments": "p_query text, p_limit integer"
+    },
+    {
+      "name": "store_mavis_search_console_connection",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "jsonb",
+      "security_definer": true,
+      "identity_arguments": "p_encrypted_refresh_token text, p_site_url text"
+    },
+    {
+      "name": "store_mavis_source_candidates",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "jsonb",
+      "security_definer": true,
+      "identity_arguments": "p_candidates jsonb"
+    },
+    {
+      "name": "submit_mavis_article_for_review",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "jsonb",
+      "security_definer": true,
+      "identity_arguments": "p_article_id uuid, p_expected_version integer"
+    },
+    {
+      "name": "submit_public_client_intake",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "jsonb",
+      "security_definer": true,
+      "identity_arguments": "p_name text, p_phone text, p_legal_area text, p_city text, p_consent boolean, p_consent_version text, p_ip_hash text"
+    },
+    {
+      "name": "sync_mavis_article_sources_into_content",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "trigger",
+      "security_definer": true,
+      "identity_arguments": ""
+    },
+    {
+      "name": "sync_mavis_article_version_seo_metadata",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "trigger",
+      "security_definer": false,
+      "identity_arguments": ""
+    },
+    {
+      "name": "sync_mavis_editorial_legacy_fields",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "trigger",
+      "security_definer": true,
+      "identity_arguments": ""
+    },
+    {
+      "name": "unpublish_mavis_article",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "language": "plpgsql",
+      "volatility": "v",
+      "return_type": "jsonb",
+      "security_definer": true,
+      "identity_arguments": "p_article_id uuid, p_expected_version integer"
+    }
+  ],
+  "captured_at_utc": "2026-12-27T10:53:49.690773+00:00"
+}
