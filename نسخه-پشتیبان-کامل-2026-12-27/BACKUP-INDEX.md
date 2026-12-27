@@ -65,3 +65,5 @@ Current production baseline: 14 public tables, 5 `mavis_private` tables, 1 Auth 
 - Isolated full restore test: not yet performed.
 
 Do not use this index as evidence that the full disaster-recovery backup is complete.
+
+Cloudflare production metadata is also captured in `OPERATIONS/CLOUDFLARE-PRODUCTION-INVENTORY-2026-12-27.json`, including all 351 Worker versions and all 351 deployment records, both custom hostnames, all 4 DNS records, compatibility settings, and binding names/types only. Compiled Worker bytes, secret values and full zone security settings remain unexported.
