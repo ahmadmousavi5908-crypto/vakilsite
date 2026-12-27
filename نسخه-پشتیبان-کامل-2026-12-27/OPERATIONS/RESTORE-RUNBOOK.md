@@ -48,3 +48,10 @@ Use `OPERATIONS/PRODUCTION-DATA-INVENTORY-2026-12-27.json` as the sanitized base
 - Do not infer Auth restoreability from a table count. Use Supabase's documented Auth migration/recovery process and validate sign-in in isolated staging.
 - For Storage, enumerate every object, download object bytes, preserve metadata, and compare SHA-256 per object. A database row count is not an object backup.
 - Encrypt all SQL/Auth/Storage artifacts before moving them to private storage. The recovery key must be stored separately/offline.
+
+
+## Storage restore gate
+Restore the bucket `mavis-article-images` as a public bucket with allowed MIME `image/webp` and 3 MiB object-size limit. Restore all 6 object files (377,056 bytes total) and compare SHA-256 values per file. Only after file hashes match should the app be pointed at the restored bucket. The production bucket is public; do not make it private as an accidental part of recovery.
+
+## Auth recovery gate
+The logical application-schema dump excludes managed `auth` and `storage` schemas. Restore Auth from a verified Supabase physical/daily backup or supported project-clone/restore workflow; do not assume the app-schema SQL dump includes password hashes or identities. Validate a test login and the expected admin role in the isolated target before any DNS or production cutover.
