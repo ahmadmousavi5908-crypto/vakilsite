@@ -1,0 +1,60 @@
+{
+  "captured_at_utc": "2026-12-27",
+  "account_id": "01718af5c2dfbfe5e4ccedb0fd130cc2",
+  "zone": {
+    "name": "vakilahmadmousavi.ir",
+    "id": "64fec8ea649d9897521b41aa3fb42a26"
+  },
+  "worker": {
+    "name": "vakilahmadmousavi-ir",
+    "compatibility_date": "2026-11-11",
+    "compatibility_flags": ["nodejs_compat", "enable_ctx_exports"],
+    "usage_model": "standard",
+    "logpush": false,
+    "bindings_names_and_types_only": [
+      {"name":"AI","type":"ai"},
+      {"name":"ASSETS","type":"assets"},
+      {"name":"BROWSER","type":"browser"},
+      {"name":"INDEXNOW_KEY","type":"secret_text"},
+      {"name":"NEXT_PUBLIC_SITE_URL","type":"plain_text"},
+      {"name":"NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY","type":"plain_text"},
+      {"name":"NEXT_PUBLIC_SUPABASE_URL","type":"plain_text"}
+    ],
+    "secret_values_exported": false
+  },
+  "latest_deployment": {
+    "deployment_id": "67dfcf55-e94e-4384-8660-406a2c998ecd",
+    "created_at": "2026-12-17T21:05:00.869915Z",
+    "strategy": "percentage",
+    "version_id": "7522e839-e8aa-4c27-88a4-928b3549f799",
+    "version_number": 351,
+    "traffic_percentage": 100
+  },
+  "deployment_history": {
+    "captured_latest_entries": 10,
+    "latest_deployment_timestamp": "2026-12-17T21:05:00.869915Z",
+    "note": "Only the latest 10 deployment records were captured in this inventory."
+  },
+  "version_history": {
+    "captured_latest_entries": 50,
+    "latest_version_number": 351,
+    "oldest_captured_version_number": 258,
+    "note": "API response indicated at least 56 versions; this inventory preserves the latest 50 metadata entries only, not compiled Worker package bytes."
+  },
+  "dns_inventory": {
+    "captured_records": 4,
+    "records": [
+      {"type":"TXT","name":"vakilahmadmousavi.ir","purpose":"Google site verification record; value intentionally omitted"},
+      {"type":"TXT","name":"vakilahmadmousavi.ir","purpose":"Google site verification record; value intentionally omitted"},
+      {"type":"AAAA","name":"vakilahmadmousavi.ir","content":"100::","proxied":true,"ttl":1},
+      {"type":"AAAA","name":"www.vakilahmadmousavi.ir","content":"100::","proxied":true,"ttl":1}
+    ],
+    "note": "Only the 4 records returned by the first API page were captured; verify complete pagination and all zone settings/rules separately."
+  },
+  "compiled_worker_export_status": "NOT_EXPORTED",
+  "worker_source_status": "SOURCE_TREE_ARCHIVED_IN_GITHUB_BACKUP",
+  "cloudflare_secret_values_status": "NOT_EXPORTED",
+  "zone_rules_settings_and_access_policies_status": "NOT_FULLY_EXPORTED",
+  "restore_test_status": "NOT_TESTED",
+  "privacy": "No secret values, API tokens, customer data, or Google verification token values are included."
+}
