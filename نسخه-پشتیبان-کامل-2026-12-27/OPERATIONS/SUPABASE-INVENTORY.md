@@ -64,3 +64,25 @@ Supabase official backup documentation says database backups do not include Stor
 4. Export every Storage object byte and verify object count, byte length and SHA-256.
 5. Handle Vault and Edge Function secrets separately in a secure secret manager.
 6. Restore into an isolated project and validate RLS, functions, triggers, cron, auth, Storage and app behavior.
+
+
+## Fresh production verification — 2026-12-27
+Verified by read-only Supabase project tools against production ref `jroflcmiczfwtmiaxmpd` in its owning connected account. Staging ref `srbwniqhaxwaoepjfizf` is separate and currently inactive. Production is `ACTIVE_HEALTHY`, region `eu-west-1`, PostgreSQL `17.11.0.011`.
+
+Application schema inventory:
+- `public`: 14 base tables.
+- `mavis_private`: 5 base tables.
+- Table-level row counts are preserved in `PRODUCTION-DATA-INVENTORY-2026-12-27.json`.
+
+Managed/platform metadata (counts only):
+- Auth: 1 user, 1 identity, 14 sessions, 256 refresh-token rows.
+- Storage: 1 bucket, 6 objects, total object size 377,056 bytes.
+- Migration history: 25 rows.
+- Edge Functions: `client-intake` ACTIVE, version 3, `verify_jwt=false`.
+- Vault: 0 secret records.
+- pg_cron: 1 job.
+
+Security note: Auth counts are metadata only. Session/refresh-token contents and client intake data were not read or exported. Storage object names and bytes were not downloaded. No secret values were accessed.
+
+## Export and restore status
+The above is a point-in-time inventory only. The database row dump, Auth recovery export, Storage object download, private encrypted upload and isolated restore test remain outstanding. See `PRIVATE-DATA-EXPORT-PLAN.md` and `RESTORE-RUNBOOK.md`.
