@@ -44,3 +44,24 @@ No secret value, private client record, phone number, OAuth token, password, or 
 - End-to-end restore test: **not yet performed**.
 
 A backup must not be called complete until the missing private exports are present, checksummed, and restored into isolated staging services with row/object counts and application smoke tests passing.
+
+
+## Latest verification update — 2026-12-27
+A fresh read-only production inventory was added:
+- `OPERATIONS/PRODUCTION-DATA-INVENTORY-2026-12-27.json`
+- `OPERATIONS/PRIVATE-DATA-EXPORT-PLAN.md` now includes the Supabase CLI v3 export sequence and explicit target verification.
+- `OPERATIONS/RESTORE-RUNBOOK.md` now includes production inventory reconciliation gates.
+- `OPERATIONS/BACKUP-AUDIT-REPORT.md` records the new metadata verification pass and keeps all uncompleted backup stages visibly marked NOT DONE.
+
+Current production baseline: 14 public tables, 5 `mavis_private` tables, 1 Auth user, 1 identity, 1 Storage bucket, 6 Storage objects (377,056 bytes), 25 migration records, and active `client-intake` Edge Function v3. These are counts/metadata only; no private rows or file bytes were exported.
+
+## Completion status
+- Source snapshot: verified (519/519 source files).
+- Production metadata: re-inventoried and recorded.
+- Database row export: not yet performed.
+- Auth export/restore: not yet validated.
+- Storage object bytes: not yet archived.
+- Secrets and account configuration: not yet privately archived.
+- Isolated full restore test: not yet performed.
+
+Do not use this index as evidence that the full disaster-recovery backup is complete.
