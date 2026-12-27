@@ -71,3 +71,19 @@ The source snapshot and metadata inventory are verified. This is not yet a compl
 `CLOUDFLARE_VERSION_AND_DEPLOYMENT_METADATA` — PASS (351/351 versions and 351/351 deployments).
 `CLOUDFLARE_COMPILED_WORKER_EXPORT` — NOT DONE.
 `CLOUDFLARE_SECRET_AND_ZONE_CONFIGURATION_EXPORT` — NOT DONE.
+
+
+## Verification pass 7 — production schema and platform metadata
+- Captured all 19 application base tables and one view across `public` and `mavis_private`.
+- Captured columns, data types, nullability, defaults, identity/generated markers, constraints, indexes, RLS flags, policies, and non-internal triggers.
+- Captured 42 application function signatures with return types, language, volatility, SECURITY DEFINER status, and function configuration; function bodies were intentionally not exported in this public metadata file.
+- Captured all 25 production migration records and the 78-extension catalog. Six extensions/languages report an installed version: `supabase_vault`, `plpgsql`, `uuid-ossp`, `pg_stat_statements`, `pgcrypto`, and `pg_cron`. The remaining catalog entries are not represented as installed.
+- Retrieved the live `client-intake` Edge Function v3. Both deployed source files match the archived copies byte-for-byte (5,883-byte entrypoint and 2,435-byte shared validator).
+- Metadata files: `PRODUCTION-SCHEMA-METADATA-2026-12-27.json` and `PRODUCTION-MIGRATIONS-EXTENSIONS-2026-12-27.json`.
+
+`PRODUCTION_SCHEMA_METADATA_CAPTURED` — PASS.
+`PRODUCTION_MIGRATION_AND_EXTENSION_INVENTORY` — PASS.
+`EDGE_FUNCTION_SOURCE_MATCH` — PASS (both files exact match).
+`PRODUCTION_DATABASE_ROW_EXPORT` — NOT DONE.
+`AUTH_EXPORT_AND_RESTORE_VALIDATION` — NOT DONE.
+`STORAGE_OBJECT_BYTES_EXPORT` — NOT DONE.
