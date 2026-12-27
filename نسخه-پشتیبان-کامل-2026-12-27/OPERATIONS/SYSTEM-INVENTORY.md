@@ -54,3 +54,17 @@
 
 ## External account material not captured
 Cloudflare account secrets, GitHub Actions/environment secrets, Google OAuth refresh tokens, GA4/GSC account access, social channel credentials, email recovery methods and domain registrar credentials are not exportable through the metadata-only calls used for this inventory. Record secret *names and ownership* in a private vault, never values in this public repository.
+
+
+## Cloudflare production metadata — 2026-12-27
+- Account ID: `01718af5c2dfbfe5e4ccedb0fd130cc2`.
+- Zone: `vakilahmadmousavi.ir` (`64fec8ea649d9897521b41aa3fb42a26`).
+- Worker: `vakilahmadmousavi-ir`.
+- Compatibility date: `2026-11-11`; flags: `nodejs_compat`, `enable_ctx_exports`.
+- Bindings inventory: AI, ASSETS, BROWSER, INDEXNOW_KEY (secret binding name only), NEXT_PUBLIC_SITE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, NEXT_PUBLIC_SUPABASE_URL. No secret values were accessed.
+- All 351 Worker versions and all 351 deployments have been captured as metadata.
+- Latest production deployment: 100% traffic on version 351, ID `7522e839-e8aa-4c27-88a4-928b3549f799`.
+- Custom hostnames: apex and www; DNS zone currently returns 4 records; Worker routes list is empty.
+- Full metadata: `OPERATIONS/CLOUDFLARE-PRODUCTION-INVENTORY-2026-12-27.json`.
+
+Compiled Worker bytes, secret values, full zone/rules/access settings, and restore validation are still not archived. The GitHub source snapshot is not a substitute for the compiled package or account configuration.
