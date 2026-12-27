@@ -59,3 +59,39 @@ This public backup already preserves the recoverable incident history known at t
 - Worker rebuild/deployment succeeds on a staging domain.
 - Forms, floating dock, footer, all contact channels, analytics, redirects and MCI/Irancell regression matrix pass.
 - A written restore test is signed off before calling this a complete backup.
+
+
+## Verified production inventory — 2026-12-27
+A fresh read-only inventory was taken against production project `jroflcmiczfwtmiaxmpd` (not staging). The project is ACTIVE_HEALTHY in eu-west-1 on PostgreSQL 17.11.0.011. The sanitized counts and table-level row counts are recorded in `PRODUCTION-DATA-INVENTORY-2026-12-27.json`. This is metadata, not a data export.
+
+Important findings:
+- Application schemas contain 14 public tables and 5 `mavis_private` tables.
+- Auth metadata reports 1 user, 1 identity, 14 sessions and 256 refresh-token rows. These are counts only; no auth payload was exported.
+- Storage currently reports 1 bucket, 6 objects and 377,056 total bytes. Object bytes remain unexported.
+- 25 migration records and one active `client-intake` Edge Function (version 3) were observed.
+- Vault contains zero secret records; one cron job exists. Cloudflare/GitHub/Google secrets are separate and still require private re-provisioning records.
+
+## Exact production database export sequence (Supabase CLI v3)
+The current CLI uses explicit `--remote` because v3 defaults database commands to local. It prints a `Target:` line; verify that it resolves to production before accepting any artifact. Use a Session Pooler URL if the runner has no IPv6 connectivity. Keep `SUPABASE_DB_URL` in a private environment variable/secret, never in the command line literal, repository, logs or chat.
+
+```bash
+set -euo pipefail
+: "${SUPABASE_DB_URL:?Set the production Session Pooler connection string securely}"
+EXPECTED_PROJECT_REF="jroflcmiczfwtmiaxmpd"
+OUT_DIR="supabase-production-$(date -u +%Y%m%dT%H%M%SZ)"
+mkdir -m 700 "$OUT_DIR"
+
+supabase --version
+supabase db dump --remote="$SUPABASE_DB_URL" --role-only -f "$OUT_DIR/roles.sql"
+supabase db dump --remote="$SUPABASE_DB_URL" --schema public,mavis_private -f "$OUT_DIR/schema.sql"
+supabase db dump --remote="$SUPABASE_DB_URL" --schema public,mavis_private --data-only --use-copy -f "$OUT_DIR/data.sql"
+
+sha256sum "$OUT_DIR"/*.sql > "$OUT_DIR/SHA256SUMS"
+```
+
+This command sequence is an export recipe, not an export already performed. Before production use, inspect the CLI's printed `Target:` output and compare the project ref/host to `jroflcmiczfwtmiaxmpd`; abort on mismatch. The current CLI reference says the default dump omits data and custom roles, and managed schemas such as Auth and Storage. Do not treat these three SQL files as a full Supabase backup. Auth-managed schema/data, migration history, Storage metadata/object bytes, Vault key material, cron configuration, and platform settings need separate, documented handling. Never copy active refresh-token/session records into routine recovery archives unless a specifically approved security plan requires them.
+
+The Supabase documentation's current v3 examples use separate role, schema and data dumps, and explicitly warn never to back up plaintext data to a public repository. References: https://supabase.com/docs/reference/cli/supabase-db-dump and https://supabase.com/docs/guides/deployment/ci/backups .
+
+## Non-negotiable completion gate
+The public source branch is not a destination for SQL dumps, Auth exports, client records, Storage bytes or secret material. Create a separate PRIVATE repository or private encrypted object store first. The full data export must be encrypted before transfer; retain the recovery key offline. Do not claim completion until private artifacts exist, checksums reconcile, and a restore has been tested in an isolated environment.
