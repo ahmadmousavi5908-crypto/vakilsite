@@ -1,0 +1,43 @@
+# Comprehensive Backup Index
+
+Snapshot date: 2026-12-27
+Repository: `ahmadmousavi5908-crypto/vakilsite`
+Backup branch: `backup/complete-source-snapshot-20261227`
+Source commit: `7a41d722b44c7e522f714eb65952af120b8ecc28`
+
+## What is preserved in this branch
+
+1. `SOURCE/`: all 519 Git-tracked source files from the exact source commit, including hidden files and tracked project configuration.
+2. `MANIFEST.json`: source paths, modes, sizes, and Git blob SHAs.
+3. `OPERATIONS/SYSTEM-INVENTORY.md`: verified platform, hosting, deployment, domain, and integration inventory.
+4. `OPERATIONS/SUPABASE-INVENTORY.md`: verified database structure counts, migration history, extension/function inventory and known data categories. No client records or secrets are copied here.
+5. `OPERATIONS/INCIDENT-HISTORY.md`: known speed, MCI/Irancell, contact dock, intake form, footer, cache and deployment incident history recovered from project records.
+6. `OPERATIONS/RESTORE-RUNBOOK.md`: recovery sequence, safety gates and validation requirements.
+7. `OPERATIONS/SUPABASE_EDGE_FUNCTIONS/`: exact deployed source for the active `client-intake` Edge Function and its shared validator, as returned by the connected Supabase project.
+
+## Critical distinction: source snapshot versus complete disaster-recovery backup
+
+This branch is a verified source and operations-record snapshot. It is **not yet a complete recoverable copy of production data**. The following artifacts still need to be exported to a private, encrypted destination and verified by a restore test:
+
+- Full PostgreSQL logical dump including schema, application data, required roles/grants and migration state. Supabase CLI's default `db dump` excludes data, custom roles, Auth and Storage schemas unless handled separately; see official documentation.
+- Supabase Auth users, identities and supported auth configuration (sensitive; do not export refresh tokens/sessions as portable credentials).
+- Storage object bytes (not only `storage.objects` metadata).
+- Supabase Vault secret values and Edge Function environment secret values.
+- Cloudflare Worker secret values, account-level secrets, DNS/zone settings, routes/custom domains, WAF/cache/rules and deployment assets.
+- GitHub Actions secrets, environment secrets, deploy keys, app/OAuth credentials and repository settings.
+- Analytics/search-console source exports and historical raw diagnostics if the provider still retains them.
+- External contact channel settings and ownership/recovery details for WhatsApp, Bale, Rubika and Instagram.
+
+No secret value, private client record, phone number, OAuth token, password, or database connection string belongs in this public repository.
+
+## Verification state
+
+- Source files: 519/519 path, mode, size and Git blob SHA matched against source manifest.
+- Source parent commit: verified.
+- Main branch unchanged during snapshot creation.
+- Operations documents: captured from connected platform metadata and prior project records; each claim is labeled by evidence type.
+- Database contents and Storage object bytes: **not exported or restore-tested**.
+- Full Cloudflare compiled Worker package: API response was 56,434,798 bytes and exceeded the connector's 32 MiB transfer limit; deployed metadata/settings were captured, while source remains preserved in `SOURCE/`.
+- End-to-end restore test: **not yet performed**.
+
+A backup must not be called complete until the missing private exports are present, checksummed, and restored into isolated staging services with row/object counts and application smoke tests passing.
