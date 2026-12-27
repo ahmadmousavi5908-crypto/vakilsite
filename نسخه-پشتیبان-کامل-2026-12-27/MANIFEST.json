@@ -1,0 +1,3646 @@
+{
+  "backup_type": "tracked-source-snapshot",
+  "created_date": "2026-12-27",
+  "repository": "ahmadmousavi5908-crypto/vakilsite",
+  "source_branch": "main",
+  "source_commit": "7a41d722b44c7e522f714eb65952af120b8ecc28",
+  "source_tree_sha": "7a41d722b44c7e522f714eb65952af120b8ecc28",
+  "source_tree_entries": 623,
+  "source_files": 519,
+  "source_directories": 104,
+  "files": [
+    {
+      "path": ".env.example",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9a2d87edb6c649053c5abb71aaa226a44b173360",
+      "size": 952
+    },
+    {
+      "path": ".github/workflows/audit-mavis-production-publication.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "065b89de07027a506d540583a0f8253710657491",
+      "size": 11536
+    },
+    {
+      "path": ".github/workflows/cloudflare-compatibility.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3e1d6240a8bd64ed217225f05cc6627d083e2df3",
+      "size": 9404
+    },
+    {
+      "path": ".github/workflows/deploy-cloudflare-production.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9bc4b1e2ccf02ef0547295d61801c09837031bc5",
+      "size": 755
+    },
+    {
+      "path": ".github/workflows/deploy-cloudflare.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "61e8588d93d942a30c86dbaa7a54505cb8279d12",
+      "size": 41904
+    },
+    {
+      "path": ".github/workflows/deploy-mavis-editorial-staging.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "587b0889fb4391c11e4fc3bb148de03d34344a1d",
+      "size": 6264
+    },
+    {
+      "path": ".github/workflows/inspect-mavis-production-worker-secrets.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ed033d8c88d46efa91e4f7c1f77283bd7a4cbe7b",
+      "size": 3256
+    },
+    {
+      "path": ".github/workflows/inspect-mavis-staging-database.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "51959749ee252aa4ce4b89da79f68d1860fe7539",
+      "size": 9139
+    },
+    {
+      "path": ".github/workflows/inspect-mavis-staging-integrations.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c319b430bb30d3941ab5aee233afdcc0df32c915",
+      "size": 7439
+    },
+    {
+      "path": ".github/workflows/lighthouse-production.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bcffa5a632b7231d73dfbc90bb55ac2fa236a8aa",
+      "size": 15207
+    },
+    {
+      "path": ".github/workflows/mavis-offline-regression.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0ef85202e7492101855424d5a6865a5f4d72355d",
+      "size": 994
+    },
+    {
+      "path": ".github/workflows/mavis-staging-admin-e2e.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d3e2f098be19acde1de988d14e1a2d6d16d4eee7",
+      "size": 1585
+    },
+    {
+      "path": ".github/workflows/migrate-mavis-article-images-staging.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "04f9ba8292c744e396da1d8208c3928509cdf32b",
+      "size": 6526
+    },
+    {
+      "path": ".github/workflows/migrate-mavis-production-database.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d2b78938649677964e16a90f06c9dd98bc91714d",
+      "size": 13949
+    },
+    {
+      "path": ".github/workflows/migrate-mavis-staging-database.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "19b8ef3c0b264184246579b17432a7c856dc3001",
+      "size": 15311
+    },
+    {
+      "path": ".github/workflows/site-quality.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c05d090ba56f0fa8aa4eb00274968995e870449f",
+      "size": 9172
+    },
+    {
+      "path": ".github/workflows/supabase-database-tests.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eb1e0402989db66df4a0c045cbb2ecc5eb12dfab",
+      "size": 1541
+    },
+    {
+      "path": ".github/workflows/verify-production-network-telemetry.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3325b56e7eca9f5b4e093c97e29fdeffbe259a7b",
+      "size": 3872
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b9ab4c0fb236e71f013cb56ddaae065bd9fb37d4",
+      "size": 956
+    },
+    {
+      "path": ".lighthouserc.desktop.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f19cd4c69e25ce71e450d5ee87bf0d982e83bb59",
+      "size": 2310
+    },
+    {
+      "path": ".lighthouserc.homepage-devtools.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "99478debabf9bc366e569aa432bbe7f2eed9d84a",
+      "size": 912
+    },
+    {
+      "path": ".lighthouserc.homepage-diagnostic.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c863e131547881ac1449115fae55183046872af3",
+      "size": 721
+    },
+    {
+      "path": ".lighthouserc.homepage-no-precursor.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3af27c858c2482254ac4e9091688c6fd3ea71157",
+      "size": 963
+    },
+    {
+      "path": ".lighthouserc.mobile.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "76ccfacd7d4ac7996cae9dd21d46a56a066d3f27",
+      "size": 2352
+    },
+    {
+      "path": "ADMIN_SETUP.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a79dc87d9543a100388839d14e642dae2a6c133b",
+      "size": 3949
+    },
+    {
+      "path": "AGENTS.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "af3b7c84114bafeee578bf1adff2ef74af2cc6a2",
+      "size": 679
+    },
+    {
+      "path": "CLAUDE.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3ebf4a25f5c6faae743ea9a71775789f9ed6238c",
+      "size": 6490
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "66bb426ffe6ec9f5d829fccff91afcf9f2d16810",
+      "size": 1458
+    },
+    {
+      "path": "assets/fonts/OFL.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "be66b3824e9772e75141e631695c5256f105fb57",
+      "size": 4391
+    },
+    {
+      "path": "assets/fonts/Vazirmatn[wght].woff2.base64",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "38af3240252ecd28c2572715fe10837020d41590",
+      "size": 150675
+    },
+    {
+      "path": "custom-worker.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8001406c9864f868f9271044c2d1d93f8f0daccc",
+      "size": 12359
+    },
+    {
+      "path": "docs/deployment/cloudflare-compatibility-audit.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e90ce66da1ad51d94fa6737b83d57ae08b8cf38a",
+      "size": 3938
+    },
+    {
+      "path": "docs/growth/21-ecommerce-to-legal-client-conversion-system-2026-12-05.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "75a1a4ef1f5fb9dff45acbcf32d0db5aec0e0279",
+      "size": 28509
+    },
+    {
+      "path": "docs/growth/22-live-seo-performance-audit-2026-12-06.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4c6a5969f2d32eedb29fcbd77cbca07a0ec1bfd0",
+      "size": 12468
+    },
+    {
+      "path": "docs/growth/22-multi-cluster-delivery-status-2026-12-05.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a0d2cfc1aaa1ef080d9c3aa5d7b9077b99c1aa98",
+      "size": 3767
+    },
+    {
+      "path": "docs/knowledge/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "562fc09c8fd2b9e7a6858424589fdca71411fe9c",
+      "size": 1707
+    },
+    {
+      "path": "docs/knowledge/manifest.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c7c052e0518648e7414fd1ec358a8b0e1f4d7696",
+      "size": 43733
+    },
+    {
+      "path": "docs/mavis/01-product-requirements.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a45fddcddb2b61bbcd078defddfe0f493f148291",
+      "size": 5701
+    },
+    {
+      "path": "docs/mavis/02-system-architecture.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3d97759b9179616f6782d46d6bd7de4b65184621",
+      "size": 6643
+    },
+    {
+      "path": "docs/mavis/03-security-and-privacy.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "85818eb8694ac938c903b3f0855d9237d7c46f5e",
+      "size": 6668
+    },
+    {
+      "path": "docs/mavis/04-database-and-rls.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "817d9d77b8a229c067b538ff12b48e77b6faaafd",
+      "size": 4134
+    },
+    {
+      "path": "docs/mavis/05-api-contracts.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8ae536953389dc4f2644af06ddc75e05daae5dbb",
+      "size": 4726
+    },
+    {
+      "path": "docs/mavis/06-legal-intelligence.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "41c7abe7fc56f042eb86829b40731b903002bb07",
+      "size": 4788
+    },
+    {
+      "path": "docs/mavis/07-ui-ux-specification.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6bfbf8ea6915151526e5069e1f7b7f9455047e6b",
+      "size": 3937
+    },
+    {
+      "path": "docs/mavis/08-testing-and-acceptance.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "10fdf103c274fcf26dd72fe9a9449c65bcaa42fb",
+      "size": 3336
+    },
+    {
+      "path": "docs/mavis/09-roadmap-and-decisions.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bda4356bb5a4883abef37ae68eb52c2a72bdf337",
+      "size": 7772
+    },
+    {
+      "path": "docs/mavis/10-deployment-and-operations.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2683d76e68cd94d9083fb708fe733808c2bd3d53",
+      "size": 7523
+    },
+    {
+      "path": "docs/mavis/11-threat-model.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e250f2c848a713fe91d66a2c5bc4553bae87d4a8",
+      "size": 4400
+    },
+    {
+      "path": "docs/mavis/12-mvp-implementation-plan.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d72beef788021b0ab955bf592d76aa5e23658838",
+      "size": 4280
+    },
+    {
+      "path": "docs/mavis/13-operating-plan-and-idea-backlog.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2d7a79b5d9a879e0c0d7b8f6cf3224f617b5b0d1",
+      "size": 24463
+    },
+    {
+      "path": "docs/mavis/14-extensible-conversation-engine-design.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "09a9ce1297741a8469d59716bc6c706ae7dc0897",
+      "size": 13328
+    },
+    {
+      "path": "docs/mavis/15-provider-readiness-and-runtime-plan.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b012c726e6af92392acc7f6932aa61c689dc3136",
+      "size": 12440
+    },
+    {
+      "path": "docs/mavis/16-iran-legal-source-map-and-ingestion-policy.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "837ec76634d766c27213ea0492c4297cd4daf5e2",
+      "size": 12584
+    },
+    {
+      "path": "docs/mavis/17-core-foundation-status.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b835b78afc17f48787c867bba41b795d975b82ff",
+      "size": 8156
+    },
+    {
+      "path": "docs/mavis/18-character-dock-design.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c189b99a125fb0d4eda9f8d4a716426cc57028a3",
+      "size": 4825
+    },
+    {
+      "path": "docs/mavis/19-security-baseline-and-release-gates.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "09763d0aa2da8493b306dc00a7bd2442ee62add7",
+      "size": 13350
+    },
+    {
+      "path": "docs/mavis/20-integration-reconciliation.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "73e081c2b9e71823b9fd50d1891ad2f38b87ecd2",
+      "size": 3583
+    },
+    {
+      "path": "docs/mavis/27-editorial-cms-product-ux-and-delivery-contract.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "16ca2d7168c89708213dca298a3c33bed0fcdd71",
+      "size": 16274
+    },
+    {
+      "path": "docs/mavis/28-source-discovery-adapter-design.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "774eabd364fb566af2fa924fc7fc2e1e4f2db66b",
+      "size": 9761
+    },
+    {
+      "path": "docs/mavis/29-editorial-source-discovery-operations.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a6a378e051b4333d82c116bd31f1bb2b8a3cc313",
+      "size": 7992
+    },
+    {
+      "path": "docs/mavis/29-unified-research-search-engine.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ed31fd7d72bcf155f61248a6f9c9cc6c4e545597",
+      "size": 7849
+    },
+    {
+      "path": "docs/mavis/30-publication-archive-rollback-and-public-read-contract.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0179d590769d929bc91a2d18df60bb24e13c97dd",
+      "size": 4491
+    },
+    {
+      "path": "docs/mavis/31-image-readiness-before-review.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d33bb2397c95556bdfec051098ef7051f6a5a0c3",
+      "size": 2208
+    },
+    {
+      "path": "docs/mavis/50-offline-first-public-knowledge-assistant.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8cd9c86b4d43a3ecb7971aa77320ea63d6254803",
+      "size": 3547
+    },
+    {
+      "path": "docs/mavis/53-offline-corpus-provenance-audit-2026-11-08.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4d350be47bfaa8f040558249e059e2b1e3a7539a",
+      "size": 2983
+    },
+    {
+      "path": "docs/mavis/55-growth-integrations-official-api-contracts-2026-11-08.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f3957bf4dc589178be8963a5d3efd1e749b669b1",
+      "size": 11851
+    },
+    {
+      "path": "docs/mavis/56-offline-public-intake-mvp.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "31321a4eaeced89e7e41fcd8e33889665193f9b4",
+      "size": 3566
+    },
+    {
+      "path": "docs/mavis/57-smart-offline-intake.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1e7d0c6508f85d9baa2826053a5dc5ef0a8d410c",
+      "size": 3183
+    },
+    {
+      "path": "docs/mavis/58-legal-navigator-and-private-intake.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4129da3a16f19dbbf546152b8a37aa4662d982de",
+      "size": 4653
+    },
+    {
+      "path": "docs/mavis/PRODUCTION-CUTOVER.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "aee525b309ab91769c56988d2456f2a810d74c58",
+      "size": 2906
+    },
+    {
+      "path": "docs/mavis/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7ea22fb67f9c1bcb8486f61f10ee7208a75ac3a8",
+      "size": 4508
+    },
+    {
+      "path": "docs/mavis/SEARCH-CONSOLE-OAUTH.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "48efbdbfef732fd20697a6961e84ff29a68bebaa",
+      "size": 3271
+    },
+    {
+      "path": "docs/mavis/THIRD-ARM-RELEASE-HANDOFF.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "37d6e0a097264aa8cb833e00ff74350497e70f65",
+      "size": 10225
+    },
+    {
+      "path": "docs/mavis/WORKERS-AI-RUNTIME.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "054d3561584c90237265608979816ea40ee1feb8",
+      "size": 4595
+    },
+    {
+      "path": "docs/mavis/research/01-client-intake-and-ethical-communication.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "121122ee005a7ad0e73c80c0fed144e5d74824c4",
+      "size": 10000
+    },
+    {
+      "path": "docs/mavis/research/02-client-psychology-and-ethical-engagement.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5e26bce1a040c43538d5509d70e9fe0c90dd510f",
+      "size": 15729
+    },
+    {
+      "path": "docs/search-discovery.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a5b4ae4cb0754e48dbe62238a6b60c257e62b91f",
+      "size": 5403
+    },
+    {
+      "path": "docs/seo/01-comprehensive-seo-aeo-geo-growth-strategy.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "002be569e42618a329e5867d430841e99eb208e9",
+      "size": 40260
+    },
+    {
+      "path": "docs/seo/02-ai-crawler-access-policy.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cee2946f83fefd0be882efb1533fb19133bfc16d",
+      "size": 8088
+    },
+    {
+      "path": "docs/seo/03-crawler-policy-implementation.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "132dcbb3167b119eb73780a587576af04dd890e1",
+      "size": 8055
+    },
+    {
+      "path": "docs/seo/04-content-authority-and-ai-citation-readiness.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0430354f5a02ee97cfdbba3c60eed14b053cc80d",
+      "size": 18314
+    },
+    {
+      "path": "docs/seo/05-search-engine-operations-and-monitoring.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7d1f69865e1c45914da696c21eb8607deb37bb3a",
+      "size": 11981
+    },
+    {
+      "path": "docs/seo/06-keyword-research-and-content-map.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ebc1c350616431c09e84b100333f4e4b1bc85b90",
+      "size": 7710
+    },
+    {
+      "path": "docs/seo/07-iran-legal-source-registry-and-citation-standard.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b860707d5bea9cc1ec293e2b1408ff8784ab3a1c",
+      "size": 8040
+    },
+    {
+      "path": "docs/seo/08-editorial-intelligence-competitor-and-legal-opportunity-briefs.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f7a506ecd636c4382c2a511b1028cca19e101bbc",
+      "size": 19963
+    },
+    {
+      "path": "docs/seo/09-client-acquisition-experiments-2026-12-06.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3f2155ab7f588fa7876162eb36935d7ff72614c3",
+      "size": 11154
+    },
+    {
+      "path": "docs/seo/09-current-operational-status-2026-11-14.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cb1ed425a023a23e9fcc29f6cc601be2fb9f7439",
+      "size": 15517
+    },
+    {
+      "path": "docs/seo/10-expanded-legal-keyword-library-fa-en.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1754a08bf10b5a1827268061cc95897753377bfe",
+      "size": 19604
+    },
+    {
+      "path": "docs/seo/11-keyword-intent-page-map-fa-en.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3f18a9228e71703b191ceac2d55e7282e13a3e3f",
+      "size": 12354
+    },
+    {
+      "path": "docs/seo/12-master-legal-keyword-taxonomy-fa.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4a07ad69ee036ab35c04adef484bb3943e560e6c",
+      "size": 57042
+    },
+    {
+      "path": "docs/seo/13-keyword-library-operations.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "12155428510dd6e8ba42d9a000b1b5f1cf0d5da4",
+      "size": 45758
+    },
+    {
+      "path": "docs/seo/14-automated-publication-discovery-pipeline.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c19851c85d9442ca97a384e7127867bfb5adf54b",
+      "size": 2641
+    },
+    {
+      "path": "docs/seo/15-google-search-surfaces.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "106f6d21a3e2750f24ac7c1572148dca0c87f2c1",
+      "size": 4041
+    },
+    {
+      "path": "docs/seo/15-search-growth-operating-system.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e6d6b95863c49a3d09b7528be39211b836df3797",
+      "size": 14887
+    },
+    {
+      "path": "docs/seo/16-international-competitive-benchmark-and-90-day-execution.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bda207d7c64fa1bcd380e064409c3d0f995d7bf7",
+      "size": 33979
+    },
+    {
+      "path": "docs/seo/16-national-competitor-keyword-library.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a88b5cbe88c089a1fc63fe99504c19d25577eed8",
+      "size": 5065
+    },
+    {
+      "path": "docs/seo/17-master-growth-blueprint-v2-2026-11-25.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e172f832eb74afdbee04f25fb782b8791e65d2bd",
+      "size": 45573
+    },
+    {
+      "path": "docs/seo/18-client-acquisition-operating-plan-2026-12-05.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ee2cfa37c6627c314631fc9d6918d53d58d404a1",
+      "size": 12816
+    },
+    {
+      "path": "docs/seo/18-property-law-content-opportunity-brief.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "842dfd442c93f6bd78483c975e99259a0df5d5f4",
+      "size": 17459
+    },
+    {
+      "path": "docs/seo/19-ga4-conversion-measurement-audit.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "412b23f884958220ed016da27c970330a28c3b9b",
+      "size": 12248
+    },
+    {
+      "path": "docs/seo/19-property-law-topic-cluster-pilot-2026-12-05.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5c9b30a8c24f957742ccba2b2eb73dbf16e31be0",
+      "size": 10549
+    },
+    {
+      "path": "docs/seo/20-global-to-local-legal-seo-framework.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7648be83ee0dbc0e4ddfb296ee714b057dcaf344",
+      "size": 7495
+    },
+    {
+      "path": "docs/seo/20-multi-cluster-content-and-conversion-roadmap-2026-12-05.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cc13eac6a9b9853b3ceb78908b0f602bbfa0fd53",
+      "size": 14424
+    },
+    {
+      "path": "docs/seo/21-keyword-intent-coverage-and-best-lawyer-policy-2026-11-25.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f4148bfd517c760f83e43a9a8ed318a05974d60f",
+      "size": 20865
+    },
+    {
+      "path": "docs/seo/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "555799d37e759562930d4c1bb976fd8a5300d8bb",
+      "size": 4197
+    },
+    {
+      "path": "docs/seo/drafts/01-forgery-and-use-of-forged-document.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b7b9f24537e62f51637b1714e5036937f1d95833",
+      "size": 8063
+    },
+    {
+      "path": "docs/seo/drafts/02-rescission-termination-mutual-cancellation-contract.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9a6ab52a229ed2161dac3c6581c3908aad36d0ad",
+      "size": 8197
+    },
+    {
+      "path": "docs/seo/drafts/03-bounced-cheque-legal-criminal-execution-routes.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0bd6635693f0732c77ede603ace67986085d2236",
+      "size": 8737
+    },
+    {
+      "path": "docs/seo/drafts/04-child-custody-visitation-best-interest.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6d2c3fc6daf352e48ed3b39140085ee0930da367",
+      "size": 9037
+    },
+    {
+      "path": "docs/seo/drafts/05-shared-property-partition-sale-and-eviction.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7517ccacd0d8568252f098068555a098a3ee5f91",
+      "size": 9002
+    },
+    {
+      "path": "docs/seo/drafts/06-buying-property-with-ordinary-contract-official-registration-law.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "de64d71c193e08cb58f8d471e6313fc742dbe017",
+      "size": 10780
+    },
+    {
+      "path": "eslint.config.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "def5f1df06f129e21e9765b2ebc1b1a914bfba50",
+      "size": 429
+    },
+    {
+      "path": "jsconfig.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b8d6842d7fad0a64e5ffa846e104342233782852",
+      "size": 77
+    },
+    {
+      "path": "next.config.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c524a8e9295b657223d170c1b7e63d80d65e1048",
+      "size": 2218
+    },
+    {
+      "path": "open-next.config.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ffd9887857ebadf4c8670b577f99de6eba1f776b",
+      "size": 107
+    },
+    {
+      "path": "ops/mavis-production-worker-inspection-trigger.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f8a40b54bc27fbacb7b33c4d7d9d2dc57329024f",
+      "size": 684
+    },
+    {
+      "path": "ops/mavis-staging-admin-e2e-trigger.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b91a0d54819802587a925c6fe0c5eae062ac3e6c",
+      "size": 1955
+    },
+    {
+      "path": "ops/mavis-staging-deploy-trigger.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6b4cebdd1ac87b889f42307d8cbb707996c0bbef",
+      "size": 1313
+    },
+    {
+      "path": "ops/mavis-staging-integrations-inspection-trigger.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bf846ebb8c5bf6e80e01d0803223f3fcabe1beb5",
+      "size": 455
+    },
+    {
+      "path": "ops/mavis-staging-migration-audit-trigger.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "48ffd50c85608ea0541e178d64870c65e57407b2",
+      "size": 213
+    },
+    {
+      "path": "ops/mavis-staging-migration-reconcile-20261124.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "aa3f423f4e941f415242ef95d885ffff8303cbb3",
+      "size": 254
+    },
+    {
+      "path": "ops/mavis-staging-migration.trigger",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bda2edf1d0d949ba37d2a2165180109f5ad54c0a",
+      "size": 42
+    },
+    {
+      "path": "package-lock.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "57b8b3b5b1a5a9b783afdcc07ccdd179657e0f99",
+      "size": 241036
+    },
+    {
+      "path": "package.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d1331185efc50bc3f60715b649a0326482712926",
+      "size": 3079
+    },
+    {
+      "path": "public/3ce53709a6bc49879f9eb3468d916762.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9a5c4eb3f3d9aec965d79b7a0251bfc4ad3e9a6a",
+      "size": 32
+    },
+    {
+      "path": "public/_headers",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5cd332bf6e848659e5e9bc18defdff33867a3181",
+      "size": 544
+    },
+    {
+      "path": "public/file.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "004145cddf3f9db91b57b9cb596683c8eb420862",
+      "size": 391
+    },
+    {
+      "path": "public/globe.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "567f17b0d7c7fb662c16d4357dd74830caf2dccb",
+      "size": 1035
+    },
+    {
+      "path": "public/images/lawyer.jpg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5a4a3bb8997ba253bc97d0d12006ec70649b8e18",
+      "size": 335937
+    },
+    {
+      "path": "public/llms.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a80d31725fa35e9425b8368fec1c7281bb14f88f",
+      "size": 13389
+    },
+    {
+      "path": "public/mavis-offline/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f76207f123d983d24e5dc8be626282a9c2d0719f",
+      "size": 3607
+    },
+    {
+      "path": "public/mavis-offline/answer.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "635b1327e6ac422a64bbb47dab09f4dc9ea6a50c",
+      "size": 4778
+    },
+    {
+      "path": "public/mavis-offline/app.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "24a4254d028bc8610cf0816998f2df4501032621",
+      "size": 13133
+    },
+    {
+      "path": "public/mavis-offline/contact-channels.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4e93bb81cf99e97144aed20c66d781ec45eb521a",
+      "size": 658
+    },
+    {
+      "path": "public/mavis-offline/index.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "248e7ae3a340b63f5837727623e088df3e2d54e8",
+      "size": 32420
+    },
+    {
+      "path": "public/mavis-offline/intake-core.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f567a8565adfb17d304302f8f6b1852e90353808",
+      "size": 29024
+    },
+    {
+      "path": "public/mavis-offline/intake.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "49ee09f407d71c430c995469217be461a6a195a7",
+      "size": 18763
+    },
+    {
+      "path": "public/mavis-offline/intake.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "60db875be18e34aff68c9ecdb59d8ed4dbae5c34",
+      "size": 18698
+    },
+    {
+      "path": "public/mavis-offline/knowledge.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ba59314edae030d1b27f44b2f27a8a1f3443c2b6",
+      "size": 341963
+    },
+    {
+      "path": "public/mavis-offline/mavis-welcome-hero.webp",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4f6b26eee776910b6c320c97dd9c93bd91fe218b",
+      "size": 336534
+    },
+    {
+      "path": "public/mavis-offline/published-articles.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9f0cdf61b6cb31b2172d25287dc1e83b40cd6a70",
+      "size": 55439
+    },
+    {
+      "path": "public/mavis-offline/search.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1dab081070dcc63a2c330848225c1b35b58a2526",
+      "size": 3142
+    },
+    {
+      "path": "public/mavis-offline/sw.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2928a3663bf54f37ff0bfd9ff1f8cd56cc753f66",
+      "size": 1594
+    },
+    {
+      "path": "public/next.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5174b28c565c285e3e312ec5178be64fbeca8398",
+      "size": 1375
+    },
+    {
+      "path": "public/vercel.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "77053960334e2e34dc584dea8019925c3b4ccca9",
+      "size": 128
+    },
+    {
+      "path": "public/window.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b2b2a44f6ebc70c450043c05a002e7a93ba5d651",
+      "size": 385
+    },
+    {
+      "path": "scripts/indexnow-key-config.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e85d441b7a26548d77d9a80d3d26cfec5b20fb28",
+      "size": 2363
+    },
+    {
+      "path": "scripts/indexnow-validation.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "750c6be0ebdf18e7364200f278425d8d32600776",
+      "size": 678
+    },
+    {
+      "path": "scripts/indexnow-validation.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c36ae82abdada04cbf656ed42a4913014b22bd4f",
+      "size": 1141
+    },
+    {
+      "path": "scripts/mavis/generate-offline-published-articles.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7999181ace301e606650a8b90a07169a6035b579",
+      "size": 2313
+    },
+    {
+      "path": "scripts/mavis/staging-admin-e2e.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f986b7bb13fbba91d97cd5d6a3ad5fb5f67acb21",
+      "size": 35678
+    },
+    {
+      "path": "scripts/mavis/validate-offline-bundle.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4c7ad4a91a0ec66043af4ea848422fbfc215e0d7",
+      "size": 4787
+    },
+    {
+      "path": "scripts/mavis/validate-wrangler-configs.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2dcd44bc74d51da2cd30dc3ef0b19caa063b9ae3",
+      "size": 1960
+    },
+    {
+      "path": "scripts/prepare-hero-image.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "830fe9dcb85f13318635a7bab7e73f899e1a373c",
+      "size": 2592
+    },
+    {
+      "path": "scripts/prepare-indexnow-key.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "05d38f1f213319e8d2e931e7df5a4b459755f6b1",
+      "size": 561
+    },
+    {
+      "path": "scripts/prepare-local-font.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bccd1e868abd33f3da041c71d0f12b9d1021fb43",
+      "size": 790
+    },
+    {
+      "path": "scripts/prepare-mavis-hero-image.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "400ba713622ec1453751511c432b4503e5dde4fe",
+      "size": 1986
+    },
+    {
+      "path": "scripts/submit-indexnow.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "43a03993ed75ff0d0954cc669f629a0733277ee8",
+      "size": 3004
+    },
+    {
+      "path": "scripts/validate-legal-library-seo.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1fedd8345a2d203facadb010569e278d6df4721b",
+      "size": 4861
+    },
+    {
+      "path": "scripts/validate-seo-governance.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8bcd9ad1b58af926577f885ceedbb12c19e8e961",
+      "size": 2797
+    },
+    {
+      "path": "scripts/verify-legal-library-http.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bdb2164abbac0f3f969e14e49656b5f76eaf01c5",
+      "size": 5771
+    },
+    {
+      "path": "src/app/about/page.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "70c1237577b64848abcdd7e52a2c785597e2a75a",
+      "size": 10381
+    },
+    {
+      "path": "src/app/admin/actions.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1702e0d3beb0f7b1e5bbfa1b2c36f7f24f0acc89",
+      "size": 4941
+    },
+    {
+      "path": "src/app/admin/intake/actions.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a40a10b442207b589877c3d7dae53a63806bbdac",
+      "size": 1036
+    },
+    {
+      "path": "src/app/admin/intake/page.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f08b0cb67280a4e1dc1c48cff295f54ecbf030b8",
+      "size": 7802
+    },
+    {
+      "path": "src/app/admin/layout.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a9bea32a2a470cd39ac642cf6f37508e9a93ff73",
+      "size": 358
+    },
+    {
+      "path": "src/app/admin/login/actions.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2778a1becaef163dfcfd744a1957a090a6741e4e",
+      "size": 848
+    },
+    {
+      "path": "src/app/admin/login/page.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ce9027e98140e807102451d39dcef41e432f49b4",
+      "size": 1628
+    },
+    {
+      "path": "src/app/admin/logout/route.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dad5c96c41be6483e515106417408c81a3a2bf04",
+      "size": 307
+    },
+    {
+      "path": "src/app/admin/mavis/articles/[id]/edit/page.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1b06f4f80c4808335534c03c56dfdc2a2cc9016b",
+      "size": 6958
+    },
+    {
+      "path": "src/app/admin/mavis/articles/[id]/manage/page.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b693c481ddfc52617c29cdd5a03c6d95011a09fb",
+      "size": 4213
+    },
+    {
+      "path": "src/app/admin/mavis/articles/[id]/review/page.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "94e92b4af71826eee3e46081f75f132398201380",
+      "size": 4355
+    },
+    {
+      "path": "src/app/admin/mavis/articles/actions.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7b64ece0ca9d104a0b8ce2b69ac7dba5008baabc",
+      "size": 46140
+    },
+    {
+      "path": "src/app/admin/mavis/articles/new/page.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "859a93eab3c2ea90914cc50c9da406698429ab57",
+      "size": 3722
+    },
+    {
+      "path": "src/app/admin/mavis/articles/page.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "857f13bed1b9fe64827377e7a70b2006d3a79f31",
+      "size": 12047
+    },
+    {
+      "path": "src/app/admin/mavis/editorial/actions.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cc3e0425cb68413a78496971027ae6add373ddb8",
+      "size": 6718
+    },
+    {
+      "path": "src/app/admin/mavis/editorial/page.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "aec9642120a189465ace0356d5a53be2e7872519",
+      "size": 288
+    },
+    {
+      "path": "src/app/admin/mavis/growth/page.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a70f114abaa6a7fb008509c73ed0b49b3cf5c871",
+      "size": 3757
+    },
+    {
+      "path": "src/app/admin/mavis/page.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "db3b177afe79190c0e81c5595b16b3b17fdf8830",
+      "size": 5078
+    },
+    {
+      "path": "src/app/admin/page.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "20ea32d3241e44c11e8d8f6d6e3dddc30a8dde69",
+      "size": 6679
+    },
+    {
+      "path": "src/app/ai-assistant/layout.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3caa0e155a325686fdee053424723da7cbcf1e43",
+      "size": 428
+    },
+    {
+      "path": "src/app/ai-assistant/page.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7baf625eb8cadaebb92d649dcf5f580f0eeb7352",
+      "size": 10713
+    },
+    {
+      "path": "src/app/api/admin/mavis/runtime-smoke/route.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d24c2904ca46234074654f135e411a177ab68ae1",
+      "size": 6218
+    },
+    {
+      "path": "src/app/api/admin/mavis/search-console/callback/route.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a556329a0d141a48bde28766c048f0d59fc689dd",
+      "size": 2450
+    },
+    {
+      "path": "src/app/api/admin/mavis/search-console/connect/route.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e442dae0dd0aba305dad646d21274e331aa158dc",
+      "size": 1434
+    },
+    {
+      "path": "src/app/api/admin/mavis/search-console/disconnect/route.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2f41e2114f879eb3adf9730640a52b259f76c8e3",
+      "size": 1334
+    },
+    {
+      "path": "src/app/api/admin/mavis/search-console/route.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "514147b0c701a7c64b0167ad939255e42364d044",
+      "size": 835
+    },
+    {
+      "path": "src/app/api/admin/mavis/search-console/status/route.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6bdd13a82e9104247de9ffde97b6c028419d3ef7",
+      "size": 1306
+    },
+    {
+      "path": "src/app/api/admin/mavis/search-console/tools/route.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "25c7a5c1849519531564f32e69561d2694c95d46",
+      "size": 861
+    },
+    {
+      "path": "src/app/api/admin/mavis/source-search/route.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b570c9bd095bc593adbf5b9f6cf4801fc4edd518",
+      "size": 1375
+    },
+    {
+      "path": "src/app/api/mavis/connectivity/route.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4b2f20123fe56215bbb52a63f74b851c1e5d5f22",
+      "size": 413
+    },
+    {
+      "path": "src/app/api/mavis/knowledge-search/route.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7704726209f0e12f0d858275c1c971b56b64db8f",
+      "size": 1095
+    },
+    {
+      "path": "src/app/api/office-location/route.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2855b15656557b8b0973503fdf25840541e0e817",
+      "size": 587
+    },
+    {
+      "path": "src/app/api/social-links/route.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fa237dbc8f48efa17ef240a149b7417d34df725f",
+      "size": 1805
+    },
+    {
+      "path": "src/app/articles/[slug]/page.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eb570f4cd55c63b5dea3f471decdd30900e0d20e",
+      "size": 13607
+    },
+    {
+      "path": "src/app/articles/layout.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5870ee359bd28017aa06d4ee8bbd6d537e3f01a0",
+      "size": 119
+    },
+    {
+      "path": "src/app/articles/library/page.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1c30a6761edbdb0e72a413278285d5acf6fb190b",
+      "size": 7974
+    },
+    {
+      "path": "src/app/articles/library/page.module.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "760845be7d142a0bea6a209a4a10e6a914a03560",
+      "size": 4427
+    },
+    {
+      "path": "src/app/articles/page.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1d180fa0babd9e301aade47df7ea24f07767888e",
+      "size": 6610
+    },
+    {
+      "path": "src/app/consultation/page.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0fd2eb8138a17d351b2e6024c25df0f0144207fa",
+      "size": 7779
+    },
+    {
+      "path": "src/app/favicon.ico",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "af98450595e8b8efd9e505cddc5ed705b665a4d8",
+      "size": 15086
+    },
+    {
+      "path": "src/app/globals.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "876962167ff2345e1d53167a6e5dbb675e00b061",
+      "size": 171118
+    },
+    {
+      "path": "src/app/lawyer-cooperation/layout.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "690fd829138f8cd2cf153d3c941577572352a961",
+      "size": 463
+    },
+    {
+      "path": "src/app/lawyer-cooperation/page.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a360141b1d10f59126ff892cf5ac3c9f0948dad4",
+      "size": 11391
+    },
+    {
+      "path": "src/app/layout.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d5caf23a5cc2279f44640ec63314b599a2553903",
+      "size": 3602
+    },
+    {
+      "path": "src/app/legal-glossary/page.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "90b6e79cbd2f0d7112dd3fa24289a08fc309f80a",
+      "size": 4061
+    },
+    {
+      "path": "src/app/legal-library/articles/[slug]/page.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "33de85ea5fb7a83c08fd7cdedab342d61e3f8e6d",
+      "size": 1454
+    },
+    {
+      "path": "src/app/legal-library/catalog/page.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cf2f710f2772e85906a5e60685f82494dfe9343a",
+      "size": 5291
+    },
+    {
+      "path": "src/app/legal-library/laws/[slug]/page.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cf4487118220566f043fd5c714222f3d72321de1",
+      "size": 1438
+    },
+    {
+      "path": "src/app/legal-library/layout.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ddeb1f91179c2956e654f6b76726085da6337f6a",
+      "size": 123
+    },
+    {
+      "path": "src/app/legal-library/page.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "53506c898ebcf4bcbd3a77e93607a2f07bb9e69f",
+      "size": 7195
+    },
+    {
+      "path": "src/app/legal-library/terms/[slug]/page.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "412378088002ec5cdb76528ae96a0d5f646c3375",
+      "size": 1325
+    },
+    {
+      "path": "src/app/legal-navigator/page.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4f6e7033030eddf873150fb76428bad3c0c35b6f",
+      "size": 1246
+    },
+    {
+      "path": "src/app/loading.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1454077cb5b43c3adb083a9044164cf29f14d5ca",
+      "size": 380
+    },
+    {
+      "path": "src/app/locations/khuzestan/page.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "96b484bcd7aedbc2940fc0a1719d294c1610c08a",
+      "size": 13233
+    },
+    {
+      "path": "src/app/not-found.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3912eadc6d686408b815adcfc3f298bf1bdb9930",
+      "size": 1523
+    },
+    {
+      "path": "src/app/page.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7e0c9ea031a55dc208c97bb9f84fe57944fb4563",
+      "size": 31968
+    },
+    {
+      "path": "src/app/privacy/page.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6c990e247029eae9cfc9fb6ef5fafb63b102799f",
+      "size": 7406
+    },
+    {
+      "path": "src/app/robots.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bfd04354fec472d72a52fab8cd18a66532b46c67",
+      "size": 1322
+    },
+    {
+      "path": "src/app/services/[slug]/page.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ea8e026c3b150e70ff31222ebae318511b3d7120",
+      "size": 13138
+    },
+    {
+      "path": "src/app/services/layout.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "03301a92905459c4c990aa9e6f9321f9fdc41a5b",
+      "size": 119
+    },
+    {
+      "path": "src/app/services/page.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "62153b819bd4e84d27fba030f0c864638642e78c",
+      "size": 10339
+    },
+    {
+      "path": "src/app/sitemap.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7bf5a4f27e108ccedca127dafba7df5c999e3771",
+      "size": 3601
+    },
+    {
+      "path": "src/components/AttorneyProfileDock.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0b62cb037206a8b76068bb15c75fb5348454a3e4",
+      "size": 4316
+    },
+    {
+      "path": "src/components/AttorneyProfileDockController.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0ddd503e257413c29903121f79e62c711d3a10bd",
+      "size": 2323
+    },
+    {
+      "path": "src/components/CitySelector.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5d3a588027f1b81d8998916fa7301698929e2a96",
+      "size": 571
+    },
+    {
+      "path": "src/components/ConfirmSubmitButton.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5990d889913939bd2570b01fd89c786f44f642b3",
+      "size": 417
+    },
+    {
+      "path": "src/components/DeferredHomepageWidgets.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c96d66ddcc399caedef91a3da251c716ab6a9b46",
+      "size": 3602
+    },
+    {
+      "path": "src/components/DeferredSocialContactDock.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "474637351e6ba8eced3a26863df3e86b50611872",
+      "size": 3218
+    },
+    {
+      "path": "src/components/GlobalMobileMenu.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dab983c6cb9ea8414f495000d00530b58523fb5d",
+      "size": 7133
+    },
+    {
+      "path": "src/components/GlobalMobileMenuController.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3e1e1fbb89bcc300aebcd2a4707b0f6d2afe5f48",
+      "size": 2133
+    },
+    {
+      "path": "src/components/GoogleAnalytics.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "64a67708997d7405cc933631a22c4c461702ece0",
+      "size": 5393
+    },
+    {
+      "path": "src/components/HomepageOfficeData.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8ba1e224517f0ad6ae5684cbf9f0461d760ebbd6",
+      "size": 1859
+    },
+    {
+      "path": "src/components/HomepageOfficePhoneLinks.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "61dfb43333e65c8eb1b139b90ab830aa811a388f",
+      "size": 2180
+    },
+    {
+      "path": "src/components/JsonLd.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "67f3fcab7a025ff2f46cb244b873b397ae31c742",
+      "size": 237
+    },
+    {
+      "path": "src/components/LegalGlossarySearch.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e69703d44c62ad5dde2ae41ba44e1bd318d12336",
+      "size": 3147
+    },
+    {
+      "path": "src/components/LegalIcon.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "221c603b5bb9fc1af0c77b60fa06ca8446f8c9d2",
+      "size": 2182
+    },
+    {
+      "path": "src/components/LegalLibraryExplorer.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6b081acdfecef19b20f2b0e95447b4b826adfadb",
+      "size": 9272
+    },
+    {
+      "path": "src/components/LegalLibraryRecordPage.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "614667428fc36387179227209fd99bc036545c7d",
+      "size": 8662
+    },
+    {
+      "path": "src/components/LegalNavigator.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f9d2648c9cbca053624bac24f223622b55df923c",
+      "size": 14437
+    },
+    {
+      "path": "src/components/OfficeLocationPublic.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a7c04e94b66977b3ee55c5662ba28cf727934cae",
+      "size": 1367
+    },
+    {
+      "path": "src/components/PublishedWorks.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "82f71d17a8b4041c8f47d1a7397394495b6e053e",
+      "size": 4044
+    },
+    {
+      "path": "src/components/PublishedWorks.module.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "76fc794506e4cd8eb3ddd84721320da5170a9356",
+      "size": 5820
+    },
+    {
+      "path": "src/components/RequestForm.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "661a6d5a5d26e16347753b0e569fba006658adf7",
+      "size": 15583
+    },
+    {
+      "path": "src/components/ServiceFinder.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e59180b7bfac6195f6fba9481dddd75edea76d54",
+      "size": 12244
+    },
+    {
+      "path": "src/components/SocialContactDock.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ce1fdadf2a408c0c40bd27f0fb4e30d3d968db11",
+      "size": 9062
+    },
+    {
+      "path": "src/components/SocialContactDockToggle.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "76fef7133fd2c7998ad3dbf871c730e3f1cd2b22",
+      "size": 1693
+    },
+    {
+      "path": "src/components/SocialLinksPublic.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7443e27b7ba0afd112161b9a42435b75b86b811e",
+      "size": 5090
+    },
+    {
+      "path": "src/components/admin/MavisArchiveQueue.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c36ee6f99ce693ca431587bd04dceec52889f544",
+      "size": 1501
+    },
+    {
+      "path": "src/components/admin/MavisArchiveQueue.module.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a19e33e7b6af6c92a77529031535fdcbf6784971",
+      "size": 1456
+    },
+    {
+      "path": "src/components/admin/MavisArticleCatalog.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0c16bfc31ef439cd1613ab8473d07fdb8fde6c86",
+      "size": 10341
+    },
+    {
+      "path": "src/components/admin/MavisArticleCatalog.module.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "23693ab57e3ee4b8b09c11d01e7052e0d68119ee",
+      "size": 3578
+    },
+    {
+      "path": "src/components/admin/MavisArticleEditor.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0db75a4a04ba807e3c786d05de92b87aeb682eea",
+      "size": 36195
+    },
+    {
+      "path": "src/components/admin/MavisArticleEditor.module.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "83cbc40678caeecf444856fc673f4bdfa721a26e",
+      "size": 10602
+    },
+    {
+      "path": "src/components/admin/MavisArticleReview.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0f0eed28194198de84ee2aae82667ee307c56b2b",
+      "size": 5955
+    },
+    {
+      "path": "src/components/admin/MavisArticleReview.module.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b8d7d6dc3a2dcab01a993bc8336b5e4bf73a3434",
+      "size": 2899
+    },
+    {
+      "path": "src/components/admin/MavisDraftList.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0feabf5d54a0158024b37de7bb5a9c877bc51890",
+      "size": 9233
+    },
+    {
+      "path": "src/components/admin/MavisDraftList.module.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e88f4c38c31225d3ddc7e8655549c26be884c92c",
+      "size": 5962
+    },
+    {
+      "path": "src/components/admin/MavisEditorialStudio.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "958f3719fcdcea5533081b2bf6e24cf760dbe1af",
+      "size": 17795
+    },
+    {
+      "path": "src/components/admin/MavisEditorialStudio.module.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4fe075cd80f4e8c70712a243e2c1fc45f122421f",
+      "size": 5031
+    },
+    {
+      "path": "src/components/admin/MavisGrowthAudit.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "020883f2ab9a8f8b69358fa33ad420f13e09e8b1",
+      "size": 3819
+    },
+    {
+      "path": "src/components/admin/MavisGrowthAudit.module.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2c9097028392f373780716938b3a8e9d80914d2a",
+      "size": 1489
+    },
+    {
+      "path": "src/components/admin/MavisIranianSourceSearch.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e47da447f04519a5129b27d41f40020a78eeb0bd",
+      "size": 11811
+    },
+    {
+      "path": "src/components/admin/MavisIranianSourceSearch.module.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "63966e24ceba6d33573973336447e4955c7cdb8a",
+      "size": 4547
+    },
+    {
+      "path": "src/components/admin/MavisKeywordLibrary.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e14dfa72e215bc1b6140f064736f41c6c8db7a2f",
+      "size": 10305
+    },
+    {
+      "path": "src/components/admin/MavisKeywordLibrary.module.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "954362f3fc1dc30866f3233a800c0bcdb3e5adf8",
+      "size": 3665
+    },
+    {
+      "path": "src/components/admin/MavisKnowledgeSearch.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "118c5408586286ab567a40696d5990c55b030ef3",
+      "size": 12642
+    },
+    {
+      "path": "src/components/admin/MavisKnowledgeSearch.module.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b27be7c35dcd5d25422cefbb69e0ed293a93c9c8",
+      "size": 5049
+    },
+    {
+      "path": "src/components/admin/MavisPublicationManager.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "28cb2e7ec344c59942ffb4555ea71d077ed381a0",
+      "size": 9234
+    },
+    {
+      "path": "src/components/admin/MavisPublicationManager.module.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "aec1b8cd7d131b1032f1da6c71a719a4aebc7305",
+      "size": 3078
+    },
+    {
+      "path": "src/components/admin/MavisPublicationQueue.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f7f1f132384e6e6f5997a758682d544d4ac835d6",
+      "size": 6244
+    },
+    {
+      "path": "src/components/admin/MavisPublicationQueue.module.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "52db121c00a94d09db01e2e9c51c41bf545f2bd1",
+      "size": 1880
+    },
+    {
+      "path": "src/components/admin/MavisReviewQueue.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "66cb05c64e1cb889538ab7da6059422f1d7dd6e4",
+      "size": 1482
+    },
+    {
+      "path": "src/components/admin/MavisReviewQueue.module.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "84adf120a1d3305218bdff8627033fa990978483",
+      "size": 1456
+    },
+    {
+      "path": "src/components/admin/MavisSearchConsolePanel.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3d7d0512f91e8d54ec10c48114682a954fa24c9d",
+      "size": 17675
+    },
+    {
+      "path": "src/components/admin/MavisSearchConsolePanel.module.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0083fcde7b8db2eb4597469c6742f19d7ef85b9e",
+      "size": 4707
+    },
+    {
+      "path": "src/components/admin/MavisSearchConsoleTools.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4c65a339f40faca9d88bb3782d53157d9eec15b5",
+      "size": 6687
+    },
+    {
+      "path": "src/components/admin/MavisSearchConsoleTools.module.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3bd9d82cd13bc325a5c0c8f12f7433803b8734dd",
+      "size": 2657
+    },
+    {
+      "path": "src/components/admin/MavisSourceCandidateQueue.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6f4ea2a567f9fa7b7d80ed04cf820b04a0411a91",
+      "size": 5505
+    },
+    {
+      "path": "src/components/admin/MavisSourceCandidateQueue.module.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7ce9f857621e322c17d8c1b477926f3c75582a08",
+      "size": 2565
+    },
+    {
+      "path": "src/components/admin/MavisSourceDiscovery.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5c95d8d9d1609f8bb6e86d66739e600bb49f0e22",
+      "size": 14581
+    },
+    {
+      "path": "src/components/admin/MavisSourceDiscovery.module.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a0dd2ded6da563133f27d978eadb2fa5d5b7f083",
+      "size": 4500
+    },
+    {
+      "path": "src/components/admin/OfficeLocationForm.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ddfa67b5a7ba030ca819e563d24988c08806197d",
+      "size": 5255
+    },
+    {
+      "path": "src/components/admin/SocialLinksManager.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d0d66e705692e5f05a1e9a72a869a786f905fbe0",
+      "size": 9982
+    },
+    {
+      "path": "src/components/mavis/MavisAvatarDock.jsx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4cf1ab91b8117f4d96df6f81bed5afa1cde4cc68",
+      "size": 7543
+    },
+    {
+      "path": "src/data/articles.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "86668585a25f3386fbbeca9d6da2cf252bb841ec",
+      "size": 71513
+    },
+    {
+      "path": "src/data/khuzestan-service-areas.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "869fde77de4adfc82243c0f5d3a50acf67f84418",
+      "size": 934
+    },
+    {
+      "path": "src/data/legal-glossary.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c1eb041eb17dca936ca3e6a11f5165a32bc849f0",
+      "size": 51809
+    },
+    {
+      "path": "src/data/legal-library/CHANGELOG.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b1efb498c3eb78289271ecbbffe164145fe7e5c6",
+      "size": 2526
+    },
+    {
+      "path": "src/data/legal-library/MANIFEST.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2063bdbf448673220fa011f173faa3e92c46ba4d",
+      "size": 762
+    },
+    {
+      "path": "src/data/legal-library/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "62ec67db2a61cab8ab5d8214efa489671e26808d",
+      "size": 5643
+    },
+    {
+      "path": "src/data/legal-library/articles/articles.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c116f23f71364d9cad02573f67781c0d45e637e7",
+      "size": 17359
+    },
+    {
+      "path": "src/data/legal-library/laws/laws.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "01a194f785ebaa6ade4313a04b9f75b0fb9e73e1",
+      "size": 8223
+    },
+    {
+      "path": "src/data/legal-library/relations/legal-content-links.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "be4e70cccbb4c6cf999936db190e372f8efcf900",
+      "size": 1955
+    },
+    {
+      "path": "src/data/legal-library/reports/source-review.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cd0df53a49597259a4501cec18bcd54455037c72",
+      "size": 9368
+    },
+    {
+      "path": "src/data/legal-library/schema/record-contracts.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "852b1a4595a4ccd8ec843ffb2cdaa14cacf1d78c",
+      "size": 3984
+    },
+    {
+      "path": "src/data/legal-library/taxonomy/categories.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "65862b7565b34f79a140d85d3ddf975a220efa65",
+      "size": 5621
+    },
+    {
+      "path": "src/data/legal-library/terms/terms.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "130cb31268cb40985ca5847e63f1920bd4126248",
+      "size": 143587
+    },
+    {
+      "path": "src/data/legal-library/validation/validate_library.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1dfca41d6749e8ef53c8e5c2db9fab907420612b",
+      "size": 6120
+    },
+    {
+      "path": "src/data/legal-navigator.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "155d73098e7e0cebf427092d7ec427386a602786",
+      "size": 16698
+    },
+    {
+      "path": "src/data/practice-areas.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8f01b280db872f1a7206951277ece241d45254b6",
+      "size": 189986
+    },
+    {
+      "path": "src/data/seo-keyword-library.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d26cf8f6795c33be131eb7531ffcb9e422c074ab",
+      "size": 109208
+    },
+    {
+      "path": "src/data/social-links.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fe51488c7066f6687ef680d6bfaa4f7768ef205c",
+      "size": 3
+    },
+    {
+      "path": "src/lib/cache/in-memory-cache.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7e1380056e38783ea8964075bd489504ce15b79a",
+      "size": 1806
+    },
+    {
+      "path": "src/lib/cache/optimized-image-headers.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "71d28b3cb80e569590f221ce1147ce53874c77eb",
+      "size": 983
+    },
+    {
+      "path": "src/lib/cache/public-html-vary.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "229b4b1a81e80875e65d048d7b8c0000e34baa8a",
+      "size": 631
+    },
+    {
+      "path": "src/lib/cache/public-route-policy.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "66b84fdedd30ed5edc88cda5996dab683a022d3e",
+      "size": 7795
+    },
+    {
+      "path": "src/lib/cache/public-tracking-params.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7808c52f3dc1384afe05cd9388bd7feafedc7fb5",
+      "size": 838
+    },
+    {
+      "path": "src/lib/cache/stale-while-revalidate.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9c616296904d952e47c741436318ca9875eb2d88",
+      "size": 1269
+    },
+    {
+      "path": "src/lib/contact-channels.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "530b5d514e24f3a62c8c229d7ca1c1c554abd163",
+      "size": 6360
+    },
+    {
+      "path": "src/lib/google-analytics.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0abc19b929220d37683e2e14ac469be6615c29e2",
+      "size": 5477
+    },
+    {
+      "path": "src/lib/indexnow-client.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a3c16caadc8b9cb74185634f6ea211ef2e93c5cf",
+      "size": 2910
+    },
+    {
+      "path": "src/lib/legal-library.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "93de18aec635226c33646cec9a89df32224b018b",
+      "size": 4495
+    },
+    {
+      "path": "src/lib/mavis/article-draft-input.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f691cf6a9ad1d31c738bee1292bda78b1fed9d16",
+      "size": 6964
+    },
+    {
+      "path": "src/lib/mavis/article-image-browser.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2bca140279b8e182e4ab27d651c0f27ef8deba20",
+      "size": 3376
+    },
+    {
+      "path": "src/lib/mavis/article-image-metadata.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "88a14240fae71f3dfe9526bf4a7d2856598bd298",
+      "size": 6328
+    },
+    {
+      "path": "src/lib/mavis/article-image-readiness.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f6435ee84044a9ed8e19f48360e1d00e555a7fdd",
+      "size": 711
+    },
+    {
+      "path": "src/lib/mavis/article-keyword-coverage.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9ea92ca0f58538c4efa97d03886d6280a9b12b2b",
+      "size": 1899
+    },
+    {
+      "path": "src/lib/mavis/article-search-metadata.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3ece2d82c9f732d819a3c2020b5bf0b77d06e5fe",
+      "size": 3111
+    },
+    {
+      "path": "src/lib/mavis/editorial-ai.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a9c5e4d7e86ec74b8bbbe287a8bd43bf212ff5b2",
+      "size": 15568
+    },
+    {
+      "path": "src/lib/mavis/editorial-content-core.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b2f8194945f4dc5a38ee20ac111114cce1b082c8",
+      "size": 5821
+    },
+    {
+      "path": "src/lib/mavis/editorial-cursor.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "507897bb1bcf1397c9bc06ddc7e07b452a977c4e",
+      "size": 1242
+    },
+    {
+      "path": "src/lib/mavis/editorial-spreadsheet-export.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dcc66e02c4cea593e0b10518370a9ec0f056d6ca",
+      "size": 722
+    },
+    {
+      "path": "src/lib/mavis/editorial-table.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bc9c45c3de005bc0da4e61ef61748f867d190afa",
+      "size": 981
+    },
+    {
+      "path": "src/lib/mavis/growth-audit.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c3b4fb17f40e6e332bbf71e351b8d7dd54f0d23e",
+      "size": 6966
+    },
+    {
+      "path": "src/lib/mavis/growth-metrics.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d905cba6ac140a98b6fba7006501a863c67496b1",
+      "size": 3516
+    },
+    {
+      "path": "src/lib/mavis/iranian-source-registry.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d6066137ca05ea94481fdb64015f01955b1921e2",
+      "size": 4555
+    },
+    {
+      "path": "src/lib/mavis/iranian-source-search-handler.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cdc82b6c1fba3e29a78e15411040c5a22a33accc",
+      "size": 5196
+    },
+    {
+      "path": "src/lib/mavis/iranian-source-search.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c1d3a21ad0dc46292195e91b5076693f52f3455b",
+      "size": 11094
+    },
+    {
+      "path": "src/lib/mavis/keyword-entry-action.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5877a23707fe6ba10206861533f47cf991666c8b",
+      "size": 1088
+    },
+    {
+      "path": "src/lib/mavis/keyword-library.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "53e36a99a8def4ce577c9263186c206885dadf55",
+      "size": 47486
+    },
+    {
+      "path": "src/lib/mavis/keyword-taxonomy-adapter.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "27904eb31f22bcd31d81d917dc42043002b4613a",
+      "size": 1090
+    },
+    {
+      "path": "src/lib/mavis/knowledge-registry.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e9b99ec3d8d1b4b3831b141a2d66d0b589c2709e",
+      "size": 2047
+    },
+    {
+      "path": "src/lib/mavis/knowledge-retrieval.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9100ed7fdc03ddd6fd39b89f38c7a21e163a4de2",
+      "size": 3091
+    },
+    {
+      "path": "src/lib/mavis/knowledge-search-handler.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "48f305bafb04f339d0ad11a6ea02eac52bb201a5",
+      "size": 6216
+    },
+    {
+      "path": "src/lib/mavis/knowledge-search.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "55374b25b0bfa467b34849186d7c35884bbda427",
+      "size": 4002
+    },
+    {
+      "path": "src/lib/mavis/legal-evidence.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "880cad1685199ffe176b00b2dfa0b0b067f0c4c9",
+      "size": 4791
+    },
+    {
+      "path": "src/lib/mavis/legal-research-dossier.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f06f20461bd0949492fb9e4fd3f373d1edb94f5a",
+      "size": 7024
+    },
+    {
+      "path": "src/lib/mavis/legal-research-note-adapter.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0155bdfe8a053a18f2f64550f51de4041ece93b5",
+      "size": 2711
+    },
+    {
+      "path": "src/lib/mavis/manual-source-input.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b8930d9af57a1753cbad83412b5daaa8b3409bd6",
+      "size": 3191
+    },
+    {
+      "path": "src/lib/mavis/persian-text-normalization.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c4e6881b3f831d63701fff458bfd51be8fddf618",
+      "size": 319
+    },
+    {
+      "path": "src/lib/mavis/published-article-adapter.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "01293c27e3fc1d9b84c1ceb8d6654d63a9793333",
+      "size": 2977
+    },
+    {
+      "path": "src/lib/mavis/published-article-cursor.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0fa0b20bb01ed03edc3469ace20e8935c8bb289a",
+      "size": 1246
+    },
+    {
+      "path": "src/lib/mavis/published-editorial.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2d45282c644878d979aa853c39bc47c132c444bc",
+      "size": 2322
+    },
+    {
+      "path": "src/lib/mavis/rate-limit.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4f90adf4a405e4531cdfa48596aabd805398b97b",
+      "size": 859
+    },
+    {
+      "path": "src/lib/mavis/request-guards.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fb0584cadc93997cb183678c4f9914b30d3c56e2",
+      "size": 1421
+    },
+    {
+      "path": "src/lib/mavis/search-console-adapter.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e9c985e6c2deca80c191ad4fb3dcd210705f4ca2",
+      "size": 12469
+    },
+    {
+      "path": "src/lib/mavis/search-console-client.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7f84887621bf3fa6f1dd13999660950c00622b61",
+      "size": 11121
+    },
+    {
+      "path": "src/lib/mavis/search-console-connection.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "413e19b63498096981b8ee8e4a2077275416aace",
+      "size": 3350
+    },
+    {
+      "path": "src/lib/mavis/search-console-handler.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4e6ee0895911ce062817647c74f569b599ee4c64",
+      "size": 7020
+    },
+    {
+      "path": "src/lib/mavis/search-console-oauth.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c8df1e0f4da6d43c38d61a8efafda524a219ed60",
+      "size": 8484
+    },
+    {
+      "path": "src/lib/mavis/search-console-tools-handler.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8d7fe101e74a92c0dbac6d570116732a0ef1aefc",
+      "size": 5322
+    },
+    {
+      "path": "src/lib/mavis/source-discovery-adapters.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7c105902bb8c0fb01e0107746cab60dfb83b2198",
+      "size": 10541
+    },
+    {
+      "path": "src/lib/mavis/static-article-import.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6822d3d163ac83ce5abfe9df45cd00b028752866",
+      "size": 4156
+    },
+    {
+      "path": "src/lib/performance/client-network-timing.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9f2c4e601e2ca6ba2eed995fa35343b369631b97",
+      "size": 1570
+    },
+    {
+      "path": "src/lib/performance/cloudflare-network-timing.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "af278854d72d2d7584b4f1f20da0abefb2acc595",
+      "size": 3242
+    },
+    {
+      "path": "src/lib/performance/network-quality-analytics.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "daef325853ac81fe593ad253085a92d94061990d",
+      "size": 12815
+    },
+    {
+      "path": "src/lib/performance/network-rum.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c00d96b1d963f72ebd6e441636a5b6e286c84b9d",
+      "size": 11879
+    },
+    {
+      "path": "src/lib/public-office-location.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6a91187854f3fa4fb81f4ef2ed5cde34c83d4576",
+      "size": 1903
+    },
+    {
+      "path": "src/lib/public-phone-label.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ddde3c7d8ffd3f446faee834854d2e5eccc378a4",
+      "size": 578
+    },
+    {
+      "path": "src/lib/public-social-links-client.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cef715784ff70980b64e16d8475640d1ebe68747",
+      "size": 1552
+    },
+    {
+      "path": "src/lib/request-form-origin.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5bbd08fdc84057bafdf38957e5734021e3421e3f",
+      "size": 402
+    },
+    {
+      "path": "src/lib/seo/article-author-schema.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "573aac4fd24726ff3133e363255945c42aba1609",
+      "size": 746
+    },
+    {
+      "path": "src/lib/seo/article-related-practice-area.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a891cc387890f41e3cf2c7d5e8d47df47daf8d2e",
+      "size": 3092
+    },
+    {
+      "path": "src/lib/seo/attorney-profile-schema.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9b964a6b9e1a62f3f4f6b785c1061bfa686ab730",
+      "size": 2098
+    },
+    {
+      "path": "src/lib/seo/breadcrumb-schema.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "175991e8d98278b44bdfb6a3531f18743422291f",
+      "size": 1303
+    },
+    {
+      "path": "src/lib/seo/html-limited-bots.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eebf8e954ed73a03e52a4032eb39d65c95e907e6",
+      "size": 639
+    },
+    {
+      "path": "src/lib/seo/practice-area-search-titles.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c7ce6786ed3b57f5db63af12b0efdc2fc7d063de",
+      "size": 6619
+    },
+    {
+      "path": "src/lib/seo/services-hub-title.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5b46d391b4d3e4b502aa92e65a1f13edf7b28ef3",
+      "size": 435
+    },
+    {
+      "path": "src/lib/seo/static-page-search-signals.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1a1bfba2682f800a1b7b1155f48583889d90efda",
+      "size": 1731
+    },
+    {
+      "path": "src/lib/seo/structured-content-schema.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7ce913069e90043b15edb9696378cd10448b8b12",
+      "size": 8009
+    },
+    {
+      "path": "src/lib/site-url.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7512d9f309ac431f3838bcf09cb35a19429cfced",
+      "size": 823
+    },
+    {
+      "path": "src/lib/sitemap.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0b41606a48b93b427439b18005dcafc11e490324",
+      "size": 3718
+    },
+    {
+      "path": "src/lib/supabase/admin.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "778ef4c5fb9bd0915b5d47a87cb5480f84551214",
+      "size": 617
+    },
+    {
+      "path": "src/lib/supabase/client.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ab2f502503186c265b8f152c0c8df820933f25fc",
+      "size": 437
+    },
+    {
+      "path": "src/lib/supabase/public-content.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d0531a31be2bc73663f5e2663175fca6b026c328",
+      "size": 422
+    },
+    {
+      "path": "src/lib/supabase/public.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4659dee2535b9285aa0a256e9cf13894335575d1",
+      "size": 583
+    },
+    {
+      "path": "src/lib/supabase/server.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3a0c90ee165d26d73930b374a1024d5af89bdfac",
+      "size": 841
+    },
+    {
+      "path": "src/middleware.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a2686dfb3f5a47a3cc3fdefb5e9005cd132e2fcb",
+      "size": 1832
+    },
+    {
+      "path": "src/styles/admin-intake.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "64e3b362ead94014c5128157cda58611529801b4",
+      "size": 814
+    },
+    {
+      "path": "src/styles/legal-navigator.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "62a55c67335e95f922411fa958c2abbb1dd09c8a",
+      "size": 4353
+    },
+    {
+      "path": "src/styles/non-home-pages.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b10d4fdec4ee5433b50e921d3f1946edf55f25e5",
+      "size": 42924
+    },
+    {
+      "path": "supabase/config.toml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c1639438559866d3c75f8c1c5600ce40445f5b7f",
+      "size": 162
+    },
+    {
+      "path": "supabase/functions/_shared/client-intake.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e17213e3e9e55b04f17f3affda1fe68839e884f8",
+      "size": 2459
+    },
+    {
+      "path": "supabase/functions/client-intake/index.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d9fc2bfbda364ce7c48566550ae94576f800bc24",
+      "size": 5883
+    },
+    {
+      "path": "supabase/migrations/001_social_links.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b2f627af675e5ac9918132e7874fcec19f34ee0d",
+      "size": 2265
+    },
+    {
+      "path": "supabase/migrations/002_office_location.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "76711d82bee0175620854cd2ba761eea4b6c18d6",
+      "size": 2877
+    },
+    {
+      "path": "supabase/migrations/003_social_link_types.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a30436314069c10512a07df4177cff91486c61d3",
+      "size": 508
+    },
+    {
+      "path": "supabase/migrations/005_mavis_knowledge_search_rate_limit.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "30732bd3b31e4f77e7453f247e5bc4488a0e1b60",
+      "size": 3034
+    },
+    {
+      "path": "supabase/migrations/006_harden_is_site_admin_execute_acl.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "458b08e80d6ff2d36d752e8d8f46fbea5088a9fc",
+      "size": 323
+    },
+    {
+      "path": "supabase/migrations/007_mavis_editorial_cms_foundation.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "016e7f1641f0f239938da6a20b79161d2e48ae5c",
+      "size": 11489
+    },
+    {
+      "path": "supabase/migrations/008_mavis_editorial_draft_write_rpc.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b6fe3fd5006138b68bb0aa9b43a0dc3d1eba47f3",
+      "size": 10581
+    },
+    {
+      "path": "supabase/migrations/009_mavis_source_discovery_rate_limit.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ac56cacc817d9a594ed02c13d6e413f2b2953c57",
+      "size": 2811
+    },
+    {
+      "path": "supabase/migrations/010_mavis_source_candidate_import.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fcd7a1363ad7f314c8b5a6885bf97f6fd1af2177",
+      "size": 11664
+    },
+    {
+      "path": "supabase/migrations/011_mavis_exact_version_review_workflow.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "15d44af957793eccabba8ba4bc207384e88b5dd5",
+      "size": 7018
+    },
+    {
+      "path": "supabase/migrations/012_mavis_explicit_publication_workflow.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ae84a43a9c27bff308d0ac2797890d8cee6e51db",
+      "size": 5663
+    },
+    {
+      "path": "supabase/migrations/013_mavis_archive_rollback_public_reads.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d35348c8f2ad082fe254d5e0b0c00bfe450c1ad5",
+      "size": 11914
+    },
+    {
+      "path": "supabase/migrations/014_mavis_search_console_oauth_storage.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9c35609d6cd707e0808b37c0438be5023b3561d1",
+      "size": 4865
+    },
+    {
+      "path": "supabase/migrations/015_mavis_source_candidate_queue.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9fbc56acf1ac377fb84b58adeb8bcfe12c30fa0a",
+      "size": 16129
+    },
+    {
+      "path": "supabase/migrations/016_mavis_openalex_daily_budget.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "93eb0c5d6ee954748760eb036d47685d3a188417",
+      "size": 2684
+    },
+    {
+      "path": "supabase/migrations/017_mavis_local_full_text_search.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "922a3beac398e8acb51fc023c8aac94f3e2dd86d",
+      "size": 9566
+    },
+    {
+      "path": "supabase/migrations/018_mavis_editorial_cms_unification.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b3c5f93ffeb1fe9fd9b9140a5806458517f8fb71",
+      "size": 12128
+    },
+    {
+      "path": "supabase/migrations/019_mavis_editorial_assistant_and_manual_sources.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "79cd6f4f345b7b4baf58ca559db1ed2d5c7a19eb",
+      "size": 14484
+    },
+    {
+      "path": "supabase/migrations/20261120112452_mavis_legal_record_types.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a6b6208480217cc732f6797d678fb56eaeb6c18f",
+      "size": 13347
+    },
+    {
+      "path": "supabase/migrations/20261120112514_harden_rls_event_trigger_acl.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "70b8ac1634d93e70a7f9f117574e837d62d0e82d",
+      "size": 296
+    },
+    {
+      "path": "supabase/migrations/20261124000846_mavis_article_images.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a67dcf241bed70a9e0855949238eb9cbe19e96e6",
+      "size": 9642
+    },
+    {
+      "path": "supabase/migrations/20261124104157_mavis_article_seo_metadata.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dcd79b4721dafd37a360110d2817093a801205f7",
+      "size": 6455
+    },
+    {
+      "path": "supabase/migrations/20261124104544_mavis_article_seo_snapshot_immutability.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "74081ed062f421af6c61a283e650a437fd3a97d9",
+      "size": 5212
+    },
+    {
+      "path": "supabase/migrations/20261124105113_mavis_article_seo_override_context_reset.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "030500143125049d5934cd855a3407e9c162a22a",
+      "size": 4813
+    },
+    {
+      "path": "supabase/migrations/20261124140914_harden_rls_event_trigger_acl.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bae34db7aa62313647208ca721647cad8b34bee3",
+      "size": 406
+    },
+    {
+      "path": "supabase/migrations/20261124141059_mavis_editorial_assistant_and_manual_sources_reconcile.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "79cd6f4f345b7b4baf58ca559db1ed2d5c7a19eb",
+      "size": 14484
+    },
+    {
+      "path": "supabase/migrations/20261124141102_mavis_legal_record_types_reconcile.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a6b6208480217cc732f6797d678fb56eaeb6c18f",
+      "size": 13347
+    },
+    {
+      "path": "supabase/migrations/20261206112102_revoke_public_table_maintenance_privileges.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a53d078a7da14a12c6e06ce8cc7051c7078693cf",
+      "size": 579
+    },
+    {
+      "path": "supabase/migrations/20261206112703_create_private_client_intake.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f93ee27733d03fcf99e8a15c4488f794cb2058c1",
+      "size": 8566
+    },
+    {
+      "path": "supabase/migrations/20261206113102_mavis_invoker_rpc_hardening.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ef6968baf8f7adab138152f92a1ea594e4279c08",
+      "size": 3189
+    },
+    {
+      "path": "supabase/migrations/20261206114500_restrict_service_role_private_schema.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a331bdfa8953cf67e02263ed845d324ad372eb0f",
+      "size": 3185
+    },
+    {
+      "path": "supabase/seed.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "36922c102f9c39cb2f7c7a204968fc8983be5db5",
+      "size": 285
+    },
+    {
+      "path": "supabase/tests/001_profiles_admin_rls.test.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "833ed79978ebff35816fa626d7c2e3c480ea166b",
+      "size": 4383
+    },
+    {
+      "path": "supabase/tests/005_mavis_knowledge_search_rate_limit.test.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9e0bb1444614eac892363b40aa97f7faefc4e9bb",
+      "size": 3839
+    },
+    {
+      "path": "supabase/tests/007_mavis_editorial_cms_foundation.test.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a90f21f4cbed426aa761a2efcd6ff5d4be42a8b4",
+      "size": 7315
+    },
+    {
+      "path": "supabase/tests/008_mavis_editorial_draft_write_rpc.test.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6ecf5cea593b9f81e0e7e7958aaad2e22be4d5d9",
+      "size": 8064
+    },
+    {
+      "path": "supabase/tests/009_mavis_source_discovery_rate_limit.test.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b6b2abd9bd9fa576cf1712dfbc60dcabd787588d",
+      "size": 3565
+    },
+    {
+      "path": "supabase/tests/010_mavis_source_candidate_import.test.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e496c9b8946d99b08efa5ec61f496f41a96f6c5c",
+      "size": 8145
+    },
+    {
+      "path": "supabase/tests/011_mavis_exact_version_review_workflow.test.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "71b0fd43398c492786b14a21df3bb7f6da6882db",
+      "size": 8398
+    },
+    {
+      "path": "supabase/tests/012_mavis_explicit_publication_workflow.test.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ceb156fec2986342c4bdaa9b8491387f5bd460a9",
+      "size": 7842
+    },
+    {
+      "path": "supabase/tests/013_mavis_archive_rollback_public_reads.test.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1480477ca55cb96abae52d1a78c56b405449ceba",
+      "size": 11903
+    },
+    {
+      "path": "supabase/tests/014_mavis_search_console_oauth_storage.test.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "63b92067189c0694d144639e2fd8755f6c1d1be9",
+      "size": 5999
+    },
+    {
+      "path": "supabase/tests/015_mavis_source_candidate_queue.test.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d9f97b35dd99cfbe6f68e9cc828627e35e0c2550",
+      "size": 12180
+    },
+    {
+      "path": "supabase/tests/016_mavis_openalex_daily_budget.test.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e05b68f471a258e7642ecdb3283ea0c5fa03d864",
+      "size": 2879
+    },
+    {
+      "path": "supabase/tests/017_mavis_local_full_text_search.test.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3d7e4b0cb186a7897a6cc23dad8e736175deda7f",
+      "size": 5895
+    },
+    {
+      "path": "supabase/tests/018_mavis_editorial_cms_unification.test.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b6268860fba402bc00d87bbe692b12bd0457cccd",
+      "size": 6443
+    },
+    {
+      "path": "supabase/tests/019_mavis_editorial_assistant_and_manual_sources.test.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "284f4f1f8e646ce0e9392c40329eb6ca3ff42bc4",
+      "size": 2586
+    },
+    {
+      "path": "supabase/tests/020_mavis_legal_record_types.test.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "34c9821c43c4bbccc08c800e367ddb034e0705a0",
+      "size": 4396
+    },
+    {
+      "path": "supabase/tests/021_mavis_article_images.test.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9110255dccfa5290e7ea6f78ef6ea94a9f41842e",
+      "size": 2720
+    },
+    {
+      "path": "supabase/tests/022_public_table_privilege_hardening.test.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ddc8e484b2dcb410076dea48c80023fda2663177",
+      "size": 2242
+    },
+    {
+      "path": "supabase/tests/023_private_client_intake.test.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5ae87e841638d2b347d18d6952aa9a982c77cafd",
+      "size": 5881
+    },
+    {
+      "path": "supabase/tests/024_security_definer_guardrails.test.sql",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "05101adea5d75d698d78d44bc222c2c13b3f0853",
+      "size": 2935
+    },
+    {
+      "path": "tests/cache/in-memory-cache.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8d5979a56b00bde0efb22c1871889112a4666e28",
+      "size": 2052
+    },
+    {
+      "path": "tests/cache/optimized-image-headers.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "06cabe958381514b41fbde1d0b1fe0e424b10fdb",
+      "size": 1844
+    },
+    {
+      "path": "tests/cache/public-route-policy.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ecff87f76814fca593dd5f8380699a673f0dbe53",
+      "size": 19650
+    },
+    {
+      "path": "tests/cache/public-tracking-params.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "87a983b77d8a9142f3848dac8b8964cf55936026",
+      "size": 1689
+    },
+    {
+      "path": "tests/cache/stale-while-revalidate.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5c6750a1c7a40536b072f2a8f77ae375030d38e2",
+      "size": 2066
+    },
+    {
+      "path": "tests/mavis/article-draft-input.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2132d0d7f461a1ab24124ae4bd862446d761472c",
+      "size": 6116
+    },
+    {
+      "path": "tests/mavis/article-image-browser.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5576b0a3a96daf51f986bcbab5a350745146eed8",
+      "size": 1340
+    },
+    {
+      "path": "tests/mavis/article-image-metadata.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8301defd6399db5f38617ae5083dda9e19d65100",
+      "size": 2723
+    },
+    {
+      "path": "tests/mavis/article-image-readiness.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "40ae8f88940f46b62f806f582a6d8551e496f7da",
+      "size": 2073
+    },
+    {
+      "path": "tests/mavis/article-keyword-coverage.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c45873361cbcfb2dc1942cb3debfe2607319b01c",
+      "size": 2665
+    },
+    {
+      "path": "tests/mavis/article-search-metadata.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fd4819b7aad485e782a3520d5b702c970ce28f01",
+      "size": 6309
+    },
+    {
+      "path": "tests/mavis/editorial-ai.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7fd17e0a6f81fcda11226159540ca91e05887457",
+      "size": 10618
+    },
+    {
+      "path": "tests/mavis/editorial-content-core.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d105245c29f4d28ae51e1120ea388cb3604dd213",
+      "size": 8199
+    },
+    {
+      "path": "tests/mavis/editorial-cursor.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c9532c1567f3e328f45cfbaff227c596542a7c01",
+      "size": 1396
+    },
+    {
+      "path": "tests/mavis/editorial-spreadsheet-export.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eb8eccd758cd37b11852b0aa2e37e536a2aee7f5",
+      "size": 1305
+    },
+    {
+      "path": "tests/mavis/editorial-table.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6d561376b0b48408d5f3a4272b87c42280726b4f",
+      "size": 2748
+    },
+    {
+      "path": "tests/mavis/growth-audit.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "48347279c2753748b503c4a8be233a0be8598e01",
+      "size": 3106
+    },
+    {
+      "path": "tests/mavis/growth-metrics.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "962de617d1c127307bcf2ebfc21563d93f074625",
+      "size": 2959
+    },
+    {
+      "path": "tests/mavis/indexnow-client.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0cfc93bd5c0c9e39b925d27254dfc618b3aadf37",
+      "size": 2613
+    },
+    {
+      "path": "tests/mavis/indexnow-key-config.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "590a874b4d661365558489e34c84a8b8dea7c103",
+      "size": 2277
+    },
+    {
+      "path": "tests/mavis/iranian-source-search.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7a3ebaddae8e6da28799598470b9357b42b9f9cd",
+      "size": 6892
+    },
+    {
+      "path": "tests/mavis/keyword-library.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d347586478655a24a2a8752f7b644454602a47c2",
+      "size": 53240
+    },
+    {
+      "path": "tests/mavis/knowledge-retrieval.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7b8baf0236cfcd40ef455a4a8b41b9d296b76220",
+      "size": 4742
+    },
+    {
+      "path": "tests/mavis/knowledge-search-golden.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "18ed486f8f6d72c691b8510c7b1a7a474c0a2b4a",
+      "size": 997
+    },
+    {
+      "path": "tests/mavis/knowledge-search-route.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bfa9fb3cb475f5fb3de8dc4e1b5a919f7703fe0d",
+      "size": 10425
+    },
+    {
+      "path": "tests/mavis/knowledge-search.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "78f4a54bb708c6d1b8e9f0aca4fc594a6fb2d753",
+      "size": 9976
+    },
+    {
+      "path": "tests/mavis/legal-evidence.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "474650626eb0cef42907565f09a2a066acd21737",
+      "size": 4369
+    },
+    {
+      "path": "tests/mavis/legal-navigator-intake.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1caa83db9029adfa736e5e0f12c0546f054dbf9a",
+      "size": 3028
+    },
+    {
+      "path": "tests/mavis/legal-research-dossier.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7d84f43c565683b1a51db440a5ef54a96ed9df58",
+      "size": 5407
+    },
+    {
+      "path": "tests/mavis/manual-source-input.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4c1cc41d85445b30d4f77686271817c942ba828c",
+      "size": 2043
+    },
+    {
+      "path": "tests/mavis/offline-answer.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "000b5f9ace091e3d73ba405613748f47e40d9685",
+      "size": 2073
+    },
+    {
+      "path": "tests/mavis/offline-intake.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9df23d0d2e08e84995e008c8402afb13ab1d55e0",
+      "size": 9868
+    },
+    {
+      "path": "tests/mavis/offline-search.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "30d36eeb002413bfc98c9b332a89da55f80dc88d",
+      "size": 7249
+    },
+    {
+      "path": "tests/mavis/offline-shell.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b183f4d20f3eaddf170b26855d37a0c84a796872",
+      "size": 11909
+    },
+    {
+      "path": "tests/mavis/published-article-cursor.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "88dd5ce6db23bb4dc0a4356c7247a09a02eddcc2",
+      "size": 993
+    },
+    {
+      "path": "tests/mavis/search-console-adapter.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c56476fa9ba3040ef426fab7e703ea009be91882",
+      "size": 9329
+    },
+    {
+      "path": "tests/mavis/search-console-client.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bb064a023c50b4d8fdbe1f845f02fc6cdf1d9f90",
+      "size": 5887
+    },
+    {
+      "path": "tests/mavis/search-console-connection.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b67824ffc5ca3e8f5346eb4edf9ec92b1c6aa711",
+      "size": 4574
+    },
+    {
+      "path": "tests/mavis/search-console-handler.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c00a24e99e5a3cbfcdc7f0ab6e7465919e421d1d",
+      "size": 6604
+    },
+    {
+      "path": "tests/mavis/search-console-oauth.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bc40723fafaf4961276d2040758f72dc30c37b7f",
+      "size": 6570
+    },
+    {
+      "path": "tests/mavis/search-console-tools.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "571d4b23205b71149cc776c2e831bf0f9e2080f2",
+      "size": 6433
+    },
+    {
+      "path": "tests/mavis/source-discovery-adapters.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a5c782e755d7fe93408b9beb9e199621dab5633d",
+      "size": 7446
+    },
+    {
+      "path": "tests/mavis/static-article-import.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8d0a698f27488560681995804ce429026ae35ebc",
+      "size": 3367
+    },
+    {
+      "path": "tests/performance/cloudflare-network-timing.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a1cddc6817b134b8e1a825c7e5c6925129815c73",
+      "size": 5604
+    },
+    {
+      "path": "tests/performance/deferred-contact-dock.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3b5ef5c5a5e8a094551d75d4edd6ce0ceef7113e",
+      "size": 7807
+    },
+    {
+      "path": "tests/performance/hero-image-encoder-effort.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "482d8dd42082219643106448a2f37c308c3bdf31",
+      "size": 841
+    },
+    {
+      "path": "tests/performance/homepage-contact-ssr.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "057e0a4c7fc77e3b6fd5afa2bc3a6e4d32fc8125",
+      "size": 2701
+    },
+    {
+      "path": "tests/performance/homepage-mobile-hero.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eea125edd6bb70688222970493ae35f98c99aefe",
+      "size": 3313
+    },
+    {
+      "path": "tests/performance/network-quality-analytics.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "38e8a57a6b051b05ab8d24768e12b2ea2d9bf23e",
+      "size": 6289
+    },
+    {
+      "path": "tests/performance/network-rum.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1f5ca3510c61297e645533964235dc171256cfdb",
+      "size": 12342
+    },
+    {
+      "path": "tests/performance/public-html-edge-cache.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "69915e7223fb14f582ff5dfef0a0bbeeb9b0f951",
+      "size": 5545
+    },
+    {
+      "path": "tests/security/headers.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f27630054de7d2b8c440c954398006d38b59c728",
+      "size": 2657
+    },
+    {
+      "path": "tests/seo/about-service-links.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "324ed9d98dd144114885030e8e3639c70a0c09f1",
+      "size": 1940
+    },
+    {
+      "path": "tests/seo/ai-crawler-readiness.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c2b8ff384dcdb400624a4c51cd258ae48cbf9938",
+      "size": 13751
+    },
+    {
+      "path": "tests/seo/article-author-schema.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cc4b0f567ed8607b6721100ef0a4a55d58d450d1",
+      "size": 1528
+    },
+    {
+      "path": "tests/seo/article-related-practice-area.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a0094b20e7ee1f91ca3942af408eec9582b8f578",
+      "size": 4921
+    },
+    {
+      "path": "tests/seo/attorney-profile-content.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fa144aded82560a89dc4249514ab03949cd23054",
+      "size": 2329
+    },
+    {
+      "path": "tests/seo/attorney-profile-schema.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "60c5c02a854eb47c8f7f3dab07b80c06506756e6",
+      "size": 2546
+    },
+    {
+      "path": "tests/seo/breadcrumb-schema.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "26bc4fef0ff63a8fd14c05478c3c0f1b0c8fa471",
+      "size": 1919
+    },
+    {
+      "path": "tests/seo/consultation-landing-page.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "92c7614e9eabebcb551ec1e25efd523e13b0de43",
+      "size": 1765
+    },
+    {
+      "path": "tests/seo/contact-channels.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "244346b17b1de0bdf708d766b273857940033e88",
+      "size": 8678
+    },
+    {
+      "path": "tests/seo/google-analytics.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "27f9f97aac339f33e3c9a0c17c8e50941b28d2ff",
+      "size": 17519
+    },
+    {
+      "path": "tests/seo/item-list-schema.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "768cc03e0b93a966386e277021827d999cc0fb90",
+      "size": 4661
+    },
+    {
+      "path": "tests/seo/khuzestan-service-area-structure.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d0b26230cb2cd3460f243f80d3dd5c9551c64bca",
+      "size": 1222
+    },
+    {
+      "path": "tests/seo/legal-service-schema.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "76a43b809408b56c759a4f48806f4f3ce087e254",
+      "size": 11848
+    },
+    {
+      "path": "tests/seo/lighthouse-config.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b8c0597f1c74b174d1bc31358c4911c13ceeba85",
+      "size": 6855
+    },
+    {
+      "path": "tests/seo/no-meta-keywords.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a331dcac572545dc4582341e9eca8a5186861ac0",
+      "size": 900
+    },
+    {
+      "path": "tests/seo/open-graph-image-fallback.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e5acd71424ac9f9bbe83e43bb6ef72698a8e2ec6",
+      "size": 2031
+    },
+    {
+      "path": "tests/seo/practice-area-keyword-content.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1d7f26617c9be2be9e5219978900f6825fcb57a4",
+      "size": 34786
+    },
+    {
+      "path": "tests/seo/practice-area-search-titles.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c808a062a524fb83d4a602845478b60f835be821",
+      "size": 6547
+    },
+    {
+      "path": "tests/seo/primary-legal-source-links.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "01f96c69d2edf8f9bad21728678cfcbf0110cef4",
+      "size": 1031
+    },
+    {
+      "path": "tests/seo/public-data-client.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a5a82ba42a34d400012d808138e3a0550dcb1510",
+      "size": 3540
+    },
+    {
+      "path": "tests/seo/public-phone-formatting.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1513e4b5b70eb4372266538d99b0e171b9a339f4",
+      "size": 1277
+    },
+    {
+      "path": "tests/seo/public-social-links-client.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "62f41816c23255b5a9a51f90fb74c14af04a099d",
+      "size": 2481
+    },
+    {
+      "path": "tests/seo/request-form-analytics.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0df20f34e506131ec6d18b419ed531837720c9ee",
+      "size": 1331
+    },
+    {
+      "path": "tests/seo/services-hub-title.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "306a27e24e1adf9d0c5892f52a38316c9f51c291",
+      "size": 1492
+    },
+    {
+      "path": "tests/seo/static-page-search-signals.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5b1173194a1a82f943a31f377d87764f7e578744",
+      "size": 16461
+    },
+    {
+      "path": "tests/site-url/site-url.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "49f3b8dd6022edf6819a096778d4dde157fe350a",
+      "size": 1423
+    },
+    {
+      "path": "tests/site-url/sitemap.test.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8567411752f21211462d605436beace143f756ce",
+      "size": 3050
+    },
+    {
+      "path": "wrangler.jsonc",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "83c7ccd379b51b20ef50a2f0ac33a18cff637760",
+      "size": 1221
+    },
+    {
+      "path": "wrangler.preview.jsonc",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "198b6616fc90381a50b5805934d55c115ac031d3",
+      "size": 404
+    },
+    {
+      "path": "wrangler.staging.jsonc",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5ea4e7eddda598f40a2aa3b5c24754987dd4dc19",
+      "size": 545
+    }
+  ]
+}
