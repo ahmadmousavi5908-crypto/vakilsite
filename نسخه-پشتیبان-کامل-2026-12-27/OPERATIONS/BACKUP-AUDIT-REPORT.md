@@ -101,3 +101,16 @@ The source snapshot and metadata inventory are verified. This is not yet a compl
 `STORAGE_OBJECT_BYTES_EXPORT` — NOT DONE.
 `CRON_RETENTION_METADATA_CAPTURED` — PASS.
 `AUTH_MANAGED_BACKUP_VERIFIED` — NOT DONE.
+
+
+## Verification pass 9 — destination and production access recheck (2026-12-27)
+- Rechecked both currently connected GitHub accounts and all repositories visible to them. The expected private destination `vakilsite-private-backups` is not present in either account's accessible repository list.
+- Rechecked Supabase account ownership instead of assuming the first connected account was production. The production project `jroflcmiczfwtmiaxmpd` is visible under the connected account labelled `Abmad` and reports `ACTIVE_HEALTHY`, region `eu-west-1`, PostgreSQL `17.11.0.011`.
+- The other connected Supabase accounts expose only the staging project `srbwniqhaxwaoepjfizf` (currently `INACTIVE`). Production and staging refs are explicitly distinguished in the export plan.
+- No database dump, Storage download, Auth export, secret export, production write, or restore test was attempted in this pass. This avoids placing private production data in the public repository or using the wrong account/project.
+
+`PRODUCTION_PROJECT_ACCOUNT_AND_HEALTH_RECHECK` — PASS.
+`PRIVATE_BACKUP_DESTINATION_ACCESSIBLE` — BLOCKED (destination absent from both connected GitHub accounts).
+`PRODUCTION_DATABASE_EXPORT` — NOT DONE.
+`STORAGE_OBJECT_BYTES_EXPORT` — NOT DONE.
+`RESTORE_TEST` — NOT DONE.
