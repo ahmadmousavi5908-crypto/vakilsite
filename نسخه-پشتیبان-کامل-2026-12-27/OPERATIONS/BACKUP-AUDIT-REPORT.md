@@ -114,3 +114,12 @@ The source snapshot and metadata inventory are verified. This is not yet a compl
 `PRODUCTION_DATABASE_EXPORT` — NOT DONE.
 `STORAGE_OBJECT_BYTES_EXPORT` — NOT DONE.
 `RESTORE_TEST` — NOT DONE.
+
+
+## Verification pass 10 — alternate private destination check (2026-12-27)
+- Checked the connected Dropbox account for an existing folder named `vakilsite-private-backups`; no matching destination was found.
+- No new Dropbox folder was created because the connector requires a separately confirmed exact folder-creation plan, and its upload action accepts only an explicit conversation file attachment, not arbitrary database exports or generated server-side dump streams.
+- No production data was moved to Dropbox, GitHub, or any public destination.
+
+`ALTERNATE_PRIVATE_DESTINATION_DISCOVERY` — COMPLETE; no pre-existing destination found.
+`PRIVATE_DATA_TRANSFER` — BLOCKED pending an approved private destination and a supported secure export path.
