@@ -70,6 +70,19 @@ Across December 2026 reports:
 - Non-brand Ahvaz commercial queries of interest: `وکیل ملکی اهواز`, `بهترین وکیل اهواز`. Criminal law specialization is a key differentiator.
 - Preserve legal service areas and SEO content, structured data, canonical URLs, local signals, analytics events, and contact conversion paths during any migration.
 
+## Cloudflare Workers Observability snapshot (captured 2026-12-27)
+
+A live query against the production Worker observability dataset captured the following 30-day aggregate window (2026-11-27T10:39:59.396Z through 2026-12-27T10:39:59.396Z UTC):
+- Worker log events: 5,005 info and 15 error events (5,020 total).
+- Average Worker CPU time: approximately 98.12 ms for info events and 7.87 ms for error events.
+- P95 wall time: approximately 957.8 ms for info events and 37 ms for error events.
+- Explicit `Worker exceeded CPU time limit.` events: 5.
+- Separate HTTP response-event aggregation: 4,602 status 200; 1,252 status 404; 204 status 304; 140 status 0; 127 status 301; 18 status 500; 12 status 308; 4 status 204; 2 status 307; 2 status 503. These counts come from a different event aggregation and do not reconcile one-to-one with log-event totals.
+- ASN 197207 (previously identified with MCI): 34 events only, all in one short window on 2026-12-22 10:30:04–10:30:42 UTC; 33 responses were 200 and one was 204. Average TCP RTT for the 200 responses was approximately 128.1 ms; P95 was 149 ms. This sample is far too sparse to describe overall MCI quality.
+- Error values included automated-looking requests for common database/archive paths such as `/tmp/db.sql`, `*.tar.gz` and old SQL/ZIP backup names. The query did not establish the response status for those individual probes, so this is not proof of data exposure. It is a reason to keep backups outside the public web root and review security controls.
+
+The sanitized aggregate is stored in `OPERATIONS/CLOUDFLARE-TELEMETRY-2026-12-27.json`. Raw event rows, IP addresses, cookies, full request headers and user payloads were deliberately excluded from this public repository.
+
 ## Required regression matrix for every future release
 Run on physical MCI and Irancell connections, direct Chrome navigation and Google-result navigation, and Instagram in-app browser:
 1. First paint, FCP, LCP, INP, CLS, TTFB and full response completion.
