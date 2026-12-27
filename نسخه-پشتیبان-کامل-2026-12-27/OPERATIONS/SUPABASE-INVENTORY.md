@@ -86,3 +86,11 @@ Security note: Auth counts are metadata only. Session/refresh-token contents and
 
 ## Export and restore status
 The above is a point-in-time inventory only. The database row dump, Auth recovery export, Storage object download, private encrypted upload and isolated restore test remain outstanding. See `PRIVATE-DATA-EXPORT-PLAN.md` and `RESTORE-RUNBOOK.md`.
+
+
+## Deep schema verification — 2026-12-27
+The production catalog was queried read-only. Full sanitized structural metadata is stored in `PRODUCTION-SCHEMA-METADATA-2026-12-27.json`: 19 base tables plus one view, including columns, types, defaults, constraints, indexes, RLS flags, policies and user triggers; 42 application function signatures/configurations. Function bodies and private records were not exported.
+
+The complete migration list (25 entries), extension catalog (78 entries), installed-extension versions, and active `client-intake` function metadata are in `PRODUCTION-MIGRATIONS-EXTENSIONS-2026-12-27.json`. The deployed Edge Function v3 files were retrieved and compared byte-for-byte with the archived source files; both match exactly.
+
+The extension catalog is not an installed-extension list: only entries with a non-null installed version are installed. This distinction is preserved in the JSON file.
